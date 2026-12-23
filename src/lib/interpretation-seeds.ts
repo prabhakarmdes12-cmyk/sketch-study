@@ -17,7 +17,7 @@ type InterpretationDraft = {
   category: "face" | "figure" | "hands";
   shot: "close-up" | "head-shoulders" | "half-body" | "full-body" | "sheet";
   angle: "front" | "three-quarter" | "multi";
-  lighting: "warm-ambient" | "butterfly" | "soft-studio" | "hard-sun" | "rembrandt" | "golden-hour" | "dramatic";
+  lighting: "warm-ambient" | "butterfly" | "soft-studio" | "hard-sun" | "rembrandt" | "golden-hour" | "dramatic" | "window";
   gender: "woman" | "man";
   ageGroup: "young-adult" | "adult" | "senior";
   difficulty: "beginner" | "intermediate" | "advanced";
@@ -149,6 +149,42 @@ const drafts: InterpretationDraft[] = [
     landmarks: ["Skin and hair are the darkest warm shapes, so the eye goes there first", "The leaves lose detail as they go back", "The gold border is one mid tone with small white gaps"],
     pencil: ["Draw the big triangle of the pose lightly in HB", "Mark only the edges of the fold shadows, not every fold", "Keep the pond to a few flat ovals that get thinner with distance"],
     watercolor: ["Sky: wet the paper, then touch in Quinacridone Rose, a little Naples Yellow and Cobalt Teal, and leave it alone", "Skin: Burnt Sienna + Quinacridone Gold, with Ultramarine Violet in the second wash", "Sari: weak Ultramarine Violet for cool folds and Yellow Ochre for warm ones, on dry white paper"],
+  },
+  {
+    slug: "graphite-edition-isolde",
+    title: "Isolde · Graphite Drawing",
+    description: "The Rosehip Crown portrait in pencil: fine hatching on the face, solid darks in the hair and a sweater left unfinished.",
+    file: "edition-isolde-graphite.jpg", originalSlug: "muse-isolde", originalTitle: "Isolde: Rosehip Crown", redrawn: true,
+    category: "face", shot: "half-body", angle: "three-quarter", lighting: "window", gender: "woman", ageGroup: "adult", difficulty: "intermediate", medium: "graphite",
+    tags: ["graphite", "hatching", "flower-crown", "turtleneck", "wisps", "unfinished-edges"],
+    focus: "See where the drawing stops. The face is complete, the crown fades at the back and the sweater ends in open lines, so your eye stays on the eyes.",
+    landmarks: ["The leaves are light shapes cut out of dark hair", "The hatching on the face follows each plane", "Each loose curl is one line that gets thicker and thinner"],
+    pencil: ["Lay the skin with 2H in short strokes that follow the form", "Draw the leaves first, then darken the hair around them with 4B", "Hatch the sweater quickly with 6B and stop before the bottom edge"],
+    watercolor: ["One grey: French Ultramarine + Burnt Sienna", "Paint the dark hair around the dry leaves", "Leave the lower half of the sweater as a few loose brush marks"],
+  },
+  {
+    slug: "wash-edition-maren",
+    title: "Maren · Windblown Watercolour",
+    description: "Maren in transparent watercolour: violet shadows on sunlit skin, ribbons of hair and a blouse that is mostly white paper.",
+    file: "edition-maren-watercolour.jpg", originalSlug: "muse-maren", originalTitle: "Maren: Wind from the West", redrawn: true,
+    category: "face", shot: "half-body", angle: "three-quarter", lighting: "golden-hour", gender: "woman", ageGroup: "adult", difficulty: "advanced", medium: "watercolor",
+    tags: ["windblown-hair", "violet-shadows", "linen", "white-paper", "mountains"],
+    focus: "The sun on the skin is almost bare paper. The violet shadow shapes on the cheek, neck and collarbones make it look bright.",
+    landmarks: ["The neck shadow has one crisp edge and one soft edge", "The hair is broad ribbons with light gaps between them", "The hills have no hard edges beside the face"],
+    pencil: ["Outline the shadow shapes on the face and neck like countries on a map", "Draw the hair as ribbons, not strands", "Leave the blouse as a few fold lines"],
+    watercolor: ["Skin: one pale wash of Yellow Ochre + Quinacridone Rose, then let it dry fully", "Shadows: Ultramarine Violet + a little Burnt Sienna in one clean stroke", "Hills: Cobalt Blue + Sap Green, wet-in-wet, kept away from the lit cheek"],
+  },
+  {
+    slug: "wash-edition-vaidehi",
+    title: "Vaidehi · Teal and Rust Watercolour",
+    description: "Vaidehi in layered transparent washes: glowing brown skin, blue-black hair, and teal against rust on a loose grey ground.",
+    file: "edition-vaidehi-watercolour.jpg", originalSlug: "muse-vaidehi", originalTitle: "Vaidehi: Berries and Crossandra", redrawn: true,
+    category: "face", shot: "half-body", angle: "three-quarter", lighting: "window", gender: "woman", ageGroup: "adult", difficulty: "advanced", medium: "watercolor",
+    tags: ["india", "deep-skin-tone", "sari", "layered-washes", "blue-black-hair", "complementary-colour"],
+    focus: "Deep skin is painted in layers and never with black. The first warm wash still shows through in the lights of the finished face.",
+    landmarks: ["The shadow side of the face turns violet, not grey", "The hair is one blue-black shape with a few lighter passages", "The grey ground stops short, so white paper frames the figure"],
+    pencil: ["Model the face from the middle tone out, and lift the highlights with an eraser", "Keep the hair darker than the darkest skin shadow", "Use a softer pencil and fewer strokes on the sari"],
+    watercolor: ["First wash: Burnt Sienna + Quinacridone Gold over the whole face, highlights left dry", "Second and third washes: add Quinacridone Rose, then Ultramarine Violet on the shadow side", "Hair: Indigo + Burnt Umber in one wet shape, with loose curls pulled out by the tip of the brush"],
   },
 ];
 
