@@ -415,7 +415,7 @@ export const GUIDES: Guide[] = [
           "Rendering details before the proportions are checked",
           "Too little range: being afraid of real darks",
         ],
-        tip: "Mirror the reference (F) and look at your drawing in a mirror every 15 minutes. Errors jump out.",
+        tip: "Mirror the reference (M) and look at your drawing in a mirror every 15 minutes. Errors jump out.",
       },
     ],
     practice: [

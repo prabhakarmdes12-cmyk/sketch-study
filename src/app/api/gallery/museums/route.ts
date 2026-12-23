@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import { searchOpenAccess, type GalleryProvider } from "@/lib/open-access";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
   try {
     return Response.json({ results: await searchOpenAccess(provider, q) });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Gallery is unavailable.";
+    const message = userMessage(error, "We couldn’t reach this gallery. Wait a moment and try again, or switch gallery.");
     return Response.json({ error: message }, { status: /429|rate limit/i.test(message) ? 429 : 503 });
   }
 }

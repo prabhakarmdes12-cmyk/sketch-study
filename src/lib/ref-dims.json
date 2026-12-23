@@ -56,36 +56,36 @@
   1600
  ],
  "pdm-deen-dayal-portrait.jpg": [
-  1141,
-  1600
+  500,
+  742
  ],
  "pdm-kramskoi-tolstoy.jpg": [
-  900,
-  1203
+  640,
+  855
  ],
  "pdm-kramskoi-unknown-woman.jpg": [
-  1600,
-  1206
+  960,
+  723
  ],
  "pdm-ravi-varma-maharashtrian.jpg": [
-  1113,
+  1112,
   1600
  ],
  "pdm-repin-mussorgsky.jpg": [
-  1276,
-  1600
+  500,
+  624
  ],
  "pdm-repin-tretyakov.jpg": [
-  1193,
-  1600
+  570,
+  700
  ],
  "pdm-serov-yermolova.jpg": [
-  859,
+  780,
   1600
  ],
  "pdm-tropinin-lacemaker.jpg": [
-  1220,
-  1600
+  500,
+  655
  ],
  "tp-elder-woman-saffron-veil.jpg": [
   1067,
@@ -316,32 +316,32 @@
   1600
  ],
  "icon-jolie-2014.jpg": [
-  838,
-  1173
+  500,
+  700
  ],
  "icon-jolie-closeup.jpg": [
-  1290,
-  1600
+  500,
+  620
  ],
  "icon-jolie-fur-stole.jpg": [
   1200,
   1600
  ],
  "icon-monroe-niagara.jpg": [
-  1275,
-  1600
+  736,
+  923
  ],
  "icon-monroe-photoplay-1953.jpg": [
-  1113,
-  1600
+  500,
+  719
  ],
  "icon-monroe-publicity-1953.jpg": [
-  1304,
-  1600
+  500,
+  613
  ],
  "icon-monroe-red-gown.jpg": [
-  1341,
-  1600
+  500,
+  596
  ],
  "soft-atelier-10050738.jpg": [
   1000,
@@ -422,5 +422,353 @@
  "interpretation-window-charcoal.jpg": [
   900,
   1200
+ ],
+ "archive-armenian-artvin.jpg": [
+  560,
+  707
+ ],
+ "archive-atlanta-steps.jpg": [
+  1000,
+  616
+ ],
+ "archive-baiana-resting.jpg": [
+  500,
+  698
+ ],
+ "archive-cameron-front-gaze.jpg": [
+  1304,
+  1600
+ ],
+ "archive-cameron-oval-profile.jpg": [
+  500,
+  608
+ ],
+ "archive-castiglione-frame.jpg": [
+  850,
+  1140
+ ],
+ "archive-cleo-freckles.jpg": [
+  500,
+  732
+ ],
+ "archive-du-bois-feather-hat.jpg": [
+  636,
+  908
+ ],
+ "archive-du-bois-fur-lapels.jpg": [
+  650,
+  930
+ ],
+ "archive-du-bois-oval-portrait.jpg": [
+  520,
+  740
+ ],
+ "archive-du-bois-plumed-hat.jpg": [
+  622,
+  912
+ ],
+ "archive-emir-of-bukhara.jpg": [
+  1024,
+  856
+ ],
+ "archive-ethiopian-chief.jpg": [
+  520,
+  505
+ ],
+ "archive-freckled-face-arapaho.jpg": [
+  722,
+  910
+ ],
+ "archive-gauhar-jaan-blue-sari.jpg": [
+  737,
+  1200
+ ],
+ "archive-isadora-leaning.jpg": [
+  500,
+  646
+ ],
+ "archive-isadora-veil.jpg": [
+  418,
+  562
+ ],
+ "archive-kasebier-lydig-back.jpg": [
+  1148,
+  1600
+ ],
+ "archive-kasebier-mrs-evans.jpg": [
+  440,
+  570
+ ],
+ "archive-kimbei-snow-costume.jpg": [
+  1000,
+  1290
+ ],
+ "archive-koboto-santaro.jpg": [
+  500,
+  655
+ ],
+ "archive-kurdish-fur-hat.jpg": [
+  500,
+  677
+ ],
+ "archive-loie-fuller-garden.jpg": [
+  862,
+  765
+ ],
+ "archive-nadar-bernhardt.jpg": [
+  500,
+  662
+ ],
+ "archive-nijinsky-faun.jpg": [
+  1297,
+  1600
+ ],
+ "archive-odor-of-pomegranates.jpg": [
+  420,
+  800
+ ],
+ "archive-pavlova-leap.jpg": [
+  600,
+  760
+ ],
+ "archive-persian-lace-veil.jpg": [
+  1198,
+  1600
+ ],
+ "archive-the-rose.jpg": [
+  601,
+  1600
+ ],
+ "archive-thomson-elder-canton.jpg": [
+  500,
+  634
+ ],
+ "archive-white-turban-pernambuco.jpg": [
+  500,
+  830
+ ],
+ "archive-zitkala-sa-floral-wall.jpg": [
+  550,
+  716
+ ],
+ "archive-zitkala-sa-looking-out.jpg": [
+  524,
+  722
+ ],
+ "painted-celadon-kimono.jpg": [
+  864,
+  1152
+ ],
+ "painted-copper-hair.jpg": [
+  864,
+  1152
+ ],
+ "painted-emerald-gown.jpg": [
+  832,
+  1248
+ ],
+ "painted-ethiopian-netela.jpg": [
+  832,
+  1248
+ ],
+ "painted-hanbok-moon-jar.jpg": [
+  864,
+  1152
+ ],
+ "painted-indigo-turban.jpg": [
+  864,
+  1152
+ ],
+ "painted-kerala-veena.jpg": [
+  864,
+  1152
+ ],
+ "painted-mongolian-profile.jpg": [
+  864,
+  1152
+ ],
+ "painted-persian-pomegranate.jpg": [
+  864,
+  1152
+ ],
+ "painted-quechua-candle.jpg": [
+  864,
+  1152
+ ],
+ "archive-patterned-turban.jpg": [
+  990,
+  1280
+ ],
+ "showpiece-amber-turnaround.jpg": [
+  1280,
+  720
+ ],
+ "showpiece-braided-crown-dusk.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-crimson-leap.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-hands-and-wren.jpg": [
+  1248,
+  832
+ ],
+ "showpiece-henna-lotus.jpg": [
+  1248,
+  832
+ ],
+ "showpiece-jaali-light.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-pearl-underwater.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-silver-moths.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-split-indigo-amber.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-winter-falconer.jpg": [
+  832,
+  1248
+ ],
+ "bridal-kundan.jpg": [
+  832,
+  1248
+ ],
+ "dappled-light.jpg": [
+  832,
+  1248
+ ],
+ "figure-contrapposto.jpg": [
+  720,
+  1280
+ ],
+ "hands-sheet.jpg": [
+  1024,
+  1024
+ ],
+ "platinum-closeup.jpg": [
+  832,
+  1248
+ ],
+ "rembrandt-elder.jpg": [
+  832,
+  1248
+ ],
+ "showpiece-madhubani-window.jpg": [
+  832,
+  1248
+ ],
+ "temple-jewelry.jpg": [
+  832,
+  1248
+ ],
+ "turnaround-sienna.jpg": [
+  1024,
+  1024
+ ],
+ "bwm-a-donde-vamos-quito-barista-ren-herdoiza.jpg": [
+  500,
+  667
+ ],
+ "bwm-unidentified-indian-nara-528649.jpg": [
+  500,
+  651
+ ],
+ "cs2-hans-baldung-grien-portrait-of-a-man-google-art-project.jpg": [
+  650,
+  799
+ ],
+ "ia3-romaine-brooks-self-portrait-1923.jpg": [
+  500,
+  859
+ ],
+ "ia3-self-portrait-wearing-a-straw-hat.jpg": [
+  1310,
+  1600
+ ],
+ "met-de-molard-self-portrait.jpg": [
+  956,
+  1200
+ ],
+ "met-eugene-carriere-self-portrait.jpg": [
+  500,
+  622
+ ],
+ "met-fantin-latour-woman.jpg": [
+  500,
+  614
+ ],
+ "met-ferdinand-bol-woman.jpg": [
+  500,
+  617
+ ],
+ "met-fra-bartolomeo-man.jpg": [
+  931,
+  1200
+ ],
+ "met-gustave-courbet-man.jpg": [
+  558,
+  700
+ ],
+ "met-hanneman-woman.jpg": [
+  800,
+  1017
+ ],
+ "met-nadar-costume-self-portrait.jpg": [
+  366,
+  600
+ ],
+ "met-roger-fenton-self-portrait.jpg": [
+  500,
+  667
+ ],
+ "pd-baron-de-meyer-woman.jpg": [
+  500,
+  642
+ ],
+ "pd-helena-hill-weed.jpg": [
+  1097,
+  1600
+ ],
+ "pd-lucretia-mott.jpg": [
+  500,
+  711
+ ],
+ "sp-blanche-bonde-med-sonen-thord.jpg": [
+  746,
+  1387
+ ],
+ "sp-casco-clavier-charlotte.jpg": [
+  960,
+  918
+ ],
+ "sp-emilis-v-lyvis-studio-portrait-by-barleydamarod.jpg": [
+  500,
+  749
+ ],
+ "garden-golden-hour.jpg": [
+  720,
+  1280
+ ],
+ "bust-alexander-vi-bust.jpg": [
+  340,
+  439
+ ],
+ "cs2-portrait-of-a-man-c-1880-by-ettore-tito.jpg": [
+  250,
+  334
+ ],
+ "met-frans-hals-woman.jpg": [
+  573,
+  700
  ]
 }

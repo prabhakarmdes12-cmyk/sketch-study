@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Camera, ImagePlus, Loader2, Sparkles } from "lucide-react";
+import { Camera, CircleAlert, ImagePlus, Loader2, Sparkles } from "lucide-react";
 import { kmeansPalette } from "@/lib/colors";
 import {
   AGE_GROUPS,
@@ -17,6 +17,7 @@ import {
   SOURCE_TYPES,
   type Option,
 } from "@/lib/taxonomy";
+import { errorPulse } from "@/lib/feedback";
 import { fileToJpeg, readPixels } from "./client-bits";
 
 type Prepared = { dataUrl: string; width: number; height: number; palette: string[] };
@@ -35,6 +36,8 @@ function Select({ label, value, onChange, options }: { label: string; value: str
     </label>
   );
 }
+
+const UPLOAD_FAILED = "We couldn’t add this image because the server did not respond. Your details are still here. Check your connection and try again.";
 
 const lines = (s: string) =>
   s
@@ -76,10 +79,15 @@ export default function UploadForm() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  function fail(text: string) {
+    setError(text);
+    errorPulse();
+  }
+
   async function prepare(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("Please choose an image file.");
+      fail("We couldn’t use that file because it isn’t an image. Choose a JPEG, PNG or WebP file.");
       return;
     }
     setError(null);
@@ -92,7 +100,7 @@ export default function UploadForm() {
       const ratio = j.width / j.height;
       if (ratio > 0.95 && ratio < 1.05) setShot("sheet");
     } catch {
-      setError("Could not read that image.");
+      fail("We couldn’t open that image. It may be damaged or in a format this browser can’t read, such as HEIC. Save it as a JPEG and try again.");
     } finally {
       setPreparing(false);
     }
@@ -101,7 +109,7 @@ export default function UploadForm() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!img) {
-      setError("Add an image first.");
+      fail("There is no image to add yet. Choose one on the left, then try again.");
       return;
     }
     setSaving(true);
@@ -135,11 +143,11 @@ export default function UploadForm() {
         }),
       });
       const data = (await res.json()) as { slug?: string; error?: string };
-      if (!res.ok || !data.slug) throw new Error(data.error ?? "Upload failed");
+      if (!res.ok || !data.slug) throw new Error(data.error ?? UPLOAD_FAILED);
       router.push(`/library/${data.slug}`);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      fail(err instanceof Error && !(err instanceof TypeError) ? err.message : UPLOAD_FAILED);
       setSaving(false);
     }
   }
@@ -161,53 +169,53 @@ export default function UploadForm() {
             void prepare(e.dataTransfer.files?.[0]);
           }}
           className={`card flex min-h-[360px] cursor-pointer flex-col items-center justify-center overflow-hidden border-2 border-dashed p-3 text-center transition ${
-            dragOver ? "border-sienna bg-sienna/5" : "border-ink/15"
+            dragOver ? "border-brand bg-brand/5" : "border-fg/15"
           }`}
         >
           {preparing ? (
-            <Loader2 className="h-8 w-8 animate-spin text-sienna" />
+            <div role="status" aria-busy="true" aria-label="Preparing your image" className="skeleton h-80 w-full" />
           ) : img ? (
             <img src={img.dataUrl} alt="Preview" className="max-h-[520px] w-auto rounded-xl" />
           ) : (
             <>
-              <ImagePlus className="h-10 w-10 text-sienna" />
-              <p className="mt-3 font-display text-xl">Drop a reference image</p>
-              <p className="mt-1 text-sm text-graphite">Tap to pick from your photos, or use the camera below. JPEG, PNG or WebP, resized to 1800 px in your browser.</p>
+              <ImagePlus className="h-10 w-10 text-brand-ink" />
+              <p className="mt-3 font-display text-xl">Add a reference image</p>
+              <p className="mt-1 text-sm text-muted">Drop a file here or choose one from your photos. JPEG, PNG or WebP, resized to 1800 px in your browser.</p>
             </>
           )}
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => void prepare(e.target.files?.[0])} />
+          <input type="file" accept="image/*" aria-label="Choose a reference image" className="sr-only" onChange={(e) => void prepare(e.target.files?.[0])} />
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="btn-outline flex-1 cursor-pointer">
             <Camera className="h-4 w-4" /> Use camera
-            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void prepare(e.target.files?.[0])} />
+            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void prepare(e.target.files?.[0])} />
           </label>
           <label className="btn-outline flex-1 cursor-pointer">
             <ImagePlus className="h-4 w-4" /> Choose from gallery
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => void prepare(e.target.files?.[0])} />
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => void prepare(e.target.files?.[0])} />
           </label>
         </div>
         {img && (
           <div className="card p-3">
             <p className="label flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-sienna" /> Extracted palette
+              <Sparkles className="h-3.5 w-3.5 text-brand-ink" /> Extracted palette
             </p>
-            <div className="flex h-8 overflow-hidden rounded-lg ring-1 ring-ink/10">
+            <div className="flex h-8 overflow-hidden rounded-lg ring-1 ring-fg/10">
               {img.palette.map((c, i) => (
                 <span key={`${c}-${i}`} className="flex-1" style={{ background: c }} title={c} />
               ))}
             </div>
-            <p className="mt-2 text-xs text-graphite">
+            <p className="mt-2 text-xs text-muted">
               {img.width} × {img.height}px · click the image to replace it
             </p>
           </div>
         )}
-        <p className="text-xs leading-relaxed text-graphite">
+        <p className="text-xs leading-relaxed text-muted">
           Upload only an image you made, generated yourself under its service terms, or have the right to <b>republish</b>. Images in this atelier&apos;s library are visible to other visitors. Public AI galleries and search results are not automatically royalty-free.
         </p>
       </div>
 
-      <div className="card space-y-5 p-5">
+      <div className="card space-y-6 p-6 sm:p-8">
         <label className="block">
           <span className="label">Title *</span>
           <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Turnaround: blonde space buns, soft window light" required maxLength={120} />
@@ -216,7 +224,7 @@ export default function UploadForm() {
           <span className="label">Description</span>
           <textarea className="field min-h-16" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What makes this reference useful to study?" maxLength={600} />
         </label>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <Select label="Subject" value={category} onChange={setCategory} options={CATEGORIES} />
           <Select label="Framing" value={shot} onChange={setShot} options={SHOTS} />
           <Select label="Angle" value={angle} onChange={setAngle} options={ANGLES} />
@@ -244,12 +252,12 @@ export default function UploadForm() {
             <input className="field" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="jewelry, hair, satin" />
           </label>
         </div>
-        {lightingInfo && <p className="rounded-xl bg-paper-2/70 px-3 py-2 text-xs text-graphite"><b className="text-ink">{lightingInfo.label}:</b> {lightingInfo.description}</p>}
+        {lightingInfo && <p className="rounded-xl bg-surface-2/70 px-3 py-2 text-xs text-muted"><b className="text-fg">{lightingInfo.label}:</b> {lightingInfo.description}</p>}
 
-        <div className="space-y-3 border-t border-ink/10 pt-4">
+        <div className="space-y-3 border-t border-fg/10 pt-4">
           <div className="flex items-end justify-between gap-2">
-            <div><p className="font-display text-lg">Source &amp; credit</p><p className="text-xs text-graphite">People can see these details beside your study reference.</p></div>
-            <a href="/sources" className="shrink-0 text-xs font-semibold text-sienna underline">Source guide</a>
+            <div><p className="font-display text-lg">Source &amp; credit</p><p className="text-xs text-muted">People can see these details beside your study reference.</p></div>
+            <a href="/sources" className="shrink-0 text-xs font-semibold text-brand-ink underline">Source guide</a>
           </div>
           <Select label="Where did this image come from?" value={sourceType} onChange={setSourceType} options={SOURCE_TYPES} />
           <div className="grid gap-3 sm:grid-cols-2">
@@ -271,14 +279,14 @@ export default function UploadForm() {
             )}
           </div>
           {(sourceType === "midjourney" || sourceType === "leonardo") && (
-            <p className="rounded-xl border border-ochre/30 bg-ochre/10 px-3 py-2 text-xs text-graphite">
+            <p className="rounded-xl border border-amber/30 bg-amber/10 px-3 py-2 text-xs text-muted">
               A public Explore/community image is not automatically yours to repost. Upload only your own generation or an image whose creator explicitly permitted republication.
             </p>
           )}
         </div>
 
-        <div className="border-t border-ink/10 pt-4">
-          <p className="font-display text-lg">Study notes <span className="text-sm font-normal text-graphite">(optional: smart defaults are added for you)</span></p>
+        <div className="border-t border-fg/10 pt-4">
+          <p className="font-display text-lg">Study notes <span className="text-sm font-normal text-muted">(optional: smart defaults are added for you)</span></p>
           <label className="mt-3 block">
             <span className="label">Study focus</span>
             <input className="field" value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="e.g. Compare how the profile and front view share the same landmark lines" />
@@ -295,12 +303,16 @@ export default function UploadForm() {
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-sienna/20 bg-sienna/5 p-3 text-xs leading-relaxed text-graphite">
+        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs leading-relaxed text-muted">
           <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} className="mt-0.5" required />
           <span>I created this image or have the rights and permissions needed to share it in a public study library. I will not upload someone else&apos;s public-gallery image without permission or imply a sitter endorses this site.</span>
         </label>
-        {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <button type="submit" className="btn-sienna w-full py-3 text-base" disabled={saving || preparing || !img || !rightsConfirmed}>
+        {error && (
+          <p role="alert" className="notice-error">
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+          </p>
+        )}
+        <button type="submit" className="btn-primary min-h-14 w-full text-base" disabled={saving || preparing || !img || !rightsConfirmed}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
           {saving ? "Uploading…" : "Add to library & open study"}
         </button>

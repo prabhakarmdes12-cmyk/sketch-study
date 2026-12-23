@@ -34,12 +34,12 @@ export default async function GuidePage({ params }: Props) {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <nav className="sticky top-24 space-y-1 text-sm">
-            <Link href="/learn" className="mb-3 inline-flex items-center gap-1 text-graphite hover:text-sienna">
+            <Link href="/learn" className="mb-3 inline-flex items-center gap-1 text-muted hover:text-brand-ink">
               <ArrowLeft className="h-3.5 w-3.5" /> All guides
             </Link>
             <p className="label">On this page</p>
             {g.sections.map((s, idx) => (
-              <a key={s.heading} href={`#s-${idx}`} className="block rounded-lg px-2 py-1 text-graphite hover:bg-ink/5 hover:text-ink">
+              <a key={s.heading} href={`#s-${idx}`} className="block rounded-lg px-2 py-1 text-muted hover:bg-fg/5 hover:text-fg">
                 {s.heading}
               </a>
             ))}
@@ -47,16 +47,16 @@ export default async function GuidePage({ params }: Props) {
         </aside>
         <div className="prose-guide max-w-3xl">
           {g.sections.map((s, idx) => (
-            <section key={s.heading} id={`s-${idx}`} className="mb-8 scroll-mt-24 border-b border-ink/10 pb-8 last:border-0">
-              <h2 className="font-display text-2xl text-ink">{s.heading}</h2>
+            <section key={s.heading} id={`s-${idx}`} className="mb-8 scroll-mt-24 border-b border-fg/10 pb-8 last:border-0">
+              <h2 className="font-display text-2xl text-fg">{s.heading}</h2>
               {s.body?.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}
               {s.bullets && (
                 <ul className="mt-3 space-y-2">
                   {s.bullets.map((b, j) => (
-                    <li key={j} className="flex gap-2.5 text-graphite">
-                      <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sienna" />
+                    <li key={j} className="flex gap-2.5 text-muted">
+                      <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -64,8 +64,8 @@ export default async function GuidePage({ params }: Props) {
               )}
               {s.diagram && <Diagram k={s.diagram} />}
               {s.tip && (
-                <div className="mt-4 flex gap-3 rounded-2xl border border-ochre/30 bg-ochre/10 p-4 text-sm text-ink">
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-sienna" />
+                <div className="mt-4 flex gap-3 rounded-xl border border-amber/30 bg-amber/10 p-4 text-sm text-fg">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
                   <div>{s.tip}</div>
                 </div>
               )}
@@ -73,7 +73,7 @@ export default async function GuidePage({ params }: Props) {
           ))}
 
           <section className="card relative overflow-hidden p-6">
-            <div className="wash -top-12 -right-12 h-40 w-40 bg-sienna/40" />
+            <div className="wash -top-12 -right-12 h-40 w-40 bg-brand/40" />
             <p className="eyebrow">Put it into practice</p>
             <div className="relative mt-3 flex flex-wrap gap-2">
               {g.practice.map((p) => (
@@ -86,14 +86,14 @@ export default async function GuidePage({ params }: Props) {
 
           <div className="mt-8 grid gap-3 text-sm sm:grid-cols-2">
             {prev ? (
-              <Link href={`/learn/${prev.slug}`} className="card flex items-center gap-2 p-4 hover:text-sienna">
+              <Link href={`/learn/${prev.slug}`} className="card flex items-center gap-2 p-4 hover:text-brand-ink">
                 <ArrowLeft className="h-4 w-4 shrink-0" /> {prev.title}
               </Link>
             ) : (
               <span />
             )}
             {next && (
-              <Link href={`/learn/${next.slug}`} className="card flex items-center justify-end gap-2 p-4 text-right hover:text-sienna">
+              <Link href={`/learn/${next.slug}`} className="card flex items-center justify-end gap-2 p-4 text-end hover:text-brand-ink">
                 {next.title} <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
             )}

@@ -4,6 +4,7 @@ import { Lightbulb, Plus } from "lucide-react";
 import { LibraryFilters, type FilterValues } from "@/components/client-bits";
 import { EmptyState, PageHeader, RefCard } from "@/components/ui";
 import { getFavoriteIds, listRefs } from "@/lib/data";
+import { hasImageFile } from "@/lib/ref-files";
 import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,9 @@ export const metadata: Metadata = { title: "Reference library" };
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 const COLLECTIONS: [string, string][] = [
+  ["Showpieces", "showpiece"],
+  ["Rare archive", "rare-archive"],
+  ["Painted poses", "painted-pose"],
   ["Pencil & wash editions", "interpreted-ai-study"],
   ["Soft-light atelier", "soft-light-atelier"],
   ["Body types", "body-type"],
@@ -59,7 +63,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
         eyebrow="Reference library"
         title={
           <>
-            Faces &amp; figures <span className="text-sienna italic">to study</span>
+            Faces &amp; figures <span className="text-brand-ink">to study</span>
           </>
         }
         actions={
@@ -71,14 +75,15 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
         Portrait, figure and hand references tagged by angle, lighting pattern and difficulty. Each one opens in a study workspace with value filters, proportion guides and watercolor mixes.
       </PageHeader>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-shell px-4 py-8 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="label mb-0 mr-1">Collections</span>
+          <span className="label me-1 mb-0">Collections</span>
           {COLLECTIONS.map(([label, q]) => (
             <Link
               key={q}
               href={values.q === q ? "/library" : `/library?q=${q}`}
-              className={`chip px-3 py-1 text-sm hover:border-sienna hover:text-sienna ${values.q === q ? "border-sienna bg-sienna text-white hover:text-white" : ""}`}
+              aria-current={values.q === q ? "true" : undefined}
+              className={`chip px-3 py-1 text-sm pointer-coarse:min-h-11 ${values.q === q ? "border-brand bg-brand text-white" : "hover:border-brand-ink hover:text-brand-ink"}`}
             >
               {label}
             </Link>
@@ -87,28 +92,44 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
         <LibraryFilters values={values} total={rows.length} />
 
         {values.q === "soft-light-atelier" && (
-          <div className="mt-5 rounded-2xl border border-sienna/25 bg-sienna/5 px-4 py-3 text-sm text-graphite">
-            <b className="text-ink">Soft-light atelier:</b> twelve face and half-figure studies cropped and gently colour-graded from Pexels-licensed photographs. Each reference credits its photographer and links to the original. These are edited stock photos, not AI-generated portraits or images from premium photography studios.
+          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Soft-light atelier:</b> twelve face and half-figure studies cropped and gently colour-graded from Pexels-licensed photographs. Each reference credits its photographer and links to the original. These are edited stock photos, not AI-generated portraits or images from premium photography studios.
           </div>
         )}
         {values.q === "interpreted-ai-study" && (
-          <div className="mt-5 rounded-2xl border border-ultramarine/25 bg-ultramarine/5 px-4 py-3 text-sm text-graphite">
-            <b className="text-ink">Pencil &amp; wash editions:</b> eight digitally rendered tonal interpretations of earlier AI-generated Graphite &amp; Wash references. Each edition links to its original so you can compare value, colour and edges. The image-generation tool was unavailable for new images in this session.
+          <div className="mt-5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Pencil &amp; wash editions:</b> eight digitally rendered tonal interpretations of earlier AI-generated Graphite &amp; Wash references. Each edition links to its original so you can compare value, colour and edges.
+          </div>
+        )}
+
+        {values.q === "rare-archive" && (
+          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Rare archive:</b> photographs from the 1860s to the 1910s, held by libraries and museums and listed as public domain or without known restrictions. Each one links to a source record. Some surviving scans are small, so they suit gesture and value studies better than fine detail.
+          </div>
+        )}
+        {values.q === "showpiece" && (
+          <div className="mt-5 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Showpieces:</b> original AI-generated references with bold light and a strong silhouette, for drawings you want to finish and share. They do not show real people. If you post your work, say that the reference was AI-generated.
+          </div>
+        )}
+        {values.q === "painted-pose" && (
+          <div className="mt-5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Painted poses:</b> original AI-generated portraits that borrow a pose, light or palette from painting. They do not show real people. Check costume and instrument details against real sources before you copy them.
           </div>
         )}
 
         {(lighting || angle) && (
-          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-ochre/30 bg-ochre/10 p-4 text-sm">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-sienna" />
-            <div className="space-y-1 text-graphite">
+          <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber/30 bg-amber/10 p-4 text-sm">
+            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+            <div className="space-y-1 text-muted">
               {lighting && (
                 <p>
-                  <b className="text-ink">{lighting.label} lighting:</b> {lighting.description}
+                  <b className="text-fg">{lighting.label} lighting:</b> {lighting.description}
                 </p>
               )}
               {angle && (
                 <p>
-                  <b className="text-ink">{angle.label}:</b> {angle.description}
+                  <b className="text-fg">{angle.label}:</b> {angle.description}
                 </p>
               )}
             </div>
@@ -116,16 +137,30 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
         )}
 
         {rows.length > 0 ? (
-          <div className="mt-8 columns-2 gap-5 md:columns-3 xl:columns-4">
-            {rows.map((r) => (
-              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
-            ))}
-          </div>
+          [true, false].map((ready) => {
+            // Masonry fills one column at a time, so references without a picture need their own block to stay last.
+            const group = rows.filter((r) => hasImageFile(r) === ready);
+            return group.length > 0 ? (
+              <section key={String(ready)} className={ready ? "mt-8" : "mt-12 border-t border-fg/10 pt-8"}>
+                {!ready && (
+                  <>
+                    <h2 className="font-display text-2xl font-semibold">Waiting for pictures</h2>
+                    <p className="mt-1 text-muted">Study notes are ready for these {group.length}. Open one to follow the link to its original photo.</p>
+                  </>
+                )}
+                <div className={ready ? "columns-2 gap-5 md:columns-3 xl:columns-4" : "mt-6 columns-2 gap-5 md:columns-3 xl:columns-4"}>
+                  {group.map((r) => (
+                    <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
+                  ))}
+                </div>
+              </section>
+            ) : null;
+          })
         ) : (
           <div className="mt-12">
             <EmptyState title="No references match these filters">
               Try removing a filter, or{" "}
-              <Link href="/upload" className="font-semibold text-sienna underline">
+              <Link href="/upload" className="font-semibold text-brand-ink underline">
                 upload your own reference
               </Link>
               .

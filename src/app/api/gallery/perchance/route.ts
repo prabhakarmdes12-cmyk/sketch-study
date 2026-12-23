@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import { createUploadRef, parseDataUrl } from "@/lib/data";
 import { downloadPerchanceUrl, prepareStudyImage } from "@/lib/image-import";
 import { ANGLES, CATEGORIES, LIGHTINGS, SHOTS, defaultNotes, isOption } from "@/lib/taxonomy";
@@ -60,8 +61,8 @@ export async function POST(req: Request) {
     });
     return Response.json({ slug });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not save the generated image.";
-    console.error("Perchance save failed:", message);
+    const message = userMessage(error, "We couldn’t save this image. Wait a moment and try again.");
+    console.error("Perchance save failed:", error);
     return Response.json({ error: message }, { status: /Only|Invalid|unsupported|larger|exceeded|too small/.test(message) ? 400 : 503 });
   }
 }

@@ -49,7 +49,7 @@ export async function downloadPerchanceUrl(input: string): Promise<Buffer> {
     cache: "no-store",
     signal: AbortSignal.timeout(25_000),
   });
-  if (!response.ok || !response.body) throw new Error("Could not download the generated image. Save it locally and use Add reference instead.");
+  if (!response.ok || !response.body) throw new Error("We couldn’t download the generated image. Save it to your device, then add it on the Add reference page.");
   const length = Number(response.headers.get("content-length") ?? 0);
   if (length > MAX_BYTES) throw new Error("Generated image is larger than 12 MB.");
   const reader = response.body.getReader();

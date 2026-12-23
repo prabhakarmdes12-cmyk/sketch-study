@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { refs } from "@/db/schema";
@@ -51,8 +52,8 @@ export async function POST(req: Request) {
     });
     return Response.json({ slug });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not import this image.";
-    console.error("Open Access import failed:", message);
+    const message = userMessage(error, "We couldn’t import this image. Wait a moment and try again.");
+    console.error("Open Access import failed:", error);
     return Response.json({ error: message }, { status: /valid|public domain|too small|only|Unsupported|12 MB|empty/.test(message) ? 400 : 503 });
   }
 }

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ExternalLink, ImagePlus, Loader2, ShieldCheck, Sparkles, X } from "lucide-react";
+import { CircleAlert, ArrowRight, ExternalLink, ImagePlus, Loader2, ShieldCheck, Sparkles, X } from "lucide-react";
 import { generatePerchancePortrait, type PerchanceResult } from "@/lib/perchance-client";
 import { ANGLES, CATEGORIES, LIGHTINGS, SHOTS } from "@/lib/taxonomy";
 
@@ -80,7 +80,7 @@ export default function PerchanceStudio() {
       if (ctrl.signal.aborted) return;
       setResult(output);
     } catch (e) {
-      if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : "The image generator did not return an image.");
+      if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : "We didn’t get an image back from the generator. It may be busy. Try again, or switch generator.");
     } finally {
       if (!ctrl.signal.aborted) setGenerating(false);
     }
@@ -108,11 +108,11 @@ export default function PerchanceStudio() {
         }),
       });
       const data = (await response.json()) as { slug?: string; error?: string };
-      if (!response.ok || !data.slug) throw new Error(data.error || "Could not save the generated image.");
+      if (!response.ok || !data.slug) throw new Error(data.error || "We couldn’t save this image because the server did not respond. Wait a moment and try again.");
       router.push(`/library/${data.slug}`);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save the image.");
+      setError(e instanceof Error ? e.message : "We couldn’t save this image because the server did not respond. Try again; the image is still here.");
       setSaving(false);
     }
   }
@@ -120,12 +120,12 @@ export default function PerchanceStudio() {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="card space-y-4 p-5">
-        <div className="inline-flex rounded-xl bg-paper-2 p-1">
+        <div className="inline-flex rounded-xl bg-surface-2 p-1">
           {(["perchance", "pollinations"] as const).map((id) => (
             <button
               key={id}
               type="button"
-              className={`rounded-lg px-3 py-1.5 text-sm ${provider === id ? "bg-white font-semibold shadow-sm" : "text-graphite"}`}
+              className={`min-h-9 rounded-lg px-3 text-sm pointer-coarse:min-h-11 ${provider === id ? "bg-raised font-semibold text-fg shadow-sm" : "text-muted"}`}
               onClick={() => {
                 controller.current?.abort();
                 setProvider(id);
@@ -140,10 +140,10 @@ export default function PerchanceStudio() {
           ))}
         </div>
         <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-sienna/10 p-2 text-sienna"><Sparkles className="h-5 w-5" /></span>
+          <span className="rounded-xl bg-brand/10 p-2 text-brand-ink"><Sparkles className="h-5 w-5" /></span>
           <div>
             <h2 className="font-display text-2xl">Try {provider === "perchance" ? "Perchance" : "Pollinations"} in your browser</h2>
-            <p className="mt-1 text-sm text-graphite">
+            <p className="mt-1 text-sm text-muted">
               {provider === "perchance"
                 ? "Optional browser-based image generation. No API key or server proxy. You review each result before adding it to the shared study library."
                 : "Optional free classic API generation. No account is required, but anonymous requests are limited to one image every 45 seconds per network and include a small provider logo. You review each result before saving it."}
@@ -157,7 +157,7 @@ export default function PerchanceStudio() {
               <button
                 key={idea.label}
                 type="button"
-                className="chip cursor-pointer hover:border-sienna hover:text-sienna"
+                className="chip cursor-pointer hover:border-brand hover:text-brand-ink"
                 onClick={() => {
                   setPrompt(idea.prompt);
                   setCategory(idea.category);
@@ -189,18 +189,18 @@ export default function PerchanceStudio() {
               <option value="768x512">Landscape · 3:2</option>
             </select>
           </label>
-          <button type="button" className="btn-sienna px-5 py-2.5" disabled={generating || !prompt.trim()} onClick={() => void generate()}>
+          <button type="button" className="btn-primary px-5 py-2.5" disabled={generating || !prompt.trim()} onClick={() => void generate()}>
             {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {generating ? `Waiting for ${provider === "perchance" ? "Perchance" : "Pollinations"}…` : "Generate one image"}
           </button>
           {generating && <button type="button" className="btn-ghost" onClick={() => { controller.current?.abort(); setGenerating(false); }}><X className="h-4 w-4" /> Cancel</button>}
         </div>
-        <p className="text-xs leading-relaxed text-graphite">
+        <p className="text-xs leading-relaxed text-muted">
           {provider === "perchance"
             ? "Perchance is a third-party service for adults (18+). We append adult, fully clothed, non-explicit instructions. Its browser embed may require you to open Perchance in another tab for verification or may be blocked by your browser. No image is saved until you choose to add it."
             : "Pollinations is a third-party service for adults (18+). We append adult, fully clothed, non-explicit instructions and enable its safety filter. Its free classic API is best effort, rate-limited and includes a small logo. If the limit is reached, retry later or open Pollinations directly. No image is saved until you choose to add it."}
         </p>
-        {error && <p role="alert" className="rounded-xl border border-ochre/30 bg-ochre/10 px-4 py-3 text-sm text-graphite">{error}</p>}
+        {error && <p role="alert" className="notice-error"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {error}</p>}
         <div className="flex flex-wrap gap-2">
           <a className="btn-outline" href={provider === "perchance" ? "https://perchance.org/ai-text-to-image-generator" : "https://pollinations.ai/"} target="_blank" rel="noreferrer">Open {provider === "perchance" ? "Perchance" : "Pollinations"} directly <ExternalLink className="h-4 w-4" /></a>
           <Link href={`/upload?source=${provider}`} className="btn-ghost">Upload a saved image <ArrowRight className="h-4 w-4" /></Link>
@@ -210,11 +210,11 @@ export default function PerchanceStudio() {
       <aside className="card p-4">
         {result ? (
           <>
-            <div className="flex max-h-[460px] items-center justify-center overflow-hidden rounded-xl bg-paper-2">
+            <div className="flex max-h-[460px] items-center justify-center overflow-hidden rounded-xl bg-surface-2">
               <img src={result.dataUrl || result.url} alt={`New ${provider} portrait to review`} className="max-h-[460px] max-w-full object-contain" />
             </div>
             <p className="mt-3 text-sm font-semibold">Review your result</p>
-            <p className="mt-1 text-xs text-graphite">Only share adult, fully clothed portraits you are comfortable making visible to everyone on this site. If anatomy is wrong, generate another or upload a different image.</p>
+            <p className="mt-1 text-xs text-muted">Only share adult, fully clothed portraits you are comfortable making visible to everyone on this site. If anatomy is wrong, generate another or upload a different image.</p>
             <label className="mt-3 block"><span className="label">Study title</span><input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} /></label>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <label><span className="label">Subject</span><select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
@@ -222,21 +222,21 @@ export default function PerchanceStudio() {
               <label><span className="label">Angle</span><select className="field" value={angle} onChange={(e) => setAngle(e.target.value)}>{ANGLES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
               <label><span className="label">Lighting</span><select className="field" value={lighting} onChange={(e) => setLighting(e.target.value)}>{LIGHTINGS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
             </div>
-            <label className="mt-3 flex cursor-pointer gap-2 rounded-xl bg-paper-2/70 p-3 text-xs leading-relaxed text-graphite">
+            <label className="mt-3 flex cursor-pointer gap-2 rounded-xl bg-surface-2/70 p-3 text-xs leading-relaxed text-muted">
               <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-0.5" />
               <span>I created and reviewed this result. It depicts adults, is suitable for a public art-study library, and I have the right to share it. The prompt and image will be public.</span>
             </label>
-            <button type="button" onClick={() => void save()} disabled={!ack || saving} className="btn-sienna mt-3 w-full">
+            <button type="button" onClick={() => void save()} disabled={!ack || saving} className="btn-primary mt-3 w-full">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               {saving ? "Saving…" : "Add result to library"}
             </button>
-            {result.url && <a className="mt-2 block text-center text-xs text-sienna underline" href={result.url} target="_blank" rel="noreferrer">View or download the original result</a>}
+            {result.url && <a className="mt-2 block text-center text-xs text-brand-ink underline" href={result.url} target="_blank" rel="noreferrer">View or download the original result</a>}
           </>
         ) : (
-          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper-2/50 p-6 text-center">
-            <div className="rounded-full bg-sienna/10 p-4 text-sienna"><ImagePlus className="h-8 w-8" /></div>
+          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-fg/15 bg-surface-2/50 p-6 text-center">
+            <div className="rounded-full bg-brand/10 p-4 text-brand-ink"><ImagePlus className="h-8 w-8" /></div>
             <h3 className="mt-4 font-display text-xl">Your portrait will appear here</h3>
-            <p className="mt-2 max-w-xs text-sm text-graphite">Generate one image, review it, then decide whether it belongs in your study library.</p>
+            <p className="mt-2 max-w-xs text-sm text-muted">Generate one image, review it, then decide whether it belongs in your study library.</p>
           </div>
         )}
       </aside>

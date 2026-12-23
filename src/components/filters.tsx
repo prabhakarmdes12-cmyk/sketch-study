@@ -1,11 +1,13 @@
 "use client";
 
+import { memo } from "react";
+
 /**
  * Media simulation filters for the study viewer.
  * `charcoal`  – monochrome, boosted contrast, paper grain
  * `watercolor` – softened, flatter washes, paper texture, pigment pooling at edges
  */
-export function MediaFilterDefs() {
+export const MediaFilterDefs = memo(function MediaFilterDefs() {
   return (
     <svg width="0" height="0" className="pointer-events-none absolute" aria-hidden>
       <filter id="gw-charcoal" colorInterpolationFilters="sRGB">
@@ -61,4 +63,4 @@ export function MediaFilterDefs() {
       </filter>
     </svg>
   );
-}
+});

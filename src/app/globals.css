@@ -1,115 +1,269 @@
 @import "tailwindcss";
 
-@theme {
-  --color-paper: #f7f2e8;
-  --color-paper-2: #efe6d6;
-  --color-paper-3: #e3d6bf;
-  --color-ink: #23201c;
-  --color-graphite: #5a544c;
-  --color-sienna: #a0522d;
-  --color-sienna-dark: #7d3c1e;
-  --color-ultramarine: #34488f;
-  --color-rose: #c6707c;
-  --color-ochre: #c99b3b;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+/*
+ * Layout, type and motion follow the Chiti Unified Design System v3. The colours are our own:
+ * paper, umber, terracotta and ochre in both themes, with no blue or purple in the interface.
+ * Each pair is light-dark(light, dark). The class list repeats the tokens so a panel can pin
+ * its own scheme: .on-stage is always dark (viewer, timers), .on-sheet always light (diagrams).
+ */
+:root,
+.on-stage,
+.on-sheet {
+  --canvas: light-dark(hsl(36 44% 96%), hsl(24 16% 6%));
+  --surface: light-dark(hsl(40 60% 99%), hsl(24 14% 10%));
+  --surface-2: light-dark(hsl(36 36% 92%), hsl(25 13% 14%));
+  --surface-3: light-dark(hsl(34 30% 86%), hsl(26 12% 19%));
+  --raised: light-dark(hsl(40 60% 99%), hsl(26 11% 24%));
+  --fg: light-dark(hsl(22 24% 12%), hsl(38 44% 95%));
+  --muted: light-dark(hsl(24 14% 34%), hsl(32 16% 70%));
+
+  /* Fills take white text. The "-ink" shade is the one that reads as text on every surface. */
+  --brand: light-dark(hsl(15 72% 38%), hsl(15 68% 43%));
+  --brand-strong: light-dark(hsl(15 74% 30%), hsl(15 70% 36%));
+  --brand-ink: light-dark(hsl(15 75% 34%), hsl(24 90% 72%));
+  --ochre: light-dark(hsl(38 90% 27%), hsl(40 85% 62%));
+
+  --success: light-dark(hsl(110 50% 22%), hsl(100 42% 65%));
+  --info: light-dark(hsl(66 65% 21%), hsl(62 48% 64%));
+  --error: light-dark(hsl(356 75% 40%), hsl(4 95% 77%));
+  --amber: light-dark(hsl(35 95% 27%), hsl(45 95% 60%));
+  --rose: light-dark(hsl(354 60% 41%), hsl(8 80% 74%));
+}
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"],
+.on-sheet {
+  color-scheme: light;
+}
+:root[data-theme="dark"],
+.on-stage {
+  color-scheme: dark;
+}
+.on-sheet {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-ink: var(--brand-ink);
+  --color-ochre: var(--ochre);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-error: var(--error);
+  --color-amber: var(--amber);
+  --color-rose: var(--rose);
+  /* The viewer stays dark in both themes, and only faintly warm so it doesn't tint a reference. */
+  --color-stage: hsl(24 10% 5%);
+  --color-stage-2: hsl(24 11% 9%);
+
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --container-shell: 1200px;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background-color: var(--canvas);
+    color: var(--fg);
+  }
+  h1,
+  h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h3,
+  :where(.font-display) {
+    font-weight: 600;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  /* One focus ring everywhere. An outline also survives forced-colours mode. */
+  :focus-visible {
+    outline: 3px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+  /* A file picker is a visually hidden input inside its label, so the label shows the ring. */
+  label:has(> input[type="file"]:focus-visible) {
+    outline: 3px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
 }
 
-body {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.29 0 0 0 0 0.2 0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+/* The icon set is drawn at 1.5px. */
+.lucide {
+  stroke-width: 1.5;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-sienna) 25%, transparent);
+  background: color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
 input[type="range"],
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: var(--color-sienna);
+  accent-color: var(--brand);
+}
+
+/* Taller slider and checkbox targets for fingers and pens. */
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-height: 2.25rem;
+  }
+  input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 font-display text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11;
 }
 @utility btn-primary {
-  @apply btn bg-ink text-paper hover:bg-sienna-dark;
-}
-@utility btn-sienna {
-  @apply btn bg-sienna text-white hover:bg-sienna-dark;
+  @apply btn bg-brand px-6 font-bold text-white hover:bg-brand-strong active:scale-[0.98];
 }
 @utility btn-outline {
-  @apply btn border border-ink/20 bg-white/50 text-ink hover:border-ink/40 hover:bg-white;
+  @apply btn border border-fg/20 bg-surface text-fg hover:border-brand-ink hover:text-brand-ink;
+}
+@utility btn-danger {
+  @apply btn bg-[hsl(356_75%_40%)] px-6 font-bold text-white hover:bg-[hsl(356_75%_33%)];
 }
 @utility btn-ghost {
-  @apply btn text-graphite hover:bg-ink/5 hover:text-ink;
+  @apply btn px-3 text-muted hover:bg-fg/5 hover:text-fg;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-ink/10 bg-white/60 px-2.5 py-0.5 text-xs font-medium text-graphite;
+  @apply inline-flex items-center gap-1 rounded-full border border-fg/10 bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-muted;
+}
+/* Chips you can press need a finger-sized target on touch screens. */
+:is(a, button).chip {
+  min-height: 1.75rem;
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+  }
 }
 @utility card {
-  @apply rounded-2xl border border-ink/10 bg-white/70 shadow-[0_1px_0_rgba(35,32,28,0.04),0_8px_24px_-12px_rgba(35,32,28,0.18)] backdrop-blur-sm;
+  @apply rounded-xl border border-fg/10 bg-surface shadow-[0_2px_12px_rgba(64,34,16,0.08)];
 }
+/* Standard form field: 56px high. */
 @utility field {
-  @apply w-full rounded-xl border border-ink/15 bg-white/80 px-3 py-2 text-sm text-ink outline-none transition placeholder:text-graphite/60 focus:border-sienna focus:ring-2 focus:ring-sienna/20;
+  @apply min-h-14 w-full rounded-lg border border-fg/20 bg-surface-2 px-4 py-3 text-base text-fg outline-none transition placeholder:text-muted focus:border-brand-ink focus:ring-4 focus:ring-brand/25 disabled:opacity-60 aria-invalid:border-error;
+}
+/* Compact density, for toolbars, filters and the study panel. */
+@utility field-sm {
+  @apply w-full rounded-lg border border-fg/20 bg-surface-2 px-3 py-2 text-sm text-fg outline-none transition placeholder:text-muted focus:border-brand-ink focus:ring-4 focus:ring-brand/25 pointer-coarse:min-h-11;
 }
 @utility label {
-  @apply mb-1 block text-xs font-semibold tracking-wide text-graphite uppercase;
+  @apply mb-1 block text-sm font-semibold text-muted;
 }
 @utility eyebrow {
-  @apply text-xs font-semibold tracking-[0.2em] text-sienna uppercase;
+  @apply font-mono text-xs font-semibold tracking-[0.08em] text-brand-ink uppercase;
 }
 @utility tool-btn {
-  @apply inline-flex items-center gap-1.5 rounded-lg border border-ink/10 bg-white/70 px-2.5 py-1.5 text-xs font-medium text-graphite transition hover:border-ink/30 hover:text-ink;
+  @apply inline-flex items-center gap-1.5 rounded-lg border border-fg/10 bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-muted transition hover:border-fg/30 hover:text-fg disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-3;
 }
 @utility tool-btn-on {
-  @apply border-sienna bg-sienna text-white hover:text-white;
+  @apply border-brand bg-brand text-white hover:border-brand hover:text-white;
 }
-
-.gw-viewer-stage:fullscreen {
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  max-height: 100dvh;
-  border-radius: 0;
+@utility skeleton {
+  @apply rounded-lg bg-surface-2;
+  background-image: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--fg) 8%, transparent) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: gw-shimmer 1.6s linear infinite;
+}
+@utility notice-error {
+  @apply flex items-start gap-2 rounded-lg border border-error/40 bg-error/10 px-4 py-3 text-sm text-error;
 }
 
 .wash {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(40px);
-  opacity: 0.45;
+  filter: blur(64px);
+  opacity: 0.35;
   pointer-events: none;
 }
 
 .prose-guide p {
   margin-top: 0.75rem;
   line-height: 1.75;
-  color: var(--color-graphite);
+  color: var(--muted);
 }
 
 .prose-guide li {
   line-height: 1.7;
 }
 
-@keyframes gw-fade-in {
+@keyframes gw-shimmer {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    background-position: 200% 0;
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    background-position: -200% 0;
+  }
+}
+
+@keyframes gw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
 .animate-in {
-  animation: gw-fade-in 0.35s ease-out both;
+  animation: gw-enter 350ms var(--ease-enter) both;
+}
+/* Grids reveal in a short cascade; anything past the first screen arrives with it. */
+.animate-in:nth-child(2) { animation-delay: 40ms; }
+.animate-in:nth-child(3) { animation-delay: 80ms; }
+.animate-in:nth-child(4) { animation-delay: 120ms; }
+.animate-in:nth-child(5) { animation-delay: 160ms; }
+.animate-in:nth-child(6) { animation-delay: 200ms; }
+.animate-in:nth-child(7) { animation-delay: 240ms; }
+.animate-in:nth-child(n + 8) { animation-delay: 280ms; }
+
+dialog[open] {
+  animation: gw-enter 300ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

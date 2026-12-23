@@ -2,17 +2,17 @@ import type { ReactNode } from "react";
 import { PIGMENTS, RECIPES } from "@/lib/colors";
 import type { DiagramKey } from "@/lib/guides";
 
-const INK = "#23201c";
-const SIENNA = "#a0522d";
-const ULTRA = "#34488f";
-const ROSE = "#c6707c";
-const SKIN = "#ecdcc6";
+const INK = "#241a14";
+const SIENNA = "#b0461c";
+const OCHRE = "#6b5514";
+const ROSE = "#b32632";
+const SKIN = "#f0e6df";
 
 function Figure({ children, caption }: { children: ReactNode; caption: string }) {
   return (
-    <figure className="card my-6 overflow-hidden p-5">
+    <figure className="on-sheet my-6 overflow-hidden rounded-xl border border-fg/10 p-6">
       <div className="flex justify-center">{children}</div>
-      <figcaption className="mt-3 text-center text-xs text-graphite">{caption}</figcaption>
+      <figcaption className="mt-3 text-center text-xs text-muted">{caption}</figcaption>
     </figure>
   );
 }
@@ -41,13 +41,13 @@ function LoomisFront() {
   };
   return (
     <svg viewBox="0 0 400 320" className="w-full max-w-md" role="img" aria-label="Loomis front-view proportions">
-      <rect x={50} y={20} width={240} height={280} fill="none" stroke={ULTRA} strokeDasharray="4 4" />
+      <rect x={50} y={20} width={240} height={280} fill="none" stroke={OCHRE} strokeDasharray="4 4" />
       <path d="M170 20 C236 20 268 78 266 150 C264 214 236 280 170 300 C104 280 76 214 74 150 C72 78 104 20 170 20 Z" fill={SKIN} stroke={INK} strokeWidth={1.5} />
       <path d="M74 150 C60 150 58 205 76 214 Z M266 150 C280 150 282 205 264 214 Z" fill={SKIN} stroke={INK} strokeWidth={1.2} />
-      <line x1={170} y1={20} x2={170} y2={300} stroke={ULTRA} strokeDasharray="2 4" />
+      <line x1={170} y1={20} x2={170} y2={300} stroke={OCHRE} strokeDasharray="2 4" />
       {levels.map((l) => (
         <g key={l.t}>
-          <line x1={50} x2={300} y1={l.y} y2={l.y} stroke={l.t.startsWith("Eyes") ? SIENNA : ULTRA} strokeWidth={l.t.startsWith("Eyes") ? 1.4 : 0.8} strokeDasharray={l.t.startsWith("Eyes") ? undefined : "4 3"} />
+          <line x1={50} x2={300} y1={l.y} y2={l.y} stroke={l.t.startsWith("Eyes") ? SIENNA : OCHRE} strokeWidth={l.t.startsWith("Eyes") ? 1.4 : 0.8} strokeDasharray={l.t.startsWith("Eyes") ? undefined : "4 3"} />
           <text x={306} y={l.y + 4} style={label}>{l.t}</text>
         </g>
       ))}
@@ -73,9 +73,9 @@ function LoomisFront() {
 function LoomisSide() {
   return (
     <svg viewBox="0 0 400 330" className="w-full max-w-md" role="img" aria-label="Loomis side-view proportions">
-      <rect x={40} y={20} width={280} height={280} fill="none" stroke={ULTRA} strokeDasharray="4 4" />
+      <rect x={40} y={20} width={280} height={280} fill="none" stroke={OCHRE} strokeDasharray="4 4" />
       <circle cx={196} cy={124} r={104} fill={SKIN} stroke={INK} strokeWidth={1.5} />
-      <ellipse cx={186} cy={146} rx={44} ry={62} fill="none" stroke={ULTRA} strokeDasharray="3 3" />
+      <ellipse cx={186} cy={146} rx={44} ry={62} fill="none" stroke={OCHRE} strokeDasharray="3 3" />
       <path d="M100 82 C80 105 72 125 70 140 L66 160 L52 214 Q50 222 64 222 L66 232 Q60 240 66 248 L68 262 Q66 292 104 300 L150 296 Q200 284 226 236" fill={SKIN} stroke={INK} strokeWidth={1.5} />
       <ellipse cx={226} cy={180} rx={14} ry={40} fill={SKIN} stroke={INK} strokeWidth={1.2} />
       <path d="M78 158 L92 154 L90 164 Z" fill={INK} />
@@ -85,7 +85,7 @@ function LoomisSide() {
         { y: 300, t: "Chin" },
       ].map((l) => (
         <g key={l.t}>
-          <line x1={40} x2={330} y1={l.y} y2={l.y} stroke={ULTRA} strokeDasharray="4 3" strokeWidth={0.8} />
+          <line x1={40} x2={330} y1={l.y} y2={l.y} stroke={OCHRE} strokeDasharray="4 3" strokeWidth={0.8} />
           <text x={334} y={l.y + 4} style={label}>{l.t}</text>
         </g>
       ))}
@@ -99,14 +99,14 @@ function ThreeQuarter() {
   return (
     <svg viewBox="0 0 340 320" className="w-full max-w-sm" role="img" aria-label="Three-quarter construction">
       <path d="M170 20 C240 22 268 90 262 156 C256 220 226 286 176 300 C120 300 84 240 78 168 C72 92 104 22 170 20 Z" fill={SKIN} stroke={INK} strokeWidth={1.5} />
-      <ellipse cx={118} cy={176} rx={18} ry={42} fill="none" stroke={ULTRA} strokeDasharray="3 3" />
+      <ellipse cx={118} cy={176} rx={18} ry={42} fill="none" stroke={OCHRE} strokeDasharray="3 3" />
       <path d="M204 22 C214 70 220 110 214 138 C208 150 206 158 212 166 C224 200 232 214 220 224 C226 240 222 250 216 262 C218 280 210 292 198 300" fill="none" stroke={SIENNA} strokeWidth={2} />
       {[
         "M84 140 Q170 156 258 132",
         "M86 166 Q170 182 258 158",
         "M92 222 Q170 236 250 216",
       ].map((d) => (
-        <path key={d} d={d} fill="none" stroke={ULTRA} strokeDasharray="4 3" />
+        <path key={d} d={d} fill="none" stroke={OCHRE} strokeDasharray="4 3" />
       ))}
       <path d="M132 166 Q152 154 176 166 Q152 176 132 166 Z" fill="#fff" stroke={INK} />
       <path d="M226 162 Q236 156 246 162 Q236 168 226 162 Z" fill="#fff" stroke={INK} />
@@ -126,7 +126,7 @@ function FigureEight() {
         const y = 20 + i * 55;
         return (
           <g key={i}>
-            <line x1={30} x2={190} y1={y} y2={y} stroke={i === 4 ? ROSE : ULTRA} strokeWidth={i === 4 ? 1.6 : 0.8} strokeDasharray={i === 4 ? undefined : "4 3"} />
+            <line x1={30} x2={190} y1={y} y2={y} stroke={i === 4 ? ROSE : OCHRE} strokeWidth={i === 4 ? 1.6 : 0.8} strokeDasharray={i === 4 ? undefined : "4 3"} />
             {n && <text x={198} y={y + 4} style={label}>{n}</text>}
             {i < 8 && (
               <text x={14} y={y + 32} style={{ ...label, fill: SIENNA, fontWeight: 600 }}>
@@ -166,9 +166,9 @@ function Contrapposto() {
         <path d="M80 94 L70 170 L76 232" />
         <path d="M160 82 L178 148 L152 198" />
       </g>
-      <line x1={70} y1={96} x2={172} y2={80} stroke={ULTRA} strokeWidth={2.5} />
+      <line x1={70} y1={96} x2={172} y2={80} stroke={OCHRE} strokeWidth={2.5} />
       <line x1={82} y1={190} x2={162} y2={206} stroke={SIENNA} strokeWidth={2.5} />
-      <text x={178} y={80} style={{ ...label, fill: ULTRA, fontWeight: 600 }}>Shoulder line</text>
+      <text x={178} y={80} style={{ ...label, fill: OCHRE, fontWeight: 600 }}>Shoulder line</text>
       <text x={168} y={214} style={{ ...label, fill: SIENNA, fontWeight: 600 }}>Hip line</text>
       <text x={126} y={384} style={label}>Plumb line: neck over weight foot</text>
       <text x={150} y={28} style={{ ...label, fill: SIENNA }}>Line of action</text>
@@ -189,16 +189,16 @@ function FormSphere() {
       <defs>
         <radialGradient id="gw-sphere" cx="0.36" cy="0.32" r="0.78">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.12" stopColor="#efe8dc" />
-          <stop offset="0.45" stopColor="#b5ab9c" />
-          <stop offset="0.66" stopColor="#4a443d" />
-          <stop offset="0.74" stopColor="#2b2723" />
-          <stop offset="0.9" stopColor="#4a433c" />
-          <stop offset="1" stopColor="#6a6258" />
+          <stop offset="0.12" stopColor="#eeece9" />
+          <stop offset="0.45" stopColor="#afaaa5" />
+          <stop offset="0.66" stopColor="#484440" />
+          <stop offset="0.74" stopColor="#2a2623" />
+          <stop offset="0.9" stopColor="#494541" />
+          <stop offset="1" stopColor="#686360" />
         </radialGradient>
         <radialGradient id="gw-cast" cx="0.3" cy="0.5" r="0.7">
-          <stop offset="0" stopColor="#1d1a17" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#1d1a17" stopOpacity="0" />
+          <stop offset="0" stopColor="#1b1815" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#1b1815" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx={250} cy={200} rx={120} ry={18} fill="url(#gw-cast)" />
@@ -274,17 +274,17 @@ function LightingPatterns() {
 }
 
 function ValueScale() {
-  const grays = ["#f7f2e8", "#ddd6ca", "#c2b9ab", "#a69c8d", "#8a8072", "#6d6458", "#524a40", "#37312b", "#1c1a17"];
+  const grays = ["#fafafa", "#dcdcdc", "#c0c0c0", "#a4a4a4", "#888888", "#6b6b6b", "#505050", "#353535", "#1a1a1a"];
   return (
     <div className="w-full max-w-xl">
-      <div className="flex overflow-hidden rounded-xl ring-1 ring-ink/15">
+      <div className="flex overflow-hidden rounded-xl ring-1 ring-fg/15">
         {grays.map((g, i) => (
-          <div key={g} className="flex h-16 flex-1 items-end justify-center pb-1.5 text-[11px] font-semibold" style={{ background: g, color: i < 4 ? INK : "#f7f2e8" }}>
+          <div key={g} className="flex h-16 flex-1 items-end justify-center pb-1.5 text-xs font-semibold" style={{ background: g, color: i < 5 ? INK : "#fafafa" }}>
             {i + 1}
           </div>
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-graphite">
+      <div className="mt-1.5 flex justify-between text-xs text-muted">
         <span>Paper white</span>
         <span>Light family 1–4 · Shadow family 6–9</span>
         <span>Darkest dark</span>
@@ -308,12 +308,12 @@ function PencilGrades() {
       <div className="grid grid-cols-7 gap-1.5">
         {grades.map(([g, c]) => (
           <div key={g} className="text-center">
-            <div className="h-14 rounded-lg ring-1 ring-ink/10" style={{ background: `repeating-linear-gradient(115deg, ${c} 0 2px, color-mix(in srgb, ${c} 82%, white) 2px 4px)` }} />
+            <div className="h-14 rounded-lg ring-1 ring-fg/10" style={{ background: `repeating-linear-gradient(115deg, ${c} 0 2px, color-mix(in srgb, ${c} 82%, white) 2px 4px)` }} />
             <span className="mt-1 block text-xs font-semibold">{g}</span>
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-graphite">
+      <div className="mt-1 flex justify-between text-xs text-muted">
         <span>← Hard, light, crisp (construction)</span>
         <span>Soft, dark, smudgy (accents) →</span>
       </div>
@@ -334,7 +334,7 @@ function Consistency() {
         <div key={s.n} className="text-center">
           <div className="h-16 rounded-[40%_60%_55%_45%/55%_45%_60%_40%]" style={{ background: SIENNA, opacity: s.a }} />
           <p className="mt-1.5 text-sm font-semibold">{s.n}</p>
-          <p className="text-[11px] text-graphite">{s.d}</p>
+          <p className="text-xs text-muted">{s.d}</p>
         </div>
       ))}
     </div>
@@ -346,11 +346,11 @@ function SkinChart() {
   return (
     <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
       {skins.map((r) => (
-        <div key={r.id} className="flex items-center gap-2.5 rounded-xl border border-ink/10 bg-white/60 p-2">
-          <span className="h-10 w-10 shrink-0 rounded-[45%_55%_50%_50%] ring-1 ring-ink/10" style={{ background: r.hex }} />
+        <div key={r.id} className="flex items-center gap-2.5 rounded-xl border border-fg/10 bg-surface p-2">
+          <span className="h-10 w-10 shrink-0 rounded-[45%_55%_50%_50%] ring-1 ring-fg/10" style={{ background: r.hex }} />
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold">{r.name}</p>
-            <p className="flex flex-wrap gap-1 text-[10px] text-graphite">
+            <p className="flex flex-wrap gap-1 text-xs text-muted">
               {r.pigments.map((p) => (
                 <span key={p} className="inline-flex items-center gap-0.5">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: PIGMENTS[p]?.hex }} />
@@ -398,7 +398,7 @@ export function Diagram({ k }: { k: DiagramKey }) {
 
 export function MiniLoomis({ className = "" }: { className?: string }) {
   return (
-    <div className={className}>
+    <div className={`on-sheet rounded-xl p-4 ${className}`}>
       <LoomisFront />
     </div>
   );

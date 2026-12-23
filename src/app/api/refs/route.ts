@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import { createUploadRef, deleteUploadRef, parseDataUrl } from "@/lib/data";
 import { prepareStudyImage } from "@/lib/image-import";
 import {
@@ -54,14 +55,14 @@ function sourceCredit(sourceType: string, creator: string, licenseLabel: string)
 
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body) return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  if (!body) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
   if (body.rightsConfirmed !== true) {
     return Response.json({ error: "Confirm that you created this image or have permission to share it in the public library." }, { status: 400 });
   }
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
-  if (!title) return Response.json({ error: "Please add a title." }, { status: 400 });
+  if (!title) return Response.json({ error: "This reference has no title yet. Add one and try again." }, { status: 400 });
   const image = parseDataUrl(body.image);
-  if (!image) return Response.json({ error: "Please attach a JPEG, PNG or WebP image (max ~9 MB)." }, { status: 400 });
+  if (!image) return Response.json({ error: "We couldn’t use this image. It must be a JPEG, PNG or WebP under 9 MB. Choose a smaller file and try again." }, { status: 400 });
 
   const pick = (opts: typeof CATEGORIES, v: unknown, fallback: string) => isOption(opts, v) ? v : fallback;
   const category = pick(CATEGORIES, body.category, "face");
@@ -114,15 +115,19 @@ export async function POST(req: Request) {
     });
     return Response.json({ slug });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Could not save the reference.";
-    console.error("upload failed", message);
-    return Response.json({ error: message }, { status: /image|format|pixels|source|https|URL|long|small|12 MB/i.test(message) ? 400 : 500 });
+    console.error("upload failed", err);
+    // Only our own validation messages are shown; database and image library errors stay in the server log.
+    const message = userMessage(err, "");
+    if (message) return Response.json({ error: message }, { status: 400 });
+    return err instanceof Error && /^(Input |Vips|pngload|jpegload|webpload)/.test(err.message)
+      ? Response.json({ error: "We couldn’t read this image file. Save it again as a JPEG, PNG or WebP and try again." }, { status: 400 })
+      : Response.json({ error: "We couldn’t add this image because the database did not respond. Wait a moment and try again." }, { status: 500 });
   }
 }
 
 export async function DELETE(req: Request) {
   const id = Number(new URL(req.url).searchParams.get("id"));
-  if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "Invalid id" }, { status: 400 });
+  if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
   const ok = await deleteUploadRef(id);
   return ok ? Response.json({ ok: true }) : Response.json({ error: "Only your own uploads can be deleted." }, { status: 404 });
 }

@@ -1,10 +1,14 @@
 import type { StudyNotes } from "@/db/schema";
+import dims from "./ref-dims.json";
 import palettes from "./palettes.json";
 import { makeExtendedReferences } from "./extended-ref-seeds";
 import { makeMastersReferences } from "./masters-ref-seeds";
 import { makeDiverseReferences } from "./diverse-ref-seeds";
 import { makeSoftAtelierReferences } from "./soft-atelier-seeds";
 import { makeInterpretationReferences } from "./interpretation-seeds";
+import { makePaintedPoseReferences } from "./painted-pose-seeds";
+import { makeRareArchiveReferences } from "./rare-archive-seeds";
+import { makeShowpieceReferences } from "./showpiece-seeds";
 
 export type SeedRef = {
   slug: string;
@@ -56,7 +60,7 @@ export const SEED_REFS: SeedRef[] = [
       watercolor: [
         "First wash: very dilute Yellow Ochre + a touch of Quinacridone Rose, reserving highlights",
         "Freckles: once dry, dot Burnt Sienna with a damp fine brush for soft edges",
-        "Auburn hair: Burnt Sienna + Quinacridone Gold, cooled with Ultramarine in the ponytail shadow",
+        "Auburn hair: Burnt Sienna + Quinacridone Gold, cooled with Ultramarine where it falls behind the neck",
       ],
     },
   },
@@ -125,7 +129,7 @@ export const SEED_REFS: SeedRef[] = [
       focus: "Hard sunlight creates crisp cast shadows that wrap over the form. Draw the shadow shapes exactly: they describe the planes.",
       landmarks: [
         "Cast-shadow bands bend as they cross the cheekbone, nose and neck, and that bend reveals the form",
-        "Fingers overlap the jawline at mouth level",
+        "Fingertips frame the jaw just below the ears",
         "The low bun sits behind the ear line",
       ],
       pencil: [
@@ -136,7 +140,7 @@ export const SEED_REFS: SeedRef[] = [
       watercolor: [
         "Paint the whole face in a light wash (Raw Sienna + Quinacridone Rose) and let it dry completely",
         "Glaze cast shadows in one confident wet-on-dry pass with a cooler mix (add Ultramarine)",
-        "Sage shirt: Sap Green + Burnt Sienna with plenty of water",
+        "Wall: a pale Yellow Ochre wash, with the window bars glazed in Raw Umber",
       ],
     },
   },
@@ -1874,14 +1878,17 @@ export const SEED_REFS: SeedRef[] = [
 
 const paletteMap = palettes as Record<string, string[]>;
 
+const dimMap = dims as Record<string, number[]>;
+
 export function seedRows() {
-  const rows = [...SEED_REFS, ...makeExtendedReferences(), ...makeMastersReferences(), ...makeDiverseReferences(), ...makeSoftAtelierReferences(), ...makeInterpretationReferences()].map((r, i) => ({
+  const rows = [...SEED_REFS, ...makeExtendedReferences(), ...makeMastersReferences(), ...makeDiverseReferences(), ...makeSoftAtelierReferences(), ...makeInterpretationReferences(), ...makeRareArchiveReferences(), ...makePaintedPoseReferences(), ...makeShowpieceReferences()].map((r, i) => ({
     slug: r.slug,
     title: r.title,
     description: r.description,
     src: `/refs/${r.file}`,
-    width: r.width,
-    height: r.height,
+    // The stored file is the authority on size; the seed's own numbers cover missing files.
+    width: dimMap[r.file]?.[0] ?? r.width,
+    height: dimMap[r.file]?.[1] ?? r.height,
     category: r.category,
     shot: r.shot,
     angle: r.angle,

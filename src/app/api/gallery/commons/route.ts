@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import { resolveCommonsImage, searchCommonsImages } from "@/lib/commons";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
     }
     return Response.json({ results: await searchCommonsImages(q ?? "") });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not contact Wikimedia Commons.";
+    const message = userMessage(error, "We couldn’t reach Wikimedia Commons. Wait a moment and try again.");
     return Response.json({ error: message }, { status: /Paste|Use a Commons/.test(message) ? 400 : 503 });
   }
 }

@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import sharp from "sharp";
 
 export const dynamic = "force-dynamic";
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
   } catch (caught) {
     const err = caught as GenerationError;
     return Response.json(
-      { error: err.message || "Pollinations is unavailable. Download an image there and use Add reference instead.", retryAfter: err.retryAfter },
+      { error: userMessage(caught, "We couldn’t reach Pollinations. Wait a moment and try again, or use Add reference to upload an image."), retryAfter: err.retryAfter },
       { status: err.retryAfter ? 402 : 503 },
     );
   } finally {

@@ -1,3 +1,4 @@
+import { userMessage } from "@/lib/user-error";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { refs } from "@/db/schema";
@@ -53,8 +54,8 @@ export async function POST(req: Request) {
     });
     return Response.json({ slug });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not import the reference.";
-    console.error("Commons import failed:", message);
+    const message = userMessage(error, "We couldn’t import this image. Wait a moment and try again.");
+    console.error("Commons import failed:", error);
     return Response.json({ error: message }, { status: /too small|not clearly|Use a Commons|Paste|unavailable/.test(message) ? 400 : 503 });
   }
 }

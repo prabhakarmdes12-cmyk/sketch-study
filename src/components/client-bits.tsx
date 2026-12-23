@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { memo, useState, useTransition } from "react";
 import { Heart, Search, Trash2, X } from "lucide-react";
 import {
   ANGLES,
@@ -13,41 +13,51 @@ import {
   SHOTS,
   type Option,
 } from "@/lib/taxonomy";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { errorPulse } from "@/lib/feedback";
 
 // ---------- Favorite toggle ----------
 
 export function FavoriteButton({ refId, initial }: { refId: number; initial: boolean }) {
   const [fav, setFav] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const router = useRouter();
+
+  async function toggle() {
+    const before = fav;
+    setBusy(true);
+    setFailed(false);
+    setFav(!before);
+    const res = await fetch("/api/favorites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refId }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => null)) as { favorite?: boolean } | null;
+    setBusy(false);
+    if (res?.ok && typeof data?.favorite === "boolean") {
+      setFav(data.favorite);
+      router.refresh();
+    } else {
+      setFav(before);
+      setFailed(true);
+      errorPulse();
+    }
+  }
+
   return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        setFav((f) => !f);
-        try {
-          const res = await fetch("/api/favorites", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refId }),
-          });
-          const data = (await res.json()) as { favorite?: boolean };
-          if (typeof data.favorite === "boolean") setFav(data.favorite);
-          router.refresh();
-        } catch {
-          setFav((f) => !f);
-        } finally {
-          setBusy(false);
-        }
-      }}
-      className={fav ? "btn border border-rose/40 bg-rose/10 text-rose" : "btn-outline"}
-      aria-pressed={fav}
-    >
-      <Heart className={`h-4 w-4 ${fav ? "fill-rose" : ""}`} />
-      {fav ? "Favorited" : "Favorite"}
-    </button>
+    <>
+      <button type="button" disabled={busy} onClick={() => void toggle()} className={`btn-outline ${fav ? "border-rose/50 bg-rose/10 text-rose" : ""}`} aria-pressed={fav}>
+        <Heart className={`h-4 w-4 ${fav ? "fill-rose" : ""}`} />
+        {fav ? "Favorited" : "Favorite"}
+      </button>
+      {failed && (
+        <span role="alert" className="text-xs text-error">
+          We couldn’t update your favorites. Check your connection and try again.
+        </span>
+      )}
+    </>
   );
 }
 
@@ -55,35 +65,53 @@ export function FavoriteButton({ refId, initial }: { refId: number; initial: boo
 
 export function DeleteButton({
   url,
+  title,
   confirmText,
   label = "Delete",
   redirectTo,
 }: {
   url: string;
+  /** What is being deleted, as a question. */
+  title: string;
   confirmText: string;
   label?: string;
   redirectTo?: string;
 }) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function remove() {
+    setBusy(true);
+    setError("");
+    const res = await fetch(url, { method: "DELETE" }).catch(() => null);
+    setBusy(false);
+    // A 404 means it is already gone, which is what was asked for.
+    if (!res?.ok && res?.status !== 404) {
+      setError("We couldn’t delete this because the server did not respond. Check your connection and try again.");
+      errorPulse();
+      return;
+    }
+    setOpen(false);
+    if (redirectTo) router.push(redirectTo);
+    router.refresh();
+  }
+
   return (
-    <button
-      type="button"
-      disabled={busy}
-      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-graphite transition hover:bg-red-50 hover:text-red-700"
-      onClick={async () => {
-        if (!window.confirm(confirmText)) return;
-        setBusy(true);
-        const res = await fetch(url, { method: "DELETE" });
-        setBusy(false);
-        if (res.ok) {
-          if (redirectTo) router.push(redirectTo);
-          router.refresh();
-        }
-      }}
-    >
-      <Trash2 className="h-3.5 w-3.5" /> {busy ? "Deleting…" : label}
-    </button>
+    <>
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted transition hover:bg-error/10 hover:text-error pointer-coarse:min-h-11"
+        onClick={() => {
+          setError("");
+          setOpen(true);
+        }}
+      >
+        <Trash2 className="h-3.5 w-3.5" /> {label}
+      </button>
+      {open && <ConfirmDialog title={title} body={confirmText} action={label} busy={busy} error={error} onConfirm={() => void remove()} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -100,10 +128,20 @@ const SELECTS: { key: string; label: string; options: Option[] }[] = [
   { key: "gender", label: "Sitter", options: GENDERS },
 ];
 
+/** The label a visitor sees for a filter value, not the stored key. */
+const filterLabel = (key: string, value: string) =>
+  [{ key: "category", options: CATEGORIES }, ...SELECTS].find((s) => s.key === key)?.options.find((o) => o.value === value)?.label ?? value;
+
 export function LibraryFilters({ values, total }: { values: FilterValues; total: number }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(values.q ?? "");
+  // A collection chip or the back button changes the search from outside this box.
+  const [seen, setSeen] = useState(values.q ?? "");
+  if (seen !== (values.q ?? "")) {
+    setSeen(values.q ?? "");
+    setQ(values.q ?? "");
+  }
 
   const push = (patch: FilterValues) => {
     const next = new URLSearchParams();
@@ -122,7 +160,8 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
         <button
           type="button"
           onClick={() => push({ category: "" })}
-          className={`tool-btn rounded-full px-3.5 py-2 text-sm ${!values.category ? "tool-btn-on" : ""}`}
+          aria-pressed={!values.category}
+          className={`tool-btn rounded-full px-4 py-2 text-sm ${!values.category ? "tool-btn-on" : ""}`}
         >
           All subjects
         </button>
@@ -131,7 +170,8 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
             key={c.value}
             type="button"
             onClick={() => push({ category: values.category === c.value ? "" : c.value })}
-            className={`tool-btn rounded-full px-3.5 py-2 text-sm ${values.category === c.value ? "tool-btn-on" : ""}`}
+            aria-pressed={values.category === c.value}
+          className={`tool-btn rounded-full px-4 py-2 text-sm ${values.category === c.value ? "tool-btn-on" : ""}`}
           >
             {c.label}
           </button>
@@ -139,36 +179,41 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
         <button
           type="button"
           onClick={() => push({ favorites: values.favorites ? "" : "1" })}
-          className={`tool-btn rounded-full px-3.5 py-2 text-sm ${values.favorites ? "tool-btn-on" : ""}`}
+          aria-pressed={Boolean(values.favorites)}
+          className={`tool-btn rounded-full px-4 py-2 text-sm ${values.favorites ? "tool-btn-on" : ""}`}
         >
           <Heart className="h-3.5 w-3.5" /> Favorites
         </button>
       </div>
 
-      <div className="card flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
+      <div className="card grid gap-3 p-4">
         <form
-          className="relative flex-1"
+          role="search"
+          className="relative"
           onSubmit={(e) => {
             e.preventDefault();
             push({ q: q.trim() });
           }}
         >
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-graphite" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search: jewelry, profile, beard, satin, hands…"
-            className="field pl-9"
+            type="search"
+            enterKeyHint="search"
+            aria-label="Search references"
+            placeholder="Try jewelry, profile, beard, satin or hands"
+            className="field-sm ps-9"
           />
         </form>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {SELECTS.map((s) => (
             <select
               key={s.key}
               aria-label={s.label}
               value={values[s.key] ?? ""}
               onChange={(e) => push({ [s.key]: e.target.value })}
-              className="field py-1.5 lg:w-auto"
+              className="field-sm"
             >
               <option value="">{s.label}: any</option>
               {s.options.map((o) => (
@@ -182,7 +227,7 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
             aria-label="Sort"
             value={values.sort ?? ""}
             onChange={(e) => push({ sort: e.target.value })}
-            className="field py-1.5 lg:w-auto"
+            className="field-sm"
           >
             <option value="">Sort: curated</option>
             <option value="newest">Sort: newest</option>
@@ -191,9 +236,9 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-sm text-graphite">
-        <span className={pending ? "opacity-50" : ""}>
-          {total} reference{total === 1 ? "" : "s"}
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <span role="status" aria-busy={pending} className={pending ? "opacity-60" : ""}>
+          {pending ? "Updating…" : `${total} reference${total === 1 ? "" : "s"}`}
         </span>
         {active.map(([k, v]) => (
           <button
@@ -203,15 +248,16 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
               if (k === "q") setQ("");
               push({ [k]: "" });
             }}
-            className="chip hover:border-sienna hover:text-sienna"
+            className="chip hover:border-brand hover:text-brand-ink"
           >
-            {k === "favorites" ? "favorites" : v} <X className="h-3 w-3" />
+            <span className="sr-only">Remove filter: </span>
+            {k === "favorites" ? "Favorites" : filterLabel(k, v)} <X className="h-3 w-3" />
           </button>
         ))}
         {active.length > 0 && (
           <button
             type="button"
-            className="text-xs underline hover:text-sienna"
+            className="text-xs underline hover:text-brand-ink"
             onClick={() => {
               setQ("");
               startTransition(() => router.push("/library", { scroll: false }));
@@ -227,7 +273,7 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
 
 // ---------- Viewer helpers (shared by study view + practice player) ----------
 
-export function PosterizeDefs({ id, levels, shift = 0 }: { id: string; levels: number; shift?: number }) {
+export const PosterizeDefs = memo(function PosterizeDefs({ id, levels, shift = 0 }: { id: string; levels: number; shift?: number }) {
   const table =
     levels <= 2 ? "0.1 0.96" : levels === 3 ? "0.1 0.55 0.96" : levels === 4 ? "0.1 0.4 0.7 0.96" : "0.08 0.3 0.52 0.74 0.96";
   return (
@@ -250,9 +296,9 @@ export function PosterizeDefs({ id, levels, shift = 0 }: { id: string; levels: n
       </filter>
     </svg>
   );
-}
+});
 
-export function GridOverlay({
+export const GridOverlay = memo(function GridOverlay({
   divisions,
   kind,
   diagonals = false,
@@ -288,7 +334,7 @@ export function GridOverlay({
       <rect x={0} y={0} width={100} height={100} fill="none" stroke={stroke} strokeWidth={1} vectorEffect="non-scaling-stroke" />
     </svg>
   );
-}
+});
 
 type AudioCtor = typeof AudioContext;
 
@@ -323,6 +369,27 @@ function loadImg(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error("Image failed to load"));
     img.src = src;
   });
+}
+
+/** Loads a photo for on-screen comparison, scaled down so a 12-megapixel phone shot stays smooth. */
+export async function fileToPreview(file: File, maxDim = 1800): Promise<{ url: string; w: number; h: number }> {
+  const original = URL.createObjectURL(file);
+  try {
+    const img = await loadImg(original);
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    if (scale === 1) return { url: original, w: img.naturalWidth, h: img.naturalHeight };
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!blob) return { url: original, w: img.naturalWidth, h: img.naturalHeight };
+    URL.revokeObjectURL(original);
+    return { url: URL.createObjectURL(blob), w: canvas.width, h: canvas.height };
+  } catch (err) {
+    URL.revokeObjectURL(original);
+    throw err;
+  }
 }
 
 /** Resize an image file to a JPEG data URL (max dimension), keeping aspect ratio. */

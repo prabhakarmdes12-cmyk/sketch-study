@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Fraunces, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Plus } from "lucide-react";
+import { NavLinks, SettingsButtons } from "@/components/HeaderControls";
+import { LogoMark } from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
 import "./globals.css";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Self-hosted, so a build never depends on Google Fonts. Licences are in ./fonts/LICENSES.txt.
+const outfit = localFont({ src: "./fonts/outfit-latin-wght-normal.woff2", weight: "100 900", variable: "--font-outfit", display: "swap" });
+const inter = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
+const jetbrains = localFont({ src: "./fonts/jetbrains-mono-latin-wght-normal.woff2", weight: "100 800", variable: "--font-jetbrains", display: "swap", preload: false });
+
+/** Applies a saved theme before the first paint. Without one, CSS follows the device. */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("gw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   title: {
@@ -30,16 +37,10 @@ const NAV = [
 
 function Logo() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5">
-      <svg viewBox="0 0 40 40" className="h-9 w-9" aria-hidden>
-        <circle cx="22" cy="21" r="14" fill="#a0522d" opacity="0.18" />
-        <circle cx="17" cy="18" r="11" fill="#34488f" opacity="0.14" />
-        <path d="M9 31 L27 9 L31 12.5 L13 34 L8 35 Z" fill="#23201c" />
-        <path d="M27 9 L31 12.5 L33 10 L29.5 6.8 Z" fill="#c6707c" />
-        <path d="M8 35 L9 31 L13 34 Z" fill="#f7f2e8" />
-      </svg>
-      <span className="font-display text-xl font-semibold tracking-tight">
-        Graphite <span className="text-sienna italic">&amp;</span> Wash
+    <Link href="/" className="group flex items-center gap-2">
+      <LogoMark className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
+      <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl">
+        Graphite <span className="text-brand-ink">&amp;</span> Wash
       </span>
     </Link>
   );
@@ -47,45 +48,52 @@ function Logo() {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen font-sans antialiased">
-        <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <a href="#main" className="btn-primary fixed start-4 top-3 z-[60] -translate-y-20 focus:translate-y-0">
+          Skip to content
+        </a>
+        <header className="sticky top-0 z-40 border-b border-fg/10 bg-canvas/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-shell items-center justify-between px-4 sm:px-6">
             <Logo />
-            <nav className="hidden items-center gap-1 lg:flex">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="btn-ghost">
-                  {n.label}
-                </Link>
-              ))}
-              <Link href="/upload" className="btn-primary ml-2">
+            <div className="flex items-center gap-1">
+              <nav aria-label="Main" className="hidden items-center xl:flex">
+                <NavLinks items={NAV} />
+              </nav>
+              <SettingsButtons />
+              <Link href="/upload" className="btn-primary ms-2 hidden px-4 xl:inline-flex">
                 <Plus className="h-4 w-4" /> Add reference
               </Link>
-            </nav>
-            <MobileMenu items={NAV} />
+              <MobileMenu items={NAV} />
+            </div>
           </div>
         </header>
-        <main>{children}</main>
-        <footer className="mt-24 border-t border-ink/10 bg-paper-2/60">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <footer className="mt-24 border-t border-fg/10 bg-surface">
+          <div className="mx-auto grid max-w-shell gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
             <div>
               <Logo />
-              <p className="mt-3 max-w-xs text-sm text-graphite">
-                A quiet atelier for studying faces and figures in pencil and watercolor. Look longer, measure better and paint fresher.
+              <p className="mt-3 max-w-xs text-sm text-muted">
+                Study faces and figures in pencil and watercolor. Look longer, measure better and paint fresher.
               </p>
             </div>
-            <div className="text-sm text-graphite">
+            <div className="text-sm text-muted">
               <p className="label">Study</p>
               <ul className="space-y-1.5">
-                <li><Link className="hover:text-sienna" href="/library?category=face">Face references</Link></li>
-                <li><Link className="hover:text-sienna" href="/library?category=figure">Figure references</Link></li>
-                <li><Link className="hover:text-sienna" href="/sources">Find &amp; create images</Link></li>
-                <li><Link className="hover:text-sienna" href="/candidates">Candidate discovery</Link></li>
-                <li><Link className="hover:text-sienna" href="/practice">Timed practice</Link></li>
-                <li><Link className="hover:text-sienna" href="/learn">Study guides</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/library?category=face">Face references</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/library?category=figure">Figure references</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/sources">Find &amp; create images</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/candidates">Candidate discovery</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/practice">Timed practice</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/learn">Study guides</Link></li>
               </ul>
             </div>
-            <div className="text-sm text-graphite">
+            <div className="text-sm text-muted">
               <p className="label">Credits</p>
               <p>
                 Stock photographs via Pexels (photographers credited on each reference). Study models marked “AI-generated” were created for this atelier. Proportion canon after Andrew Loomis.

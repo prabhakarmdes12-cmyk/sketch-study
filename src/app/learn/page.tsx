@@ -1,44 +1,98 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Clock } from "lucide-react";
+import { CircleCheck, Clock } from "lucide-react";
 import { MiniLoomis } from "@/components/diagrams";
 import { PageHeader } from "@/components/ui";
+import { getDrillProgress } from "@/lib/data";
+import { DRILLS } from "@/lib/drills";
 import { GUIDES } from "@/lib/guides";
+import { RUBRIC } from "@/lib/rubric";
 
-export const metadata: Metadata = { title: "Study guides" };
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Learn: drills and guides" };
 
 const TOPIC_TINT: Record<string, string> = {
-  Face: "bg-sienna",
-  Figure: "bg-ultramarine",
-  "Light & value": "bg-ink",
-  Pencil: "bg-graphite",
+  Face: "bg-brand",
+  Figure: "bg-info",
+  "Light & value": "bg-fg",
+  Pencil: "bg-muted",
   Watercolor: "bg-rose",
-  Details: "bg-ochre",
+  Details: "bg-amber",
 };
 
-export default function LearnPage() {
+export default async function LearnPage() {
+  const progress = await getDrillProgress();
+  const done = DRILLS.filter((d) => progress[d.id]).length;
+  const next = DRILLS.find((d) => !progress[d.id]);
   const topics = Array.from(new Set(GUIDES.map((g) => g.topic)));
   return (
     <>
       <PageHeader
-        eyebrow="Study guides"
+        eyebrow="Curriculum"
         title={
           <>
-            Learn to <span className="text-sienna italic">see</span>, then draw
+            Learn to <span className="text-brand-ink">see</span>, then draw
           </>
         }
       >
-        Short, practical guides to proportion, light, graphite and watercolor, each linked to references you can practice on straight away.
+        Drills that open with the right tools, timer and self-critique, plus short guides to proportion, light, graphite and watercolor.
       </PageHeader>
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-shell space-y-12 px-4 py-10 sm:px-6">
+        <section id="drills">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-3xl">Drills</h2>
+              <p className="mt-1 text-sm text-muted">Work through them in order: measure, construct, light, edges, then copy a master.</p>
+            </div>
+            <div className="w-full sm:w-56">
+              <p className="text-sm font-medium">
+                {done} of {DRILLS.length} tried
+              </p>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fg/10">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${(done / DRILLS.length) * 100}%` }} />
+              </div>
+            </div>
+          </div>
+          <ol className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {DRILLS.map((d, i) => {
+              const p = progress[d.id];
+              return (
+                <li key={d.id}>
+                  <Link href={`/learn/drills/${d.id}`} className={`card group flex h-full flex-col p-5 transition hover:-translate-y-0.5 ${d === next ? "ring-2 ring-brand/50" : ""}`}>
+                    <span className="flex items-center justify-between text-xs text-muted">
+                      <span>
+                        {i + 1} · <span className="capitalize">{d.level}</span>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" /> {d.minutes} min
+                      </span>
+                    </span>
+                    <h3 className="mt-2 font-display text-xl leading-snug group-hover:text-brand-ink">{d.title}</h3>
+                    <p className="mt-2 flex-1 text-sm text-muted">{d.summary}</p>
+                    <span className="mt-4 flex items-center justify-between gap-2 text-xs">
+                      <span className="chip">{RUBRIC.find((r) => r.key === d.focus)?.label}</span>
+                      {p ? (
+                        <span className="flex items-center gap-1 font-semibold text-success">
+                          <CircleCheck className="h-4 w-4" /> {p.times}×{p.best ? ` · best ${p.best}/5` : ""}
+                        </span>
+                      ) : (
+                        <span className="font-semibold text-brand-ink">{d === next ? "Up next →" : "Start →"}</span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
         <Link href="/learn/head-proportions" className="card group grid items-center gap-6 overflow-hidden p-6 md:grid-cols-[1fr_320px]">
           <div>
-            <p className="eyebrow">Start here</p>
-            <h2 className="mt-2 font-display text-3xl group-hover:text-sienna-dark">Head Proportions: The Loomis Canon</h2>
-            <p className="mt-2 max-w-xl text-graphite">
+            <p className="eyebrow">Read first</p>
+            <h2 className="mt-2 font-display text-3xl group-hover:text-brand-ink">Head Proportions: The Loomis Canon</h2>
+            <p className="mt-2 max-w-xl text-muted">
               Eyes on the halfway line, the face in thirds, five eyes across. Learn the measurements, then check them live with the Loomis overlay on any front-view reference.
             </p>
-            <p className="mt-4 text-sm font-semibold text-sienna">Read the guide →</p>
+            <p className="mt-4 text-sm font-semibold text-brand-ink">Read the guide →</p>
           </div>
           <MiniLoomis className="mx-auto w-full max-w-[300px]" />
         </Link>
@@ -48,16 +102,16 @@ export default function LearnPage() {
             <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {GUIDES.filter((g) => g.topic === t).map((g) => (
                 <Link key={g.slug} href={`/learn/${g.slug}`} className="card group relative overflow-hidden p-5 transition hover:-translate-y-0.5">
-                  <span className={`absolute inset-x-0 top-0 h-1 ${TOPIC_TINT[t] ?? "bg-sienna"}`} />
-                  <div className="flex items-center justify-between text-xs text-graphite">
+                  <span className={`absolute inset-x-0 top-0 h-1 ${TOPIC_TINT[t] ?? "bg-brand"}`} />
+                  <div className="flex items-center justify-between text-xs text-muted">
                     <span className="chip">{t}</span>
                     <span className="flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" /> {g.minutes} min
                     </span>
                   </div>
-                  <h3 className="mt-3 font-display text-xl group-hover:text-sienna-dark">{g.title}</h3>
-                  <p className="mt-2 text-sm text-graphite">{g.summary}</p>
-                  <p className="mt-4 text-sm font-semibold text-sienna">Read guide →</p>
+                  <h3 className="mt-3 font-display text-xl group-hover:text-brand-ink">{g.title}</h3>
+                  <p className="mt-2 text-sm text-muted">{g.summary}</p>
+                  <p className="mt-4 text-sm font-semibold text-brand-ink">Read guide →</p>
                 </Link>
               ))}
             </div>

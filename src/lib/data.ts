@@ -1,85 +1,20 @@
-import { and, asc, desc, eq, ilike, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNotNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { favorites, images, practiceSessions, refs, studies, type RefRow, type StudyNotes } from "@/db/schema";
+import { runMigrations } from "@/db/migrate";
+import { classPresets, favorites, images, practiceSessions, refs, studies, type PresetSegment, type RefRow, type StudyNotes, type StudyRubric } from "@/db/schema";
+import { hasImageFile, imagesFirst } from "./ref-files";
 import { seedRows } from "./seed-data";
+import { buildProfile, type Exposure, type PracticeProfile } from "./insights";
+import { RUBRIC, type RubricKey } from "./rubric";
 import { dayNumber, promptForDay, type RefLite } from "./taxonomy";
-
-const SCHEMA_SQL = `
-CREATE TABLE IF NOT EXISTS "images" (
-  "id" serial PRIMARY KEY NOT NULL,
-  "mime" text NOT NULL,
-  "data" text NOT NULL,
-  "width" integer DEFAULT 0 NOT NULL,
-  "height" integer DEFAULT 0 NOT NULL,
-  "created_at" timestamp with time zone DEFAULT now() NOT NULL
-);
-CREATE TABLE IF NOT EXISTS "refs" (
-  "id" serial PRIMARY KEY NOT NULL,
-  "slug" text NOT NULL,
-  "title" text NOT NULL,
-  "description" text DEFAULT '' NOT NULL,
-  "src" text NOT NULL,
-  "image_id" integer,
-  "width" integer NOT NULL,
-  "height" integer NOT NULL,
-  "category" text NOT NULL,
-  "shot" text NOT NULL,
-  "angle" text NOT NULL,
-  "lighting" text NOT NULL,
-  "gender" text DEFAULT 'woman' NOT NULL,
-  "age_group" text DEFAULT 'adult' NOT NULL,
-  "difficulty" text DEFAULT 'intermediate' NOT NULL,
-  "mediums" text[] DEFAULT '{}'::text[] NOT NULL,
-  "tags" text[] DEFAULT '{}'::text[] NOT NULL,
-  "palette" text[] DEFAULT '{}'::text[] NOT NULL,
-  "notes" jsonb,
-  "credit" text DEFAULT '' NOT NULL,
-  "credit_url" text,
-  "featured" boolean DEFAULT false NOT NULL,
-  "source" text DEFAULT 'seed' NOT NULL,
-  "sort_order" integer DEFAULT 0 NOT NULL,
-  "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "refs_slug_unique" UNIQUE("slug"),
-  CONSTRAINT "refs_image_id_images_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."images"("id") ON DELETE set null ON UPDATE no action
-);
-CREATE INDEX IF NOT EXISTS "refs_category_idx" ON "refs" USING btree ("category");
-CREATE TABLE IF NOT EXISTS "studies" (
-  "id" serial PRIMARY KEY NOT NULL,
-  "ref_id" integer,
-  "medium" text NOT NULL,
-  "study_type" text NOT NULL,
-  "duration_sec" integer DEFAULT 0 NOT NULL,
-  "rating" integer DEFAULT 3 NOT NULL,
-  "notes" text DEFAULT '' NOT NULL,
-  "image_id" integer,
-  "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "studies_ref_id_refs_id_fk" FOREIGN KEY ("ref_id") REFERENCES "public"."refs"("id") ON DELETE set null ON UPDATE no action,
-  CONSTRAINT "studies_image_id_images_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."images"("id") ON DELETE set null ON UPDATE no action
-);
-CREATE INDEX IF NOT EXISTS "studies_created_idx" ON "studies" USING btree ("created_at");
-CREATE TABLE IF NOT EXISTS "favorites" (
-  "ref_id" integer PRIMARY KEY NOT NULL,
-  "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "favorites_ref_id_refs_id_fk" FOREIGN KEY ("ref_id") REFERENCES "public"."refs"("id") ON DELETE cascade ON UPDATE no action
-);
-CREATE TABLE IF NOT EXISTS "practice_sessions" (
-  "id" serial PRIMARY KEY NOT NULL,
-  "mode" text NOT NULL,
-  "label" text NOT NULL,
-  "poses" integer DEFAULT 0 NOT NULL,
-  "total_sec" integer DEFAULT 0 NOT NULL,
-  "ref_ids" integer[] DEFAULT '{}'::integer[] NOT NULL,
-  "created_at" timestamp with time zone DEFAULT now() NOT NULL
-);
-`;
 
 const g = globalThis as typeof globalThis & { __gwReady?: Promise<void> };
 
-/** Creates tables if missing and upserts the curated seed references (once per process). */
+/** Applies pending migrations and upserts the curated seed references (once per process). */
 export function ensureReady(): Promise<void> {
   if (!g.__gwReady) {
     g.__gwReady = (async () => {
-      await db.execute(sql.raw(SCHEMA_SQL));
+      await runMigrations();
       await db
         .insert(refs)
         .values(seedRows())
@@ -184,11 +119,12 @@ export async function listRefs(f: LibraryFilters = {}): Promise<RefRow[]> {
             desc(refs.sortOrder),
             desc(refs.id),
           ];
-  return db
+  const rows = await db
     .select()
     .from(refs)
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(...order);
+  return f.sort === "newest" || f.sort === "difficulty" ? rows : imagesFirst(rows);
 }
 
 export async function getFavoriteIds(): Promise<number[]> {
@@ -204,7 +140,7 @@ export async function getRefBySlug(slug: string): Promise<RefRow | undefined> {
 }
 
 export async function getRelated(ref: RefRow, limit = 4): Promise<RefRow[]> {
-  return db
+  const rows = await db
     .select()
     .from(refs)
     .where(and(eq(refs.category, ref.category), ne(refs.id, ref.id)))
@@ -212,8 +148,8 @@ export async function getRelated(ref: RefRow, limit = 4): Promise<RefRow[]> {
       sql`CASE WHEN ${refs.lighting} = ${ref.lighting} OR ${refs.angle} = ${ref.angle} THEN 0 ELSE 1 END`,
       desc(refs.featured),
       asc(refs.sortOrder),
-    )
-    .limit(limit);
+    );
+  return imagesFirst(rows).slice(0, limit);
 }
 
 export async function getStudiesForRef(refId: number) {
@@ -225,6 +161,7 @@ export async function getStudiesForRef(refId: number) {
       studyType: studies.studyType,
       durationSec: studies.durationSec,
       rating: studies.rating,
+      rubric: studies.rubric,
       notes: studies.notes,
       imageId: studies.imageId,
       createdAt: studies.createdAt,
@@ -246,7 +183,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
 
 export async function getDailyChallenge() {
   await ensureReady();
-  const pool = await db.select().from(refs).where(eq(refs.source, "seed")).orderBy(asc(refs.sortOrder));
+  const pool = (await db.select().from(refs).where(eq(refs.source, "seed")).orderBy(asc(refs.sortOrder))).filter(hasImageFile);
   const day = dayNumber();
   const ref = pool.length ? pool[(day * 5 + 3) % pool.length] : undefined;
   return { ref, prompt: promptForDay(day) };
@@ -259,26 +196,143 @@ function utcDay(offset = 0): string {
   return d.toISOString().slice(0, 10);
 }
 
-export async function getJournal() {
-  await ensureReady();
-  const studyRows = await db
+export type JournalFilter = { ref?: string; drill?: string; angle?: string };
+
+function filterConds(f: JournalFilter): SQL | undefined {
+  const conds: SQL[] = [];
+  if (f.ref) conds.push(eq(refs.slug, f.ref));
+  if (f.drill) conds.push(eq(studies.drillId, f.drill));
+  if (f.angle) conds.push(eq(refs.angle, f.angle));
+  return conds.length ? and(...conds) : undefined;
+}
+
+function studiesWithRefs(f: JournalFilter, limit: number) {
+  return db
     .select({
       id: studies.id,
       medium: studies.medium,
       studyType: studies.studyType,
       durationSec: studies.durationSec,
       rating: studies.rating,
+      rubric: studies.rubric,
+      drillId: studies.drillId,
       notes: studies.notes,
       imageId: studies.imageId,
       createdAt: studies.createdAt,
       refSlug: refs.slug,
       refTitle: refs.title,
       refSrc: refs.src,
+      refAngle: refs.angle,
     })
     .from(studies)
     .leftJoin(refs, eq(studies.refId, refs.id))
-    .orderBy(desc(studies.createdAt))
-    .limit(120);
+    .where(filterConds(f))
+    .orderBy(desc(studies.createdAt), desc(studies.id))
+    .limit(limit);
+}
+
+export type JournalStudy = Awaited<ReturnType<typeof studiesWithRefs>>[number];
+
+/** Subjects, drills and angles the student has logged, for the journal's filter menus. */
+export async function getJournalFacets() {
+  await ensureReady();
+  const [byRef, byDrill, byAngle] = await Promise.all([
+    db
+      .select({ value: refs.slug, label: refs.title, n: sql<number>`count(*)::int` })
+      .from(studies)
+      .innerJoin(refs, eq(studies.refId, refs.id))
+      .groupBy(refs.slug, refs.title)
+      .orderBy(desc(sql`count(*)`), desc(sql`max(${studies.createdAt})`)),
+    db
+      .select({ value: studies.drillId, n: sql<number>`count(*)::int` })
+      .from(studies)
+      .where(isNotNull(studies.drillId))
+      .groupBy(studies.drillId)
+      .orderBy(desc(sql`count(*)`)),
+    db
+      .select({ value: refs.angle, n: sql<number>`count(*)::int` })
+      .from(studies)
+      .innerJoin(refs, eq(studies.refId, refs.id))
+      .groupBy(refs.angle)
+      .orderBy(desc(sql`count(*)`)),
+  ]);
+  return { refs: byRef, drills: byDrill, angles: byAngle };
+}
+
+/** Matching studies oldest → newest: the raw material of an evolution strip. */
+export async function getEvolution(f: JournalFilter): Promise<JournalStudy[]> {
+  await ensureReady();
+  return (await studiesWithRefs(f, 200)).reverse();
+}
+
+export type RubricTrend = { key: RubricKey; count: number; average: number; /** Last 5 scores minus everything before. */ change: number | null };
+
+export async function getRubricTrends(): Promise<RubricTrend[]> {
+  await ensureReady();
+  const [fromStudies, fromSessions] = await Promise.all([
+    db.select({ rubric: studies.rubric, at: studies.createdAt }).from(studies).where(isNotNull(studies.rubric)).orderBy(desc(studies.createdAt)).limit(300),
+    db.select({ rubric: practiceSessions.rubric, at: practiceSessions.createdAt }).from(practiceSessions).where(isNotNull(practiceSessions.rubric)).orderBy(desc(practiceSessions.createdAt)).limit(300),
+  ]);
+  const rows = [...fromStudies, ...fromSessions].sort((a, b) => b.at.getTime() - a.at.getTime());
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  return RUBRIC.map(({ key }) => {
+    const scores = rows.map((r) => r.rubric?.[key]).filter((v): v is number => typeof v === "number");
+    const recent = scores.slice(0, 5);
+    const earlier = scores.slice(5);
+    return { key, count: scores.length, average: scores.length ? mean(scores) : 0, change: earlier.length ? mean(recent) - mean(earlier) : null };
+  });
+}
+
+/** How often, and how well, each angle / lighting / subject has been practiced. */
+export async function getPracticeProfile(): Promise<PracticeProfile> {
+  await ensureReady();
+  const { rows } = await db.execute<Record<keyof Exposure, string>>(sql`
+    SELECT category, angle, lighting,
+      SUM(studies)::int AS studies, SUM(poses)::int AS poses, SUM(rated)::int AS rated, SUM(rating_sum)::int AS "ratingSum"
+    FROM (
+      SELECT r.category, r.angle, r.lighting, 1 AS studies, 0 AS poses,
+        CASE WHEN s.rating IS NULL THEN 0 ELSE 1 END AS rated, COALESCE(s.rating, 0) AS rating_sum
+      FROM studies s JOIN refs r ON r.id = s.ref_id
+      UNION ALL
+      SELECT r.category, r.angle, r.lighting, 0, 1, 0, 0
+      FROM practice_sessions p CROSS JOIN LATERAL unnest(p.ref_ids) AS pose(ref_id) JOIN refs r ON r.id = pose.ref_id
+    ) t GROUP BY category, angle, lighting
+  `);
+  return buildProfile(
+    rows.map((r) => ({ category: r.category, angle: r.angle, lighting: r.lighting, studies: Number(r.studies), poses: Number(r.poses), rated: Number(r.rated), ratingSum: Number(r.ratingSum) })),
+  );
+}
+
+export type DrillProgress = { times: number; last: Date; best: number | null };
+
+/** Completions per drill. A drill counts once a study or timed session is saved for it. */
+export async function getDrillProgress(): Promise<Record<string, DrillProgress>> {
+  await ensureReady();
+  const { rows } = await db.execute<{ drill_id: string; times: number; last: string | Date; best: number | null }>(sql`
+    SELECT drill_id, COUNT(*)::int AS times, MAX(created_at) AS last, MAX(rating)::int AS best FROM (
+      SELECT drill_id, created_at, rating FROM studies WHERE drill_id IS NOT NULL
+      UNION ALL
+      SELECT drill_id, created_at, (SELECT ROUND(AVG(v::numeric))::int FROM jsonb_each_text(rubric) AS score(k, v)) FROM practice_sessions WHERE drill_id IS NOT NULL
+    ) t GROUP BY drill_id
+  `);
+  return Object.fromEntries(rows.map((r) => [r.drill_id, { times: Number(r.times), last: new Date(r.last), best: r.best === null ? null : Number(r.best) }]));
+}
+
+export async function getSessionsForDrill(drillId: string) {
+  await ensureReady();
+  return db.select().from(practiceSessions).where(eq(practiceSessions.drillId, drillId)).orderBy(desc(practiceSessions.createdAt)).limit(12);
+}
+
+/** Refs already drawn for a drill, so the next attempt can start with a fresh face. */
+export async function getDrilledRefIds(drillId: string): Promise<number[]> {
+  await ensureReady();
+  const rows = await db.selectDistinct({ id: studies.refId }).from(studies).where(eq(studies.drillId, drillId));
+  return rows.map((r) => r.id).filter((id): id is number => id !== null);
+}
+
+export async function getJournal(filter: JournalFilter = {}) {
+  await ensureReady();
+  const studyRows = await studiesWithRefs(filter, 120);
 
   const sessions = await db.select().from(practiceSessions).orderBy(desc(practiceSessions.createdAt)).limit(30);
   const favRows = await db
@@ -454,7 +508,9 @@ export async function createStudy(s: {
   medium: string;
   studyType: string;
   durationSec: number;
-  rating: number;
+  rating: number | null;
+  rubric: StudyRubric | null;
+  drillId: string | null;
   notes: string;
   image: { mime: string; base64: string; width: number; height: number } | null;
 }) {
@@ -468,6 +524,8 @@ export async function createStudy(s: {
       studyType: s.studyType,
       durationSec: s.durationSec,
       rating: s.rating,
+      rubric: s.rubric,
+      drillId: s.drillId,
       notes: s.notes,
       imageId,
     })
@@ -483,8 +541,44 @@ export async function deleteStudy(id: number): Promise<boolean> {
   return true;
 }
 
-export async function createSession(s: { mode: string; label: string; poses: number; totalSec: number; refIds: number[] }) {
+export async function createSession(s: { mode: string; label: string; poses: number; totalSec: number; refIds: number[]; drillId: string | null }) {
   await ensureReady();
   const [row] = await db.insert(practiceSessions).values(s).returning({ id: practiceSessions.id });
   return row.id;
+}
+
+export async function rateSession(id: number, rubric: StudyRubric | null): Promise<boolean> {
+  await ensureReady();
+  const rows = await db.update(practiceSessions).set({ rubric }).where(eq(practiceSessions.id, id)).returning({ id: practiceSessions.id });
+  return rows.length > 0;
+}
+
+// ---------- Class presets ----------
+
+export async function listClassPresets() {
+  await ensureReady();
+  return db.select().from(classPresets).orderBy(asc(classPresets.createdAt), asc(classPresets.id));
+}
+
+export type NewClassPreset = { label: string; description: string; segments: PresetSegment[] };
+
+export async function createClassPreset(p: NewClassPreset) {
+  await ensureReady();
+  const [row] = await db.insert(classPresets).values(p).returning();
+  return row;
+}
+
+export async function updateClassPreset(id: number, p: NewClassPreset) {
+  await ensureReady();
+  const [row] = await db
+    .update(classPresets)
+    .set({ ...p, updatedAt: new Date() })
+    .where(eq(classPresets.id, id))
+    .returning();
+  return row;
+}
+
+export async function deleteClassPreset(id: number): Promise<boolean> {
+  await ensureReady();
+  return (await db.delete(classPresets).where(eq(classPresets.id, id)).returning({ id: classPresets.id })).length > 0;
 }

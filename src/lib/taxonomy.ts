@@ -1,4 +1,5 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
+import { DEFAULT_HEAD_POSE, type HeadPose } from "./planar-head";
 
 export type Option = { value: string; label: string; description?: string };
 
@@ -115,8 +116,17 @@ export type RefLite = {
 
 // ---------- Timed practice ----------
 
+export type ClassPhase = "warmup" | "main" | "cooldown";
+
+export const CLASS_PHASES: { value: ClassPhase; label: string }[] = [
+  { value: "warmup", label: "Warm-up" },
+  { value: "main", label: "Main study" },
+  { value: "cooldown", label: "Cool-down" },
+];
+
 export type Segment = {
   kind?: "pose" | "break";
+  phase?: ClassPhase;
   count?: number;
   seconds: number;
   tip?: string;
@@ -184,7 +194,7 @@ export const CLASS_PRESETS: ClassPreset[] = [
 
 export const FIXED_INTERVALS = [30, 45, 60, 120, 300, 600, 900, 1800];
 
-export function presetTotalSeconds(p: ClassPreset): number {
+export function presetTotalSeconds(p: Pick<ClassPreset, "segments">): number {
   return p.segments.reduce((sum, s) => sum + s.seconds * (s.kind === "break" ? 1 : s.count ?? 1), 0);
 }
 
@@ -208,7 +218,7 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 export function intervalLabel(sec: number): string {
-  return sec < 60 ? `${sec} sec` : `${sec / 60} min`;
+  return sec < 60 ? `${sec} sec` : `${Math.round((sec / 60) * 100) / 100} min`;
 }
 
 // ---------- Viewer: grids & paper sizes ----------
@@ -240,6 +250,7 @@ export const PAPERS: { id: string; label: string; w: number; h: number; unit?: s
   { id: "p23", label: "2:3 portrait", w: 2, h: 3 },
 ];
 
+export type GuideKind = "none" | "loomis" | "figure";
 export type MediaMode = "none" | "charcoal" | "watercolor";
 export type ViewerPreset = {
   gray: boolean;
@@ -255,7 +266,11 @@ export type ViewerPreset = {
   zoom: number;
   panX: number;
   panY: number;
-  guide: "none" | "loomis" | "figure";
+  guide: GuideKind;
+  /** Asaro-style planes drawn inside the head box, with or without the Loomis lines. */
+  planes: boolean;
+  headPose: HeadPose;
+  /** Percent of the image (not of the crop frame), so the guide follows zoom and pan. */
   guideBox: { x: number; y: number; w: number; h: number };
   guideRotation: number;
   heads: number;
@@ -276,6 +291,8 @@ export const DEFAULT_VIEWER_PRESET: ViewerPreset = {
   panX: 0,
   panY: 0,
   guide: "none",
+  planes: false,
+  headPose: DEFAULT_HEAD_POSE,
   guideBox: { x: 0, y: 0, w: 0, h: 0 },
   guideRotation: 0,
   heads: 8,
@@ -291,7 +308,7 @@ export const DAILY_PROMPTS: ChallengePrompt[] = [
   { title: "Loomis construction", medium: "pencil", minutes: 5, text: "Build the head with ball, side plane, brow, nose and chin lines. Then check it against the Loomis overlay." },
   { title: "Features at scale", medium: "pencil", minutes: 15, text: "Draw only the eyes and nose at twice life size. Watch the thickness of the lids and the planes of the nose." },
   { title: "Squint & silhouette", medium: "watercolor", minutes: 10, text: "Blur the reference with the squint tool and paint only the big shapes in one wet-in-wet pass." },
-  { title: "Mirror check", medium: "pencil", minutes: 20, text: "Every 5 minutes, flip the reference (F) and look at your drawing in a mirror to catch asymmetry." },
+  { title: "Mirror check", medium: "pencil", minutes: 20, text: "Every 5 minutes, flip the reference (M) and look at your drawing in a mirror to catch asymmetry." },
   { title: "Lost & found edges", medium: "watercolor", minutes: 25, text: "Paint with at least three deliberately lost edges where shadow melts into the background." },
   { title: "Gesture ladder", medium: "pencil", minutes: 6, text: "Draw the pose 6 times: 4 × 30 seconds, then 2 × 2 minutes. Keep the line of action alive." },
   { title: "Warm light, cool shadow", medium: "watercolor", minutes: 30, text: "Lights in Yellow Ochre + Rose, shadows cooled with Cobalt. Never more than three pigments in a mix." },

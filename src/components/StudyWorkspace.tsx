@@ -1,19 +1,26 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Boxes,
   Brush,
   Camera,
+  CircleAlert,
   CircleCheck,
   Columns2,
   Contrast,
+  Crosshair,
+  DraftingCompass,
   Droplets,
   FlipHorizontal2,
   Grid3x3,
   ImagePlus,
+  Keyboard,
   Layers,
+  Lock,
+  LockOpen,
   Maximize2,
   Minimize2,
   Minus,
@@ -25,80 +32,63 @@ import {
   Plus,
   RotateCcw,
   ScanFace,
-  Star,
+  SunMoon,
   Timer,
   X,
 } from "lucide-react";
-import { PIGMENTS, analyzeColor, grayHex, kmeansPalette, rgbToHex, sortByLightness } from "@/lib/colors";
-import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type ViewerPreset } from "@/lib/taxonomy";
-import { GridOverlay, PosterizeDefs, beep, fileToJpeg, readPixels } from "./client-bits";
+import type { StudyRubric } from "@/db/schema";
+import { celebrate, errorPulse } from "@/lib/feedback";
+import { alignPins, type Pt } from "@/lib/align";
+import { rgbToHex, sortByLightness } from "@/lib/colors";
+import type { Drill } from "@/lib/drills";
+import { analyzePixels, getPixels } from "@/lib/pixels";
+import { DEFAULT_HEAD_POSE, type HeadPose } from "@/lib/planar-head";
+import { rubricAverage } from "@/lib/rubric";
+import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
+import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
-
-type Box = { x: number; y: number; w: number; h: number };
-type Drawing = { url: string; file: File; w: number; h: number };
+import { ColorPanel } from "./studio/ColorPanel";
+import { DrawingStage, type Drawing, type PinPair } from "./studio/DrawingStage";
+import { DrillBanner } from "./studio/DrillBanner";
+import { HeadGuide, defaultGuideBox, resizeRotated, type GuideBox } from "./studio/HeadGuide";
+import { MeasureOverlay, type Plumb } from "./studio/MeasureOverlay";
+import { AlignedDrawing, ReferenceImage, type Blend } from "./studio/ReferenceImage";
+import { RubricInput } from "./studio/Rubric";
+import { STUDY_SHORTCUTS, ShortcutsDialog, isTypingTarget } from "./studio/ShortcutsDialog";
+import { TerminatorOverlay } from "./studio/TerminatorOverlay";
+import { useIsolated } from "./studio/useIsolated";
+import { useSize } from "./studio/useSize";
+import { frameToImage, imageToFrame, useStageGestures } from "./studio/useStageGestures";
+import { useStudyTimer } from "./studio/useStudyTimer";
 
 type Props = {
   refData: { id: number; slug: string; title: string; src: string; width: number; height: number; category: string; palette: string[] };
   initialTimerSec?: number;
+  drill?: Drill;
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+type AngleLine = { a: Pt; b: Pt };
+/** Everything a handle can move, captured when a drag starts so it can be undone. */
+type Snapshot = { box: GuideBox; rot: number; plumbs: Plumb[]; angle: AngleLine; pins: PinPair };
 
-const LOOMIS_LINES = [
-  { at: 0, label: "Crown" },
-  { at: 1 / 7, label: "Hairline" },
-  { at: 3 / 7, label: "Brow" },
-  { at: 0.5, label: "Eyes · ½", strong: true },
-  { at: 5 / 7, label: "Nose base" },
-  { at: (2.5 + 1 / 3) / 3.5, label: "Mouth" },
-  { at: 1, label: "Chin" },
+const SAVE_FAILED = "We couldn’t save this study because the server did not respond. Your notes and ratings are still here. Check your connection and save again.";
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const nextLevel = (l: number) => (l === 0 ? 2 : l === 2 ? 3 : l === 3 ? 5 : 0);
+const DEFAULT_PINS: PinPair = [
+  { x: 0.4, y: 0.4 },
+  { x: 0.6, y: 0.4 },
 ];
 
-const FIGURE_LABELS_8 = ["Crown", "Chin", "Nipples", "Navel", "Crotch", "Mid-thigh", "Knees", "Mid-shin", "Feet"];
-
-function defaultBox(kind: "loomis" | "figure", W: number, H: number): Box {
-  if (kind === "figure") {
-    const h = 88;
-    const w = (((h / 100) * H * 0.3) / W) * 100;
-    return { x: 50 - w / 2, y: 6, w, h };
-  }
-  const h = 40;
-  const w = (((h / 100) * H * 0.75) / W) * 100;
-  return { x: 50 - w / 2, y: 12, w, h };
-}
-
-function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, size] as const;
-}
-
-function Segmented<T extends string | number>({
-  value,
-  options,
-  onChange,
-}: {
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
+function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex flex-wrap gap-1 rounded-xl bg-paper-2 p-1">
+    <div className="flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
       {options.map((o) => (
         <button
           key={String(o.value)}
           type="button"
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium transition ${
-            value === o.value ? "bg-white text-ink shadow-sm" : "text-graphite hover:text-ink"
-          }`}
+          className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition pointer-coarse:min-h-10 ${value === o.value ? "bg-raised text-fg shadow-sm" : "text-muted hover:text-fg"}`}
         >
           {o.label}
         </button>
@@ -107,432 +97,451 @@ function Segmented<T extends string | number>({
   );
 }
 
-function ColorRow({ hex }: { hex: string }) {
-  const a = analyzeColor(hex);
+function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile: (file: File | undefined) => void }) {
+  const cls = compact
+    ? "flex cursor-pointer items-center gap-1.5 text-muted hover:text-brand-ink pointer-coarse:min-h-10"
+    : "flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-fg/25 bg-surface px-3 py-4 text-xs text-muted transition hover:border-brand hover:text-brand-ink";
   return (
-    <li className="flex gap-3 rounded-xl border border-ink/10 bg-white/60 p-2.5">
-      <div className="flex shrink-0 flex-col gap-1">
-        <span className="h-10 w-10 rounded-lg ring-1 ring-ink/10" style={{ background: hex }} />
-        <span className="h-3 w-10 rounded ring-1 ring-ink/10" style={{ background: grayHex(hex) }} title="Value (grayscale)" />
-      </div>
-      <div className="min-w-0 flex-1 text-xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono font-semibold">{hex}</span>
-          <span className="chip capitalize">{a.temperature}</span>
-        </div>
-        <p className="mt-0.5 text-graphite">
-          Value {a.valueStep}/9 · Pencil <b className="text-ink">{a.grade}</b> · <span title={a.consistency.note}>{a.consistency.label}</span>
-        </p>
-        <p className="mt-1 font-semibold text-ink">{a.recipe.name}</p>
-        {a.recipe.pigments.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {a.recipe.pigments.map((p) => (
-              <span key={p} className="inline-flex items-center gap-1 rounded-full bg-paper-2 px-1.5 py-0.5 text-[11px]">
-                <span className="h-2 w-2 rounded-full" style={{ background: PIGMENTS[p]?.hex ?? "#999" }} />
-                {p}
-              </span>
-            ))}
-          </div>
-        )}
-        <p className="mt-1 text-graphite/90">{a.recipe.note}</p>
-      </div>
-    </li>
-  );
-}
-
-function DrawingStage({ drawing, flip, gridKind, dark, gray }: { drawing: Drawing; flip: boolean; gridKind: string; dark: boolean; gray: boolean }) {
-  const [ref, size] = useSize<HTMLDivElement>();
-  const fit = size.w && size.h ? Math.min(size.w / drawing.w, size.h / drawing.h) : 0;
-  return (
-    <div ref={ref} className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-2xl bg-[#1d1b18]">
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative" style={{ width: drawing.w * fit, height: drawing.h * fit }}>
-          <img
-            src={drawing.url}
-            alt="Your drawing"
-            className="block h-full w-full"
-            style={{ transform: flip ? "scaleX(-1)" : undefined, filter: gray ? "grayscale(1)" : undefined }}
-          />
-          {gridKind !== "none" && <GridOverlay kind={gridKind} dark={dark} />}
-        </div>
-      </div>
-      <span className="absolute top-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">Your drawing</span>
+    <div className={compact ? "flex gap-4 text-xs" : "grid grid-cols-2 gap-2"}>
+      <label className={cls}>
+        <ImagePlus className="h-4 w-4" /> Gallery
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+      </label>
+      <label className={cls}>
+        <Camera className="h-4 w-4" /> Camera
+        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+      </label>
     </div>
   );
 }
 
-export default function StudyWorkspace({ refData, initialTimerSec }: Props) {
+export default function StudyWorkspace({ refData, initialTimerSec, drill }: Props) {
   const router = useRouter();
   const W = refData.width;
   const H = refData.height;
-  const defaultGuide = refData.category === "figure" ? "figure" : "loomis";
+  const setup = drill?.setup;
 
   // ----- view tools -----
-  const [gray, setGray] = useState(false);
-  const [levels, setLevels] = useState(0);
+  const [gray, setGray] = useState(setup?.gray ?? false);
+  const [levels, setLevels] = useState<number>(setup?.levels ?? 0);
   const [shift, setShift] = useState(0);
-  const [blur, setBlur] = useState(0);
+  const [blur, setBlur] = useState(setup?.blur ?? 0);
   const [flip, setFlip] = useState(false);
-  const [gridKind, setGridKind] = useState<string>("none");
+  const [gridKind, setGridKind] = useState<string>(setup?.gridKind ?? "none");
   const [gridDark, setGridDark] = useState(false);
-  const [media, setMedia] = useState<"none" | "charcoal" | "watercolor">("none");
+  const [media, setMedia] = useState<MediaMode>("none");
   const [paperId, setPaperId] = useState("none");
   const [landscape, setLandscape] = useState(false);
-  const [guide, setGuide] = useState<"none" | "loomis" | "figure">("none");
-  const [box, setBox] = useState<Box>(() => defaultBox(defaultGuide, W, H));
-  const [rot, setRot] = useState(0);
-  const [heads, setHeads] = useState(8);
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [terminator, setTerminator] = useState(setup?.terminator ?? false);
+  const [split, setSplit] = useState(0);
   const [picker, setPicker] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [palette, setPalette] = useState<string[]>(() => sortByLightness(refData.palette));
   const [tab, setTab] = useState<"view" | "color" | "log">("view");
 
+  // ----- guides & measuring (all in image coordinates) -----
+  const [guide, setGuide] = useState<GuideKind>(setup?.guide ?? "none");
+  const [planes, setPlanes] = useState(setup?.planes ?? false);
+  const [pose, setPose] = useState<HeadPose>(DEFAULT_HEAD_POSE);
+  const [box, setBox] = useState<GuideBox>(() => defaultGuideBox(setup?.guide === "figure" ? "figure" : "head", W, H));
+  const [rot, setRot] = useState(0);
+  const [heads, setHeads] = useState(8);
+  const [guideLocked, setGuideLocked] = useState(false);
+  const [plumbOn, setPlumbOn] = useState(setup?.plumb ?? false);
+  const [plumbs, setPlumbs] = useState<Plumb[]>([
+    { id: 1, axis: "v", x: 0.5, y: 0.3 },
+    { id: 2, axis: "h", x: 0.3, y: 0.42 },
+  ]);
+  const [angleOn, setAngleOn] = useState(setup?.angle ?? false);
+  const [angle, setAngle] = useState<AngleLine>({ a: { x: 0.4, y: 0.38 }, b: { x: 0.62, y: 0.36 } });
+  const [activeHandle, setActiveHandle] = useState<string | null>(null);
+
   // ----- compare -----
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const [compareMode, setCompareMode] = useState<"side" | "overlay">("side");
+  const [blend, setBlend] = useState<Blend>("normal");
   const [overlayOpacity, setOverlayOpacity] = useState(0.5);
   const [drawingFlip, setDrawingFlip] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pinsOn, setPinsOn] = useState(false);
+  const [refPins, setRefPins] = useState<PinPair>(DEFAULT_PINS);
+  const [drawingPins, setDrawingPins] = useState<PinPair>(DEFAULT_PINS);
 
-  // ----- timer -----
-  const [timerMode, setTimerMode] = useState<"up" | "down">(initialTimerSec ? "down" : "up");
-  const [target, setTarget] = useState(initialTimerSec ?? 900);
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  const startRef = useRef<{ t0: number; base: number } | null>(null);
+  // ----- shell -----
+  const [zen, setZen] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // ----- log form -----
-  const [medium, setMedium] = useState("pencil");
-  const [studyType, setStudyType] = useState("finished");
-  const [minutes, setMinutes] = useState(initialTimerSec ? Math.round(initialTimerSec / 60) : 15);
-  const [rating, setRating] = useState(3);
+  const [medium, setMedium] = useState(drill?.medium ?? "pencil");
+  const [studyType, setStudyType] = useState(drill?.studyType ?? "finished");
+  const [minutesEdit, setMinutesEdit] = useState<number | null>(null);
+  const [rubric, setRubric] = useState<StudyRubric>({});
   const [notes, setNotes] = useState("");
   const [attach, setAttach] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const [stageRef, stage] = useSize<HTMLDivElement>();
-  const frameRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const pixels = useRef<ImageData | null>(null);
-  const panState = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const pinch = useRef<{ dist: number; zoom: number; mx: number; my: number } | null>(null);
-  const drag = useRef<{ mode: "move" | "resize"; sx: number; sy: number; box: Box } | null>(null);
-
-  const paperDef = paperId === "none" ? undefined : PAPERS.find((p) => p.id === paperId);
-  const paperRatio = paperDef ? (landscape ? paperDef.h / paperDef.w : paperDef.w / paperDef.h) : W / H;
-  const viewAspect = Math.max(0.1, paperRatio);
-  const maxFrameH = Math.max(0, stage.h - 36);
-  const maxFrameW = Math.max(0, stage.w - 36);
-  const viewportH = maxFrameH && maxFrameW ? Math.min(maxFrameH, maxFrameW / viewAspect) : 0;
-  const viewportW = viewportH * viewAspect;
-  // The frame stays the selected paper ratio. The source image is scaled to cover it,
-  // then moved behind this fixed viewport; grid coordinates are always paper coordinates.
-  const fit = viewportW && viewportH ? Math.max(viewportW / W, viewportH / H) : 0;
-  const imageW = W * fit;
-  const imageH = H * fit;
-  const clampZoom = (z: number) => Math.min(6, Math.max(1, z));
-  function clampPan(p: { x: number; y: number }, z: number) {
-    if (!viewportW || !viewportH) return { x: 0, y: 0 };
-    const maxX = Math.max(0, (imageW * z - viewportW) / 2);
-    const maxY = Math.max(0, (imageH * z - viewportH) / 2);
-    const limitX = maxX / viewportW;
-    const limitY = maxY / viewportH;
-    return {
-      x: Math.min(limitX, Math.max(-limitX, p.x)),
-      y: Math.min(limitY, Math.max(-limitY, p.y)),
-    };
-  }
-
-  // Load pixels for the eyedropper + palette extraction
-  useEffect(() => {
-    let cancelled = false;
-    readPixels(refData.src, 480)
-      .then((data) => {
-        if (cancelled) return;
-        pixels.current = data;
-        if (!refData.palette.length) setPalette(kmeansPalette(data.data, 7, 2));
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [refData.src, refData.palette.length]);
-
-  // Ctrl/⌘ + wheel (or trackpad pinch) zoom
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey || e.altKey)) return;
-      e.preventDefault();
-      const next = clampZoom(zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
-      setZoom(next);
-      setPan((p) => clampPan(p, next));
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [stageRef, zoom, stage.w, stage.h, paperId, landscape]);
-
-  useEffect(() => {
-    setPan((current) => clampPan(current, zoom));
-    // Keep a valid crop when the paper orientation or fullscreen viewport changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zoom, stage.w, stage.h, paperId, landscape]);
-
-  // Timer loop
-  useEffect(() => {
-    if (!running) return;
-    startRef.current = { t0: performance.now(), base: elapsed };
-    const id = window.setInterval(() => {
-      const s = startRef.current;
-      if (s) setElapsed(s.base + (performance.now() - s.t0) / 1000);
-    }, 250);
-    return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
-
-  useEffect(() => {
-    if (!running && elapsed > 0) setMinutes(Math.max(1, Math.round(elapsed / 60)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
-
-  useEffect(() => {
-    if (running && timerMode === "down" && elapsed >= target) {
-      setRunning(false);
-      setElapsed(target);
+  const timer = useStudyTimer({
+    initialTarget: initialTimerSec,
+    onExpire: () => {
       beep(660, 0.25);
       window.setTimeout(() => beep(880, 0.35), 300);
       setTab("log");
-      setMessage({ ok: true, text: "Time! Log your study below." });
-    }
-  }, [elapsed, running, target, timerMode]);
+      setMessage({ ok: true, text: "Time! Rate and log your study below." });
+      setNotice("Time! Step back and compare before you log it.");
+    },
+  });
+  const minutes = minutesEdit ?? (timer.elapsed > 0 && !timer.running ? Math.max(1, Math.round(timer.elapsed / 60)) : initialTimerSec ? Math.round(initialTimerSec / 60) : 15);
 
-  // Revoke drawing object URLs
+  const rootRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [stageRef, stage] = useSize<HTMLDivElement>();
+  const dragStart = useRef<{ at: Pt; snap: Snapshot } | null>(null);
+
+  // Sliders stay instant; the expensive SVG filters catch up on a lower-priority render.
+  const filterBlur = useDeferredValue(blur);
+  const filterShift = useDeferredValue(shift);
+  const edgeSplit = useDeferredValue(split);
+
+  // The frame keeps the paper ratio. The photo is scaled to cover it and moves behind it.
+  const paperDef = paperId === "none" ? undefined : PAPERS.find((p) => p.id === paperId);
+  const frameAspect = Math.max(0.1, paperDef ? (landscape ? paperDef.h / paperDef.w : paperDef.w / paperDef.h) : W / H);
+  const margin = zen ? 8 : 36;
+  const viewportH = Math.min(Math.max(0, stage.h - margin), Math.max(0, stage.w - margin) / frameAspect);
+  const viewportW = viewportH * frameAspect;
+  const fit = viewportH > 0 ? Math.max(viewportW / W, viewportH / H) : 0;
+  const geometry = { viewportW, viewportH, imageW: W * fit, imageH: H * fit };
+
+  const { view, gesturing, zoomTo, reset, onDoubleClick, stageProps } = useStageGestures({
+    stageRef,
+    frameRef,
+    geometry,
+    onTap: (at) => {
+      if (picker) void sampleAt(at);
+    },
+    onHandleStart: (id, at) => {
+      dragStart.current = { at, snap: { box, rot, plumbs, angle, pins: refPins } };
+      setActiveHandle(id);
+    },
+    onHandleMove: (id, at) => {
+      const d = dragStart.current;
+      if (d) moveHandle(id, d.snap, d.at, at);
+    },
+    onHandleCancel: () => {
+      const s = dragStart.current?.snap;
+      if (!s) return;
+      setBox(s.box);
+      setRot(s.rot);
+      setPlumbs(s.plumbs);
+      setAngle(s.angle);
+      setRefPins(s.pins);
+    },
+  });
+
+  const toFrame = (p: Pt) => imageToFrame(p, view, geometry, flip);
+  const toImage = (p: Pt) => frameToImage(p, view, geometry, flip);
+  const naturalZoom = fit > 0 ? 1 / fit : 1;
+
+  /** Guide box in frame pixels as currently shown (mirrored with the photo). */
+  function shownBox(b: GuideBox): GuideBox {
+    const p = toFrame({ x: b.x / 100, y: b.y / 100 });
+    const q = toFrame({ x: (b.x + b.w) / 100, y: (b.y + b.h) / 100 });
+    return { x: Math.min(p.x, q.x), y: p.y, w: Math.abs(q.x - p.x), h: q.y - p.y };
+  }
+
+  function moveHandle(id: string, s: Snapshot, from: Pt, to: Pt) {
+    const [kind, part] = id.split(":");
+    const a = toImage(from);
+    const b = toImage(to);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const shiftPt = (p: Pt): Pt => ({ x: clamp(p.x + dx, 0, 1), y: clamp(p.y + dy, 0, 1) });
+    if (kind === "box") {
+      const shown = shownBox(s.box);
+      if (part === "move") {
+        setBox({ ...s.box, x: s.box.x + dx * 100, y: s.box.y + dy * 100 });
+      } else if (part === "resize") {
+        const r = resizeRotated(shown, flip ? -s.rot : s.rot, to.x - from.x, to.y - from.y, 24);
+        const p = toImage({ x: r.x, y: r.y });
+        const q = toImage({ x: r.x + r.w, y: r.y + r.h });
+        setBox({ x: Math.min(p.x, q.x) * 100, y: p.y * 100, w: Math.abs(q.x - p.x) * 100, h: (q.y - p.y) * 100 });
+      } else {
+        const turned = (Math.atan2(to.x - (shown.x + shown.w / 2), shown.y + shown.h / 2 - to.y) * 180) / Math.PI;
+        setRot(Math.round(clamp(flip ? -turned : turned, -60, 60)));
+      }
+    } else if (kind === "plumb") {
+      setPlumbs(s.plumbs.map((p) => (p.id === Number(part) ? { ...p, ...shiftPt(p) } : p)));
+    } else if (kind === "angle") {
+      setAngle(part === "a" ? { ...s.angle, a: shiftPt(s.angle.a) } : { ...s.angle, b: shiftPt(s.angle.b) });
+    } else if (kind === "pin") {
+      setRefPins(part === "0" ? [shiftPt(s.pins[0]), s.pins[1]] : [s.pins[0], shiftPt(s.pins[1])]);
+    }
+  }
+
+  const isVisible = (p: Pt) => {
+    const f = toFrame(p);
+    return f.x >= 0 && f.y >= 0 && f.x <= viewportW && f.y <= viewportH;
+  };
+
+  function togglePlumb() {
+    // When zoomed in, bring the lines to the visible area instead of leaving them off-screen.
+    if (!plumbOn && !plumbs.some(isVisible)) {
+      const c = toImage({ x: viewportW / 2, y: viewportH / 2 });
+      setPlumbs([
+        { id: 1, axis: "v", ...c },
+        { id: 2, axis: "h", ...c },
+      ]);
+    }
+    setPlumbOn(!plumbOn);
+  }
+
+  function addPlumb(axis: "v" | "h") {
+    const n = plumbs.length % 4;
+    const at = toImage({ x: viewportW * (0.38 + n * 0.08), y: viewportH * (0.38 + n * 0.08) });
+    setPlumbs([...plumbs, { id: Math.max(0, ...plumbs.map((p) => p.id)) + 1, axis, ...at }]);
+    setPlumbOn(true);
+  }
+
+  function toggleAngle() {
+    if (!angleOn && !(isVisible(angle.a) && isVisible(angle.b))) {
+      setAngle({ a: toImage({ x: viewportW * 0.35, y: viewportH / 2 }), b: toImage({ x: viewportW * 0.65, y: viewportH / 2 }) });
+    }
+    setAngleOn(!angleOn);
+  }
+
+  function switchGuide(next: GuideKind) {
+    const wasFigure = guide === "figure";
+    if (next !== "none" && (next === "figure") !== wasFigure && !(next === "loomis" && planes)) {
+      setBox(defaultGuideBox(next === "figure" ? "figure" : "head", W, H));
+      setRot(0);
+    }
+    if (next === "figure") setPlanes(false);
+    setGuide(next);
+  }
+
+  function togglePlanes() {
+    if (!planes && guide === "figure") {
+      setGuide("none");
+      setBox(defaultGuideBox("head", W, H));
+      setRot(0);
+    }
+    setPlanes(!planes);
+  }
+
+  const cycleGrid = () => setGridKind((k) => GRID_KINDS[(GRID_KINDS.findIndex((g) => g.id === k) + 1) % GRID_KINDS.length].id);
+
+  function cycleCompare() {
+    if (!drawing) {
+      setTab("view");
+      setNotice("Load a photo of your drawing first (Study tools → Compare).");
+    } else if (compareMode === "side") {
+      setCompareMode("overlay");
+      setBlend("normal");
+    } else if (blend !== "difference") {
+      setBlend("difference");
+      setOverlayOpacity(1);
+    } else {
+      setCompareMode("side");
+      setBlend("normal");
+      setOverlayOpacity(0.5);
+    }
+  }
+
+  // Curated references ship with a palette; uploads without one get it from the worker.
+  useEffect(() => {
+    if (refData.palette.length) return;
+    let stale = false;
+    getPixels(refData.src)
+      .then((px) => analyzePixels({ kind: "palette", data: px.data, colors: 7 }))
+      .then((colors) => {
+        if (!stale) setPalette(colors);
+      })
+      .catch(() => undefined);
+    return () => {
+      stale = true;
+    };
+  }, [refData.src, refData.palette.length]);
+
+  async function sampleAt(at: Pt) {
+    const p = toImage(at);
+    if (at.x < 0 || at.y < 0 || at.x > viewportW || at.y > viewportH || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return;
+    try {
+      const { data, width, height } = await getPixels(refData.src);
+      const cx = Math.round(p.x * (width - 1));
+      const cy = Math.round(p.y * (height - 1));
+      const sum = [0, 0, 0];
+      let n = 0;
+      for (let y = Math.max(0, cy - 2); y <= Math.min(height - 1, cy + 2); y++) {
+        for (let x = Math.max(0, cx - 2); x <= Math.min(width - 1, cx + 2); x++) {
+          const i = (y * width + x) * 4;
+          sum[0] += data[i];
+          sum[1] += data[i + 1];
+          sum[2] += data[i + 2];
+          n++;
+        }
+      }
+      setPicked((prev) => [rgbToHex([sum[0] / n, sum[1] / n, sum[2] / n]), ...prev].slice(0, 8));
+      setTab("color");
+    } catch {
+      setNotice("We couldn’t read this image’s colors. Reload the page and try again.");
+    }
+  }
+
+  // Free the previous drawing's memory when it is replaced or the page closes.
   useEffect(() => {
     return () => {
       if (drawing) URL.revokeObjectURL(drawing.url);
     };
   }, [drawing]);
 
-  // Keyboard shortcuts
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      switch (e.key.toLowerCase()) {
-        case "g":
-          setGray((v) => !v);
-          break;
-        case "v":
-          setLevels((l) => (l === 0 ? 2 : l === 2 ? 3 : l === 3 ? 5 : 0));
-          break;
-        case "f":
-          setFlip((v) => !v);
-          break;
-        case "h":
-          setGridKind((k) => GRID_KINDS[(GRID_KINDS.findIndex((g) => g.id === k) + 1) % GRID_KINDS.length].id);
-          break;
-        case "b":
-          setBlur((b) => (b ? 0 : 6));
-          break;
-        case "l":
-          setGuide((g) => (g === "loomis" ? "none" : "loomis"));
-          break;
-        case "p":
-          setPicker((p) => !p);
-          break;
-        case "0":
-          setZoom(1);
-          break;
-        case " ":
-          e.preventDefault();
-          setRunning((r) => !r);
-          break;
-      }
+    if (!notice) return;
+    const t = window.setTimeout(() => setNotice(null), 4500);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+
+  // ----- fullscreen & zen -----
+  async function toggleFullscreen() {
+    if (zen) {
+      setZen(false);
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    setZen(true);
+    // iPhone Safari has no element fullscreen; zen alone still fills the window there.
+    await rootRef.current?.requestFullscreen?.().catch(() => undefined);
+  }
+
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setZen(false);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
   useEffect(() => {
-    const update = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
-    document.addEventListener("fullscreenchange", update);
-    return () => document.removeEventListener("fullscreenchange", update);
-  }, [stageRef]);
+    if (!zen) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, [zen]);
 
-  async function toggleViewerFullscreen() {
-    const el = stageRef.current;
-    if (!el) return;
-    try {
-      if (document.fullscreenElement === el) await document.exitFullscreen();
-      else await el.requestFullscreen();
-    } catch {
-      setMessage({ ok: false, text: "Fullscreen is not available in this browser." });
-    }
+  // ----- keyboard -----
+  function toggleTimer() {
+    if (!timer.running) setMinutesEdit(null);
+    timer.toggle();
   }
 
-  function launchTimedPractice() {
-    const preset: ViewerPreset = {
-      gray,
-      levels: levels as ViewerPreset["levels"],
-      shift,
-      blur,
-      media,
-      gridKind,
-      gridDark,
-      paperId,
-      landscape,
-      flip,
-      zoom,
-      panX: pan.x,
-      panY: pan.y,
-      guide,
-      guideBox: box,
-      guideRotation: rot,
-      heads,
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "?") {
+      if (!isTypingTarget(e) || help) {
+        e.preventDefault();
+        setHelp((h) => !h);
+      }
+      return;
+    }
+    if (help || isTypingTarget(e)) return;
+    const arrows: Record<string, Pt> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
+    const arrow = arrows[e.key];
+    if (arrow) {
+      if (!activeHandle || activeHandle === "box:rotate") return;
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      moveHandle(activeHandle, { box, rot, plumbs, angle, pins: refPins }, { x: 0, y: 0 }, { x: arrow.x * step, y: arrow.y * step });
+      return;
+    }
+    if (e.repeat) return;
+    const actions: Record<string, () => void> = {
+      m: () => setFlip((v) => !v),
+      g: cycleGrid,
+      l: () => switchGuide(guide === "loomis" ? "none" : "loomis"),
+      s: togglePlanes,
+      b: () => setBlur((v) => (v ? 0 : 6)),
+      v: () => setLevels(nextLevel),
+      c: () => setGray((v) => !v),
+      t: () => setTerminator((v) => !v),
+      h: togglePlumb,
+      a: toggleAngle,
+      p: () => setPicker((v) => !v),
+      d: cycleCompare,
+      f: () => void toggleFullscreen(),
+      z: () => (zen ? void toggleFullscreen() : setZen(true)),
+      "0": reset,
+      "+": () => zoomTo(view.zoom * 1.3),
+      "=": () => zoomTo(view.zoom * 1.3),
+      "-": () => zoomTo(view.zoom / 1.3),
+      " ": toggleTimer,
+      escape: () => {
+        if (picker) setPicker(false);
+        else if (zen) void toggleFullscreen();
+      },
     };
+    const action = actions[e.key.toLowerCase()];
+    if (!action) return;
+    e.preventDefault();
+    action();
+  });
+
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  function launchTimedPractice() {
+    const flag = (v: boolean) => (v ? "1" : "0");
     const params = new URLSearchParams({
       ref: refData.slug,
       category: refData.category,
       view: "1",
-      gray: preset.gray ? "1" : "0",
-      levels: String(preset.levels),
-      shift: preset.shift.toFixed(2),
-      blur: String(preset.blur),
-      guide: preset.guide,
-      guideX: preset.guideBox.x.toFixed(2),
-      guideY: preset.guideBox.y.toFixed(2),
-      guideW: preset.guideBox.w.toFixed(2),
-      guideH: preset.guideBox.h.toFixed(2),
-      guideRot: String(preset.guideRotation),
-      heads: String(preset.heads),
-      media: preset.media,
-      grid: preset.gridKind,
-      gridDark: preset.gridDark ? "1" : "0",
-      paper: preset.paperId,
-      landscape: preset.landscape ? "1" : "0",
-      flip: preset.flip ? "1" : "0",
-      zoom: preset.zoom.toFixed(2),
-      panX: preset.panX.toFixed(4),
-      panY: preset.panY.toFixed(4),
+      gray: flag(gray),
+      levels: String(levels),
+      shift: shift.toFixed(2),
+      blur: String(blur),
+      guide,
+      planes: flag(planes),
+      yaw: String(pose.yaw),
+      pitch: String(pose.pitch),
+      light: String(pose.lightAngle),
+      guideX: box.x.toFixed(2),
+      guideY: box.y.toFixed(2),
+      guideW: box.w.toFixed(2),
+      guideH: box.h.toFixed(2),
+      guideRot: String(rot),
+      heads: String(heads),
+      media,
+      grid: gridKind,
+      gridDark: flag(gridDark),
+      paper: paperId,
+      landscape: flag(landscape),
+      flip: flag(flip),
+      zoom: view.zoom.toFixed(2),
+      panX: view.x.toFixed(4),
+      panY: view.y.toFixed(4),
     });
     router.push(`/practice?${params.toString()}`);
   }
 
-  function switchGuide(next: "none" | "loomis" | "figure") {
-    if (next !== "none" && next !== guide) {
-      setBox(defaultBox(next, W, H));
-      setRot(0);
-    }
-    setGuide(next);
-  }
-
-  function sampleAt(clientX: number, clientY: number) {
-    const img = imgRef.current;
-    const data = pixels.current;
-    const frame = frameRef.current;
-    if (!img || !data || !frame) return;
-    const fr = frame.getBoundingClientRect();
-    if (clientX < fr.left || clientX > fr.right || clientY < fr.top || clientY > fr.bottom) return;
-    const r = img.getBoundingClientRect();
-    let rx = (clientX - r.left) / r.width;
-    const ry = (clientY - r.top) / r.height;
-    if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return;
-    if (flip) rx = 1 - rx;
-    const cx = Math.round(rx * (data.width - 1));
-    const cy = Math.round(ry * (data.height - 1));
-    let R = 0;
-    let G = 0;
-    let B = 0;
-    let n = 0;
-    for (let dy = -2; dy <= 2; dy++) {
-      for (let dx = -2; dx <= 2; dx++) {
-        const x = cx + dx;
-        const y = cy + dy;
-        if (x < 0 || y < 0 || x >= data.width || y >= data.height) continue;
-        const i = (y * data.width + x) * 4;
-        R += data.data[i];
-        G += data.data[i + 1];
-        B += data.data[i + 2];
-        n++;
-      }
-    }
-    if (!n) return;
-    setPicked((p) => [rgbToHex([R / n, G / n, B / n]), ...p].slice(0, 8));
-    setTab("color");
-  }
-
-  function onStagePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    const target = e.target as HTMLElement;
-    if (target.closest("button, select, input, textarea, label")) return;
-    if (picker && e.pointerType === "mouse" && e.button === 0) {
-      sampleAt(e.clientX, e.clientY);
-      return;
-    }
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.current.size >= 2) {
-      const pts = Array.from(pointers.current.values());
-      pinch.current = {
-        dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
-        zoom,
-        mx: (pts[0].x + pts[1].x) / 2,
-        my: (pts[0].y + pts[1].y) / 2,
-      };
-      panState.current = null;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      return;
-    }
-    if (zoom <= 1.001 && !paperDef) return;
-    panState.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-
-  function startDrag(e: ReactPointerEvent<HTMLDivElement>, mode: "move" | "resize") {
-    if (picker) return;
-    e.stopPropagation();
-    e.preventDefault();
-    drag.current = { mode, sx: e.clientX, sy: e.clientY, box };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-
-  function onDragMove(e: ReactPointerEvent<HTMLDivElement>) {
-    const d = drag.current;
-    const f = frameRef.current;
-    if (!d || !f) return;
-    const r = f.getBoundingClientRect();
-    const dx = ((e.clientX - d.sx) / r.width) * 100;
-    const dy = ((e.clientY - d.sy) / r.height) * 100;
-    if (d.mode === "move") setBox({ ...d.box, x: d.box.x + dx, y: d.box.y + dy });
-    else setBox({ ...d.box, w: Math.max(4, d.box.w + dx), h: Math.max(4, d.box.h + dy) });
-  }
-
   async function loadDrawing(file: File | undefined) {
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    const img = new window.Image();
-    img.onload = () => setDrawing({ url, file, w: img.naturalWidth, h: img.naturalHeight });
-    img.src = url;
+    try {
+      const preview = await fileToPreview(file);
+      setDrawing({ ...preview, file });
+      setDrawingPins(DEFAULT_PINS);
+    } catch {
+      setNotice("We couldn’t open that photo. Its format may not be supported. Save it as a JPEG or PNG and try again.");
+    }
   }
 
   async function saveStudy() {
     setSaving(true);
     setMessage(null);
     try {
-      let image: string | undefined;
-      let imageWidth: number | undefined;
-      let imageHeight: number | undefined;
-      if (drawing && attach) {
-        const j = await fileToJpeg(drawing.file, 1400, 0.85);
-        image = j.dataUrl;
-        imageWidth = j.width;
-        imageHeight = j.height;
-      }
+      const j = drawing && attach ? await fileToJpeg(drawing.file, 1400, 0.85) : undefined;
       const res = await fetch("/api/studies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -540,668 +549,729 @@ export default function StudyWorkspace({ refData, initialTimerSec }: Props) {
           refId: refData.id,
           medium,
           studyType,
-          durationSec: Math.round(minutes * 60),
-          rating,
+          durationSec: minutes * 60,
+          rubric,
+          drillId: drill?.id,
           notes,
-          image,
-          imageWidth,
-          imageHeight,
+          image: j?.dataUrl,
+          imageWidth: j?.width,
+          imageHeight: j?.height,
         }),
       });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Could not save");
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? SAVE_FAILED);
       setMessage({ ok: true, text: "Saved to your journal." });
+      celebrate();
       setNotes("");
+      setRubric({});
       router.refresh();
     } catch (err) {
-      setMessage({ ok: false, text: err instanceof Error ? err.message : "Could not save" });
+      errorPulse();
+      setMessage({ ok: false, text: err instanceof Error && !(err instanceof TypeError) ? err.message : SAVE_FAILED });
     } finally {
       setSaving(false);
     }
   }
 
-  const filter = [
-    levels ? "url(#gw-values)" : gray ? "grayscale(1)" : "",
-    media !== "none" ? `url(#gw-${media})` : "",
-    blur ? `blur(${blur}px)` : "",
-  ].filter(Boolean).join(" ") || undefined;
+  const alignment = useMemo(() => {
+    if (!drawing) return null;
+    // Both images are measured in reference pixels at zoom 1, so scale 1 means "same width".
+    const dh = (W * drawing.h) / drawing.w;
+    const d = drawingPins.map((p) => ({ x: (drawingFlip ? 1 - p.x : p.x) * W, y: p.y * dh })) as PinPair;
+    const r = refPins.map((p) => ({ x: p.x * W, y: p.y * H })) as PinPair;
+    return alignPins(d, r);
+  }, [drawing, drawingPins, refPins, drawingFlip, W, H]);
+
+  const overlayOn = Boolean(drawing && compareMode === "overlay");
+  const difference = overlayOn && blend === "difference";
   const compareSide = Boolean(drawing && compareMode === "side");
-  const shown = timerMode === "down" ? Math.max(0, target - elapsed) : elapsed;
-  const figureLines = Array.from({ length: Math.floor(heads) + 1 }, (_, i) => i / heads).concat(heads % 1 ? [1] : []);
+  const filter =
+    [
+      levels ? "url(#gw-values)" : gray || difference ? "grayscale(1)" : "",
+      media !== "none" ? `url(#gw-${media})` : "",
+      filterBlur ? `blur(${filterBlur}px)` : "",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const guideShown = guide !== "none" || planes;
+  const guideRect = shownBox(box);
+  const shownPose = useMemo(() => (flip ? { ...pose, yaw: -pose.yaw, lightAngle: -pose.lightAngle } : pose), [flip, pose]);
   const hud = [
     levels ? `${levels} values` : gray ? "Grayscale" : "",
     blur ? "Squint" : "",
     flip ? "Mirrored" : "",
     gridKind !== "none" ? `Grid ${GRID_KINDS.find((g) => g.id === gridKind)?.label ?? ""}` : "",
     paperDef ? `Paper ${paperDef.label}${landscape ? " L" : ""}` : "",
-    zoom > 1 ? `${Math.round(zoom * 100)}%` : "",
+    view.zoom > 1 ? `${Math.round(view.zoom * 100)}%` : "",
   ].filter(Boolean);
-
+  useIsolated(rootRef, zen);
   const toolBtn = (on: boolean) => `tool-btn ${on ? "tool-btn-on" : ""}`;
+  const stageBtn = "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur hover:bg-black/80 pointer-coarse:min-h-11";
+  const stageHeight = zen ? "h-full" : "h-[62vh] min-h-[380px]";
+  const closeHelp = useCallback(() => setHelp(false), []);
+
+  const zenTools: { key: string; label: string; icon: typeof Layers; on: boolean; run: () => void }[] = [
+    { key: "V", label: "Values", icon: Layers, on: levels > 0, run: () => setLevels(nextLevel) },
+    { key: "B", label: "Squint", icon: Droplets, on: blur > 0, run: () => setBlur((v) => (v ? 0 : 6)) },
+    { key: "M", label: "Mirror", icon: FlipHorizontal2, on: flip, run: () => setFlip((v) => !v) },
+    { key: "G", label: "Grid", icon: Grid3x3, on: gridKind !== "none", run: cycleGrid },
+    { key: "L", label: "Loomis", icon: ScanFace, on: guide === "loomis", run: () => switchGuide(guide === "loomis" ? "none" : "loomis") },
+    { key: "S", label: "Planes", icon: Boxes, on: planes, run: togglePlanes },
+    { key: "T", label: "Terminator", icon: SunMoon, on: terminator, run: () => setTerminator((v) => !v) },
+    { key: "H", label: "Plumb lines", icon: Crosshair, on: plumbOn, run: togglePlumb },
+    { key: "A", label: "Angle", icon: DraftingCompass, on: angleOn, run: toggleAngle },
+  ];
+
+  const clockChip = (
+    <button type="button" onClick={toggleTimer} aria-label={timer.running ? "Pause timer" : "Start timer"} title="Timer (Space)" className={stageBtn}>
+      {timer.running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+      <span className="font-mono text-sm tabular-nums">{formatClock(timer.shown)}</span>
+    </button>
+  );
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="min-w-0">
-        <div className={compareSide ? "grid grid-cols-2 gap-3" : ""}>
-          <div
-            ref={stageRef}
-            className="gw-viewer-stage relative h-[62vh] min-h-[380px] touch-none overflow-hidden rounded-2xl bg-[#1d1b18] select-none"
-            style={{ cursor: picker ? "crosshair" : zoom > 1 || paperDef ? "grab" : "default" }}
-            onPointerDown={onStagePointerDown}
-            onPointerMove={(e) => {
-              if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-              const pc = pinch.current;
-              if (pc && pointers.current.size >= 2) {
-                const pts = Array.from(pointers.current.values());
-                const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-                const mx = (pts[0].x + pts[1].x) / 2;
-                const my = (pts[0].y + pts[1].y) / 2;
-                const next = clampZoom(pc.zoom * (d / Math.max(1, pc.dist)));
-                setZoom(next);
-                setPan((p) => clampPan({
-                  x: p.x + (mx - pc.mx) / Math.max(1, viewportW),
-                  y: p.y + (my - pc.my) / Math.max(1, viewportH),
-                }, next));
-                pc.mx = mx;
-                pc.my = my;
-                return;
-              }
-              const s = panState.current;
-              if (s) setPan(clampPan({
-                x: s.px + (e.clientX - s.x) / Math.max(1, viewportW),
-                y: s.py + (e.clientY - s.y) / Math.max(1, viewportH),
-              }, zoom));
-            }}
-            onPointerUp={(e) => {
-              pointers.current.delete(e.pointerId);
-              if (pointers.current.size < 2) pinch.current = null;
-              if (pointers.current.size === 0) panState.current = null;
-            }}
-            onPointerCancel={(e) => {
-              pointers.current.delete(e.pointerId);
-              pinch.current = null;
-              panState.current = null;
-            }}
-            onDoubleClick={() => {
-              const nat = fit > 0 ? clampZoom(1 / fit) : 1;
-              setZoom((z) => {
-                const target = z > 1.05 ? 1 : nat;
-                setPan((p) => clampPan(p, target));
-                return target;
-              });
-            }}
-          >
-            <PosterizeDefs id="gw-values" levels={levels || 3} shift={shift} />
-            <MediaFilterDefs />
-            <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div
-                ref={frameRef}
-                className={`gw-paper-frame relative shrink-0 overflow-hidden ${paperDef ? "border border-paper/70 shadow-[0_0_0_9999px_rgba(16,14,12,0.38)]" : ""}`}
-                style={{ width: viewportW, height: viewportH, background: paperDef ? "#f7f2e8" : "transparent" }}
-              >
-                <img
-                  ref={imgRef}
-                  src={refData.src}
-                  alt={refData.title}
-                  draggable={false}
-                  className="absolute top-1/2 left-1/2 block max-w-none select-none"
-                  style={{
-                    width: imageW,
-                    height: imageH,
-                    filter,
-                    transform: `translate(-50%, -50%) translate(${pan.x * viewportW}px, ${pan.y * viewportH}px) scale(${zoom}) ${flip ? "scaleX(-1)" : ""}`,
-                    transformOrigin: "center center",
-                  }}
-                />
-                {drawing && compareMode === "overlay" && (
-                  <img
-                    src={drawing.url}
-                    alt="Your drawing overlay"
-                    className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-                    style={{ opacity: overlayOpacity, transform: drawingFlip ? "scaleX(-1)" : undefined }}
-                  />
-                )}
-                {gridKind !== "none" && <GridOverlay kind={gridKind} dark={gridDark} />}
-                <div className="pointer-events-none absolute inset-0 border border-white/20" />
-                <span className="pointer-events-none absolute top-2 left-2 rounded bg-black/65 px-2 py-1 text-[10px] font-semibold text-white">
-                  {paperDef
-                    ? `${paperDef.label} · ${landscape ? `${paperDef.h} × ${paperDef.w}` : `${paperDef.w} × ${paperDef.h}`}${paperDef.unit ? ` ${paperDef.unit}` : ""} · locked crop`
-                    : "Original ratio"}
-                </span>
-                {guide !== "none" && (
-                  <div
-                    className="absolute cursor-move border-[1.5px] border-dashed border-amber-300"
-                    style={{
-                      left: `${box.x}%`,
-                      top: `${box.y}%`,
-                      width: `${box.w}%`,
-                      height: `${box.h}%`,
-                      transform: `rotate(${rot}deg)`,
-                      filter: "drop-shadow(0 0 1px rgba(0,0,0,0.85))",
-                    }}
-                    onPointerDown={(e) => startDrag(e, "move")}
-                    onPointerMove={onDragMove}
-                    onPointerUp={() => (drag.current = null)}
-                  >
-                    {guide === "loomis" ? (
-                      <>
-                        <div className="absolute inset-y-0 left-1/2 border-l border-amber-300/80" />
-                        <div className="absolute inset-x-0 bg-amber-300/10" style={{ top: `${(3 / 7) * 100}%`, height: `${(2 / 7) * 100}%` }} />
-                        {LOOMIS_LINES.map((l) => (
-                          <div
-                            key={l.label}
-                            className={`absolute inset-x-0 border-t ${l.strong ? "border-amber-200" : "border-amber-300/80"}`}
-                            style={{ top: `${l.at * 100}%` }}
-                          >
-                            <span className="absolute left-full ml-1.5 -translate-y-1/2 rounded bg-black/60 px-1 py-px text-[10px] whitespace-nowrap text-amber-100">
-                              {l.label}
-                            </span>
-                          </div>
-                        ))}
-                        {[20, 40, 60, 80].map((x) => (
-                          <div key={x} className="absolute h-[8%] border-l border-amber-200" style={{ left: `${x}%`, top: "46%" }} />
-                        ))}
-                        <span className="absolute right-full mr-1.5 -translate-y-1/2 rounded bg-black/60 px-1 py-px text-[10px] whitespace-nowrap text-amber-100" style={{ top: "57%" }}>
-                          Ears
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <div className="absolute inset-y-0 left-1/2 border-l border-amber-300/60" />
-                        <div className="absolute inset-x-0 border-t-2 border-rose" style={{ top: "50%" }}>
-                          <span className="absolute left-full ml-1.5 -translate-y-1/2 rounded bg-black/60 px-1 py-px text-[10px] whitespace-nowrap text-rose-100">½ height</span>
-                        </div>
-                        {figureLines.map((at, i) => (
-                          <div key={`${at}-${i}`} className="absolute inset-x-0 border-t border-amber-300/80" style={{ top: `${at * 100}%` }}>
-                            <span className="absolute right-full mr-1.5 -translate-y-1/2 rounded bg-black/60 px-1 py-px text-[10px] whitespace-nowrap text-amber-100">
-                              {heads === 8 ? FIGURE_LABELS_8[i] ?? "" : i === 0 ? "Crown" : at === 1 ? "Feet" : `${i}`}
-                            </span>
-                          </div>
-                        ))}
-                      </>
-                    )}
-                    <div
-                      className="absolute -right-2 -bottom-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-amber-400 shadow"
-                      onPointerDown={(e) => startDrag(e, "resize")}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-            {hud.length > 0 && (
-              <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
-                {hud.map((h) => (
-                  <span key={h} className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">
-                    {h}
-                  </span>
-                ))}
-              </div>
-            )}
-            <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-              <button type="button" onClick={launchTimedPractice} className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur hover:bg-black/80">
-                <Timer className="h-3.5 w-3.5" /> Practice this view
-              </button>
-              <button type="button" onClick={toggleViewerFullscreen} className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur hover:bg-black/80" aria-label={isFullscreen ? "Exit fullscreen viewer" : "Open fullscreen viewer"}>
-                {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{isFullscreen ? "Exit" : "Fullscreen"}</span>
-              </button>
-            </div>
-            {isFullscreen && (
-              <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-3 py-1.5 text-[11px] text-white/90">
-                {paperDef ? `${paperDef.label} locked crop` : "Original image ratio"} · {GRID_KINDS.find((g) => g.id === gridKind)?.label} grid · {media === "none" ? (levels ? `${levels}-value` : gray ? "grayscale" : "colour") : media}
-                <span className="ml-2 text-white/60">Esc to exit · drag to pan · pinch / wheel to zoom</span>
-              </div>
-            )}
-            {picker && (
-              <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-sienna px-3 py-1 text-[11px] font-semibold text-white">
-                Eyedropper: click to sample a color
-              </span>
-            )}
-          </div>
-          {compareSide && drawing && (
-            <DrawingStage drawing={drawing} flip={drawingFlip} gridKind={gridKind} dark={gridDark} gray={gray || levels > 0} />
-          )}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <button type="button" className={toolBtn(gray && !levels)} onClick={() => setGray((v) => !v)} title="Grayscale (G)">
-            <Contrast className="h-3.5 w-3.5" /> Grayscale
-          </button>
-          <button
-            type="button"
-            className={toolBtn(levels > 0)}
-            onClick={() => setLevels((l) => (l === 0 ? 3 : l === 3 ? 5 : l === 5 ? 2 : 0))}
-            title="Value posterize (V)"
-          >
-            <Layers className="h-3.5 w-3.5" /> {levels ? `${levels} values` : "Values"}
-          </button>
-          <button type="button" className={toolBtn(blur > 0)} onClick={() => setBlur((b) => (b ? 0 : 6))} title="Squint blur (B)">
-            <Droplets className="h-3.5 w-3.5" /> Squint
-          </button>
-          <button type="button" className={toolBtn(flip)} onClick={() => setFlip((v) => !v)} title="Mirror (F)">
-            <FlipHorizontal2 className="h-3.5 w-3.5" /> Mirror
-          </button>
-          <select
-            aria-label="Grid"
-            className="tool-btn cursor-pointer"
-            value={gridKind}
-            onChange={(e) => setGridKind(e.target.value)}
-            title="Grid (H cycles)"
-          >
-            {GRID_KINDS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label === "None" ? "Grid: none" : `Grid: ${g.label}`}
-              </option>
-            ))}
-          </select>
-          <button type="button" className={toolBtn(media === "charcoal")} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="Charcoal filter">
-            <Brush className="h-3.5 w-3.5" /> Charcoal
-          </button>
-          <button type="button" className={toolBtn(media === "watercolor")} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="Watercolor filter">
-            <Paintbrush className="h-3.5 w-3.5" /> Watercolor
-          </button>
-          <button type="button" className={toolBtn(guide === "loomis")} onClick={() => switchGuide(guide === "loomis" ? "none" : "loomis")} title="Loomis head guide (L)">
-            <ScanFace className="h-3.5 w-3.5" /> Loomis
-          </button>
-          <button type="button" className={toolBtn(guide === "figure")} onClick={() => switchGuide(guide === "figure" ? "none" : "figure")} title="Figure head-count guide">
-            <PersonStanding className="h-3.5 w-3.5" /> Heads
-          </button>
-          <button type="button" className={toolBtn(picker)} onClick={() => setPicker((p) => !p)} title="Eyedropper (P)">
-            <Pipette className="h-3.5 w-3.5" /> Eyedropper
-          </button>
-          <div className="ml-auto flex items-center gap-2">
-            <button type="button" className="tool-btn" onClick={() => setZoom((z) => clampZoom(z / 1.3))} aria-label="Zoom out">
-              <Minus className="h-3.5 w-3.5" />
-            </button>
-            <input
-              type="range"
-              min={1}
-              max={6}
-              step={0.05}
-              value={zoom}
-              onChange={(e) => setZoom(clampZoom(Number(e.target.value)))}
-              className="w-24 sm:w-32"
-              aria-label="Zoom level"
-            />
-            <button type="button" className="tool-btn" onClick={() => setZoom(clampZoom(zoom * 1.3))} aria-label="Zoom in">
-              <Plus className="h-3.5 w-3.5" />
-            </button>
-            <span className="w-11 text-center text-xs tabular-nums text-graphite">{Math.round(zoom * 100)}%</span>
-            <button
-              type="button"
-              className="tool-btn"
-              onClick={() => {
-                setZoom(1);
-                setPan({ x: 0, y: 0 });
+    <div ref={rootRef} className={zen ? "on-stage fixed inset-0 z-50 flex flex-col gap-2 bg-stage p-2" : ""} data-testid="studio" data-zen={zen}>
+      {drill && !zen && <DrillBanner drill={drill} />}
+      <PosterizeDefs id="gw-values" levels={levels || 3} shift={filterShift} />
+      <MediaFilterDefs />
+      <div className={zen ? "min-h-0 flex-1" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]"}>
+        <div className={zen ? "h-full" : "min-w-0"}>
+          <div className={`${zen ? "h-full" : ""} ${compareSide ? `grid gap-3 ${zen ? "grid-cols-2" : "sm:grid-cols-2"}` : ""}`}>
+            <div
+              ref={stageRef}
+              data-testid="stage"
+              className={`relative touch-none overflow-hidden rounded-xl bg-stage-2 select-none [-webkit-touch-callout:none] ${stageHeight}`}
+              style={{ cursor: picker ? "crosshair" : view.zoom > 1 || paperDef ? "grab" : "default" }}
+              onDoubleClick={(e) => {
+                if (!picker) onDoubleClick(e, naturalZoom);
               }}
-              title="Fit image (0)"
+              {...stageProps}
             >
-              Fit
-            </button>
-            <button
-              type="button"
-              className="tool-btn"
-              onClick={() => {
-                const nat = fit > 0 ? clampZoom(1 / fit) : 1;
-                setZoom(nat);
-                setPan((p) => clampPan(p, nat));
-              }}
-              title="Actual size, no scaling"
-            >
-              1:1
-            </button>
-          </div>
-        </div>
-        <p className="mt-2 text-[11px] text-graphite/80">
-          Shortcuts: G grayscale · V values · B squint · F mirror · H grid · L Loomis · P eyedropper · Space timer · Ctrl/⌘ + scroll or pinch to zoom, drag to pan.
-        </p>
-      </div>
-
-      <aside className="card h-fit p-4 lg:sticky lg:top-20">
-        <div className="mb-4">
-          <Segmented
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: "view", label: "Study tools" },
-              { value: "color", label: "Color & value" },
-              { value: "log", label: "Timer & log" },
-            ]}
-          />
-        </div>
-
-        {tab === "view" && (
-          <div className="space-y-5 text-sm">
-            <section>
-              <p className="label">Value posterize (notan)</p>
-              <Segmented
-                value={levels}
-                onChange={setLevels}
-                options={[
-                  { value: 0, label: "Off" },
-                  { value: 2, label: "2" },
-                  { value: 3, label: "3" },
-                  { value: 5, label: "5" },
-                ]}
-              />
-              {levels > 0 && (
-                <label className="mt-2 block text-xs text-graphite">
-                  Shift the light/shadow split
-                  <input type="range" min={-0.3} max={0.3} step={0.01} value={shift} onChange={(e) => setShift(Number(e.target.value))} className="w-full" />
-                </label>
-              )}
-            </section>
-            <section>
-              <p className="label">Squint blur · {blur}px</p>
-              <input type="range" min={0} max={16} step={1} value={blur} onChange={(e) => setBlur(Number(e.target.value))} className="w-full" />
-            </section>
-            <section>
-              <p className="label">Grid</p>
-              <div className="flex flex-wrap gap-1.5">
-                {GRID_KINDS.map((g) => (
-                  <button key={g.id} type="button" onClick={() => setGridKind(g.id)} className={`tool-btn ${gridKind === g.id ? "tool-btn-on" : ""}`}>
-                    {g.label}
-                  </button>
-                ))}
-              </div>
-              <label className="mt-2 flex items-center gap-1.5 text-xs text-graphite">
-                <input type="checkbox" checked={gridDark} onChange={(e) => setGridDark(e.target.checked)} /> Dark grid lines
-              </label>
-            </section>
-            <section>
-              <p className="label">Paper size (crop frame)</p>
-              <div className="flex gap-1.5">
-                <select
-                  className="field py-1.5"
-                  value={paperId}
-                  onChange={(e) => {
-                    setPaperId(e.target.value);
-                    setPan({ x: 0, y: 0 });
-                    setZoom(1);
-                  }}
-                  aria-label="Paper size"
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div
+                  ref={frameRef}
+                  className={`gw-paper-frame relative isolate shrink-0 overflow-hidden ${paperDef ? "shadow-[0_0_0_1px_rgba(247,242,232,0.7),0_0_0_9999px_rgba(16,14,12,0.38)]" : ""}`}
+                  style={{ width: viewportW, height: viewportH, background: paperDef ? "#f7f2e8" : "transparent" }}
                 >
-                  {PAPERS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
+                  <ReferenceImage
+                    src={refData.src}
+                    alt={refData.title}
+                    width={geometry.imageW}
+                    height={geometry.imageH}
+                    filter={filter}
+                    x={view.x * viewportW}
+                    y={view.y * viewportH}
+                    zoom={view.zoom}
+                    flip={flip}
+                    gesturing={gesturing}
+                  >
+                    {terminator && <TerminatorOverlay src={refData.src} split={edgeSplit} />}
+                    {overlayOn && drawing && pinsOn && alignment && (
+                      <AlignedDrawing
+                        src={drawing.url}
+                        width={W * fit}
+                        height={((W * drawing.h) / drawing.w) * fit}
+                        matrix={[alignment.matrix[0], alignment.matrix[1], alignment.matrix[2], alignment.matrix[3], alignment.matrix[4] * fit, alignment.matrix[5] * fit]}
+                        flip={drawingFlip}
+                        opacity={overlayOpacity}
+                        blend={blend}
+                      />
+                    )}
+                  </ReferenceImage>
+                  {overlayOn && drawing && !(pinsOn && alignment) && (
+                    <img
+                      src={drawing.url}
+                      alt="Your drawing overlay"
+                      draggable={false}
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                      style={{ opacity: overlayOpacity, transform: drawingFlip ? "scaleX(-1)" : undefined, mixBlendMode: blend, filter: difference ? "grayscale(1)" : undefined }}
+                    />
+                  )}
+                  {gridKind !== "none" && <GridOverlay kind={gridKind} dark={gridDark} />}
+                  <div className="pointer-events-none absolute inset-0 border border-white/20" />
+                  {guideShown && fit > 0 && (
+                    <HeadGuide
+                      left={guideRect.x}
+                      top={guideRect.y}
+                      width={guideRect.w}
+                      height={guideRect.h}
+                      rotation={flip ? -rot : rot}
+                      guide={guide}
+                      planes={planes}
+                      pose={shownPose}
+                      heads={heads}
+                      interactive={!guideLocked && !picker}
+                    />
+                  )}
+                  {(plumbOn || angleOn || (pinsOn && drawing)) && fit > 0 && (
+                    <div className={picker ? "pointer-events-none [&_*]:pointer-events-none!" : ""}>
+                      <MeasureOverlay
+                        width={viewportW}
+                        height={viewportH}
+                        plumbs={plumbOn ? plumbs.map((p) => ({ ...p, ...toFrame(p) })) : undefined}
+                        angle={angleOn ? { a: toFrame(angle.a), b: toFrame(angle.b) } : null}
+                        pins={pinsOn && drawing ? [toFrame(refPins[0]), toFrame(refPins[1])] : null}
+                        active={activeHandle}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {!zen && (
+                <div className="pointer-events-none absolute top-3 left-3 flex max-w-[45%] flex-wrap gap-1.5">
+                  {hud.map((h) => (
+                    <span key={h} className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+                      {h}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {!zen && (
+                <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+                  <button type="button" onClick={launchTimedPractice} className={stageBtn}>
+                    <Timer className="h-3.5 w-3.5" /> Practice this view
+                  </button>
+                  <button type="button" onClick={() => void toggleFullscreen()} className={stageBtn} aria-label="Open fullscreen studio" title="Fullscreen (F)">
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+              {!zen && <div className="absolute bottom-3 left-3 z-20">{clockChip}</div>}
+              {(picker || notice) && (
+                <span role="status" className="pointer-events-none absolute bottom-3 left-1/2 z-20 w-max max-w-[70%] -translate-x-1/2 rounded-full bg-brand px-3 py-1.5 text-center text-xs font-semibold text-white">
+                  {notice ?? "Eyedropper: tap to sample a color"}
+                </span>
+              )}
+            </div>
+            {compareSide && drawing && (
+              <DrawingStage
+                drawing={drawing}
+                flip={drawingFlip}
+                gridKind={gridKind}
+                dark={gridDark}
+                gray={gray || levels > 0}
+                pins={pinsOn ? drawingPins : null}
+                onPins={setDrawingPins}
+                className={stageHeight}
+              />
+            )}
+          </div>
+
+          {!zen && (
+            <>
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <button type="button" className={toolBtn(gray && !levels)} aria-pressed={gray && !levels} onClick={() => setGray((v) => !v)} title="Grayscale (C)">
+                  <Contrast className="h-3.5 w-3.5" /> Grayscale
+                </button>
+                <button type="button" className={toolBtn(levels > 0)} aria-pressed={levels > 0} onClick={() => setLevels(nextLevel)} title="Value posterize (V)">
+                  <Layers className="h-3.5 w-3.5" /> {levels ? `${levels} values` : "Values"}
+                </button>
+                <button type="button" className={toolBtn(blur > 0)} aria-pressed={blur > 0} onClick={() => setBlur((b) => (b ? 0 : 6))} title="Squint blur (B)">
+                  <Droplets className="h-3.5 w-3.5" /> Squint
+                </button>
+                <button type="button" className={toolBtn(flip)} aria-pressed={flip} onClick={() => setFlip((v) => !v)} title="Mirror (M)">
+                  <FlipHorizontal2 className="h-3.5 w-3.5" /> Mirror
+                </button>
+                <select aria-label="Grid" className="tool-btn cursor-pointer" value={gridKind} onChange={(e) => setGridKind(e.target.value)} title="Grid (G cycles)">
+                  {GRID_KINDS.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.label === "None" ? "Grid: none" : `Grid: ${g.label}`}
                     </option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  className={`tool-btn ${landscape ? "tool-btn-on" : ""}`}
-                  onClick={() => {
-                    setLandscape((v) => !v);
-                    setPan({ x: 0, y: 0 });
-                    setZoom(1);
-                  }}
-                  disabled={paperId === "none"}
-                  title="Swap orientation"
-                >
-                  {landscape ? "Landscape" : "Portrait"}
+                <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb} title="Plumb lines (H)">
+                  <Crosshair className="h-3.5 w-3.5" /> Plumb
                 </button>
+                <button type="button" className={toolBtn(angleOn)} aria-pressed={angleOn} onClick={toggleAngle} title="Angle sighting (A)">
+                  <DraftingCompass className="h-3.5 w-3.5" /> Angle
+                </button>
+                <button type="button" className={toolBtn(guide === "loomis")} aria-pressed={guide === "loomis"} onClick={() => switchGuide(guide === "loomis" ? "none" : "loomis")} title="Loomis head guide (L)">
+                  <ScanFace className="h-3.5 w-3.5" /> Loomis
+                </button>
+                <button type="button" className={toolBtn(planes)} aria-pressed={planes} onClick={togglePlanes} title="Planar head (S)">
+                  <Boxes className="h-3.5 w-3.5" /> Planes
+                </button>
+                <button type="button" className={toolBtn(guide === "figure")} aria-pressed={guide === "figure"} onClick={() => switchGuide(guide === "figure" ? "none" : "figure")} title="Figure head-count guide">
+                  <PersonStanding className="h-3.5 w-3.5" /> Heads
+                </button>
+                <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)} title="Terminator & core shadow (T)">
+                  <SunMoon className="h-3.5 w-3.5" /> Terminator
+                </button>
+                <button type="button" className={toolBtn(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="Charcoal filter">
+                  <Brush className="h-3.5 w-3.5" /> Charcoal
+                </button>
+                <button type="button" className={toolBtn(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="Watercolor filter">
+                  <Paintbrush className="h-3.5 w-3.5" /> Watercolor
+                </button>
+                <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title="Eyedropper (P)">
+                  <Pipette className="h-3.5 w-3.5" /> Eyedropper
+                </button>
+                <button type="button" className="tool-btn" onClick={() => setHelp(true)} title="Keyboard shortcuts (?)">
+                  <Keyboard className="h-3.5 w-3.5" /> Shortcuts
+                </button>
+                <div className="ms-auto flex items-center gap-2">
+                  <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom / 1.3)} aria-label="Zoom out">
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <input type="range" min={1} max={6} step={0.05} value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} className="w-24 sm:w-32" aria-label="Zoom level" />
+                  <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom * 1.3)} aria-label="Zoom in">
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="w-11 text-center text-xs tabular-nums text-muted">{Math.round(view.zoom * 100)}%</span>
+                  <button type="button" className="tool-btn" onClick={reset} title="Fit image (0)">
+                    Fit
+                  </button>
+                  <button type="button" className="tool-btn" onClick={() => zoomTo(naturalZoom)} title="Actual size, no scaling">
+                    1:1
+                  </button>
+                </div>
               </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-graphite">
-                The page ratio stays locked; drag or pinch the photo underneath to reframe it. The grid stays on the sheet. Sizes show paper format, not monitor scale (A-series in mm, US sizes in inches).
-              </p>
-            </section>
-            <section>
-              <p className="label">Proportion guide</p>
+              <p className="mt-2 text-xs text-muted">Drag to pan, pinch or Ctrl/⌘ + scroll to zoom. Guides and measurements stay attached to the photo.</p>
+            </>
+          )}
+        </div>
+
+        {!zen && (
+          <aside className="card h-fit p-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
+            <div className="mb-4">
               <Segmented
-                value={guide}
-                onChange={switchGuide}
+                value={tab}
+                onChange={setTab}
                 options={[
-                  { value: "none", label: "None" },
-                  { value: "loomis", label: "Loomis head" },
-                  { value: "figure", label: "Figure heads" },
+                  { value: "view", label: "Study tools" },
+                  { value: "color", label: "Color & value" },
+                  { value: "log", label: "Timer & log" },
                 ]}
               />
-              {guide !== "none" && (
-                <div className="mt-2 space-y-2 rounded-xl bg-paper-2/70 p-3 text-xs text-graphite">
-                  <p>
-                    {guide === "loomis"
-                      ? "Drag the box so its top edge touches the crown and its bottom edge the chin (corner dot resizes). The canon puts the eyes at ½, with hairline, brow, nose base and chin dividing the face into thirds, the head five eyes wide, and the ears between brow and nose."
-                      : "Fit the top edge to the crown and the bottom to the feet. Each band is one head-length. The pubic bone sits near the halfway mark."}
-                  </p>
-                  {guide === "loomis" ? (
-                    <label className="block">
-                      Head tilt · {rot}°
-                      <input type="range" min={-40} max={40} step={1} value={rot} onChange={(e) => setRot(Number(e.target.value))} className="w-full" />
-                    </label>
-                  ) : (
-                    <Segmented
-                      value={heads}
-                      onChange={setHeads}
-                      options={[
-                        { value: 7, label: "7 heads" },
-                        { value: 7.5, label: "7½ (natural)" },
-                        { value: 8, label: "8 (ideal)" },
-                      ]}
-                    />
-                  )}
-                  <button type="button" className="text-xs font-semibold text-sienna underline" onClick={() => { setBox(defaultBox(guide, W, H)); setRot(0); }}>
-                    Reset guide
-                  </button>
-                </div>
-              )}
-            </section>
-            <section>
-              <p className="label">Compare with your drawing</p>
-              {!drawing ? (
-                <div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-white/50 px-3 py-4 text-xs text-graphite transition hover:border-sienna hover:text-sienna">
-                      <ImagePlus className="h-4 w-4" /> Gallery
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => loadDrawing(e.target.files?.[0])} />
-                    </label>
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-white/50 px-3 py-4 text-xs text-graphite transition hover:border-sienna hover:text-sienna">
-                      <Camera className="h-4 w-4" /> Camera
-                      <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => loadDrawing(e.target.files?.[0])} />
-                    </label>
-                  </div>
-                  <p className="mt-1.5 text-[11px] text-graphite">Load a photo of your drawing to compare.</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
+            </div>
+
+            {tab === "view" && (
+              <div className="space-y-5 text-sm">
+                <section>
+                  <p className="label">Value posterize (notan)</p>
                   <Segmented
-                    value={compareMode}
-                    onChange={setCompareMode}
+                    value={levels}
+                    onChange={setLevels}
                     options={[
-                      { value: "side", label: "Side by side" },
-                      { value: "overlay", label: "Overlay" },
+                      { value: 0, label: "Off" },
+                      { value: 2, label: "2" },
+                      { value: 3, label: "3" },
+                      { value: 5, label: "5" },
                     ]}
                   />
-                  {compareMode === "overlay" && (
-                    <label className="block text-xs text-graphite">
-                      Overlay opacity · {Math.round(overlayOpacity * 100)}%
-                      <input type="range" min={0.05} max={1} step={0.05} value={overlayOpacity} onChange={(e) => setOverlayOpacity(Number(e.target.value))} className="w-full" />
+                  {levels > 0 && (
+                    <label className="mt-2 block text-xs text-muted">
+                      Shift the light/shadow split
+                      <input type="range" min={-0.3} max={0.3} step={0.01} value={shift} onChange={(e) => setShift(Number(e.target.value))} className="w-full" />
                     </label>
                   )}
-                  <div className="flex items-center justify-between text-xs">
-                    <label className="flex items-center gap-1.5 text-graphite">
-                      <input type="checkbox" checked={drawingFlip} onChange={(e) => setDrawingFlip(e.target.checked)} /> Mirror my drawing
-                    </label>
-                    <button type="button" className="inline-flex items-center gap-1 text-graphite hover:text-red-700" onClick={() => setDrawing(null)}>
-                      <X className="h-3.5 w-3.5" /> Remove
-                    </button>
-                  </div>
-                  <p className="flex items-center gap-1.5 text-[11px] text-graphite">
-                    <Columns2 className="h-3.5 w-3.5" /> Grid and grayscale apply to both images, so you can compare cell by cell.
-                  </p>
-                </div>
-              )}
-            </section>
-          </div>
-        )}
-
-        {tab === "color" && (
-          <div className="space-y-5">
-            <section>
-              <div className="mb-2 flex items-center justify-between">
-                <p className="label mb-0">Eyedropper samples</p>
-                <button type="button" className={toolBtn(picker)} onClick={() => setPicker((p) => !p)}>
-                  <Pipette className="h-3.5 w-3.5" /> {picker ? "Picking…" : "Pick"}
-                </button>
-              </div>
-              {picked.length === 0 ? (
-                <p className="rounded-xl bg-paper-2/70 p-3 text-xs text-graphite">
-                  Turn on the eyedropper and click any spot (a cheek, a shadow, a jewel) to get its value, pencil grade and a watercolor mix.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {picked.map((h, i) => (
-                    <ColorRow key={`${h}-${i}`} hex={h} />
-                  ))}
-                  <button type="button" className="text-xs text-graphite underline" onClick={() => setPicked([])}>
-                    Clear samples
+                </section>
+                <section>
+                  <label className="label" htmlFor="gw-blur">
+                    Squint blur · {blur}px
+                  </label>
+                  <input id="gw-blur" type="range" min={0} max={16} step={1} value={blur} onChange={(e) => setBlur(Number(e.target.value))} className="w-full" />
+                </section>
+                <section>
+                  <p className="label">Terminator &amp; core shadow</p>
+                  <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)}>
+                    <SunMoon className="h-3.5 w-3.5" /> {terminator ? "Hide shadow edges" : "Show shadow edges"}
                   </button>
-                </ul>
-              )}
-            </section>
-            <section>
-              <p className="label">Image palette · light → dark</p>
-              <div className="mb-2 flex h-6 overflow-hidden rounded-lg ring-1 ring-ink/10">
-                {palette.map((c, i) => (
-                  <span key={`${c}-v-${i}`} className="flex-1" style={{ background: grayHex(c) }} title={`Value of ${c}`} />
-                ))}
-              </div>
-              <ul className="max-h-[46vh] space-y-2 overflow-y-auto pr-1">
-                {palette.map((c, i) => (
-                  <ColorRow key={`${c}-${i}`} hex={c} />
-                ))}
-              </ul>
-              <p className="mt-2 text-[11px] text-graphite/80">
-                Mixes are starting points from a split-primary portrait palette. Keep to three pigments or fewer per mix, and test on scrap paper.
-              </p>
-            </section>
-          </div>
-        )}
-
-        {tab === "log" && (
-          <div className="space-y-5 text-sm">
-            <section className="rounded-2xl bg-ink p-4 text-paper">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-paper/70 uppercase">
-                  <Timer className="h-3.5 w-3.5" /> {timerMode === "down" ? "Countdown" : "Stopwatch"}
-                </span>
-                <div className="flex gap-1 text-[11px]">
-                  {(["up", "down"] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        setTimerMode(m);
-                        setRunning(false);
-                        setElapsed(0);
-                      }}
-                      className={`rounded-full px-2 py-0.5 ${timerMode === m ? "bg-paper text-ink" : "text-paper/70 hover:text-paper"}`}
-                    >
-                      {m === "up" ? "Stopwatch" : "Countdown"}
+                  {terminator && (
+                    <div className="mt-2 space-y-2 rounded-xl bg-surface-2/70 p-3 text-xs text-muted">
+                      <ul className="space-y-1">
+                        {[
+                          ["#ff9426", "Terminator: soft edge where the form turns from the light"],
+                          ["#a81c22", "Core shadow: darkest band just past the terminator"],
+                          ["#ffec96", "Hard edge: cast shadow or outline"],
+                        ].map(([c, t]) => (
+                          <li key={c} className="flex items-start gap-2">
+                            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c }} /> {t}
+                          </li>
+                        ))}
+                      </ul>
+                      <label className="block">
+                        Light/shadow split
+                        <input type="range" min={-0.25} max={0.25} step={0.01} value={split} onChange={(e) => setSplit(Number(e.target.value))} className="w-full" />
+                      </label>
+                      <p>Read from brightness alone, so dark hair and clothing also count as shadow. Trust your eye over the line.</p>
+                    </div>
+                  )}
+                </section>
+                <section>
+                  <p className="label">Measure</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb}>
+                      <Crosshair className="h-3.5 w-3.5" /> Plumb lines
                     </button>
-                  ))}
-                </div>
-              </div>
-              <p className="mt-2 font-display text-5xl tabular-nums">{formatClock(shown)}</p>
-              {timerMode === "down" && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {[60, 120, 300, 600, 900, 1800, 3600].map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => {
-                        setTarget(s);
-                        setElapsed(0);
-                        setRunning(false);
-                      }}
-                      className={`rounded-full px-2 py-0.5 text-[11px] ${target === s ? "bg-sienna text-white" : "bg-paper/10 text-paper/80 hover:bg-paper/20"}`}
-                    >
-                      {s / 60}m
+                    <button type="button" className={toolBtn(angleOn)} aria-pressed={angleOn} onClick={toggleAngle}>
+                      <DraftingCompass className="h-3.5 w-3.5" /> Angle
                     </button>
-                  ))}
-                </div>
-              )}
-              <div className="mt-3 flex gap-2">
-                <button type="button" className="btn bg-paper text-ink hover:bg-white" onClick={() => setRunning((r) => !r)}>
-                  {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />} {running ? "Pause" : "Start"}
-                </button>
-                <button
-                  type="button"
-                  className="btn text-paper/80 hover:bg-paper/10"
-                  onClick={() => {
-                    setRunning(false);
-                    setElapsed(0);
-                  }}
-                >
-                  <RotateCcw className="h-4 w-4" /> Reset
-                </button>
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <p className="label">Log this study</p>
-              <div className="grid grid-cols-2 gap-2">
-                <select className="field" value={medium} onChange={(e) => setMedium(e.target.value)} aria-label="Medium">
-                  {STUDY_MEDIUMS.map((m) => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
-                <select className="field" value={studyType} onChange={(e) => setStudyType(e.target.value)} aria-label="Study type">
-                  {STUDY_TYPES.map((m) => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 text-xs text-graphite">
-                  Minutes
-                  <input type="number" min={1} max={600} value={minutes} onChange={(e) => setMinutes(clamp(Number(e.target.value) || 1, 1, 600))} className="field w-20 py-1" />
-                </label>
-                <div className="flex items-center gap-0.5" aria-label="Self rating">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} stars`}>
-                      <Star className={`h-5 w-5 ${n <= rating ? "fill-ochre text-ochre" : "text-ink/25"}`} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <textarea
-                className="field min-h-20"
-                placeholder="What went well? What to fix next time? (e.g. eyes too high, shadows too warm)"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-              {drawing ? (
-                <label className="flex items-center gap-2 text-xs text-graphite">
-                  <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
-                  Attach the drawing loaded in “Compare”
-                </label>
-              ) : (
-                <div>
-                  <div className="flex gap-4 text-xs">
-                    <label className="flex cursor-pointer items-center gap-1.5 text-graphite hover:text-sienna">
-                      <ImagePlus className="h-4 w-4" /> Gallery
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => loadDrawing(e.target.files?.[0])} />
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-1.5 text-graphite hover:text-sienna">
-                      <Camera className="h-4 w-4" /> Camera
-                      <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => loadDrawing(e.target.files?.[0])} />
-                    </label>
                   </div>
-                  <p className="mt-1 text-[11px] text-graphite">Attach a photo of your work.</p>
-                </div>
-              )}
-              <button type="button" className="btn-sienna w-full" disabled={saving} onClick={saveStudy}>
-                {saving ? "Saving…" : "Save to journal"}
-              </button>
-              {message && (
-                <p className={`flex items-center gap-1.5 text-xs ${message.ok ? "text-emerald-700" : "text-red-700"}`}>
-                  {message.ok && <CircleCheck className="h-4 w-4" />} {message.text}
-                </p>
-              )}
-            </section>
-          </div>
+                  {(plumbOn || angleOn) && (
+                    <div className="mt-2 space-y-2 rounded-xl bg-surface-2/70 p-3 text-xs text-muted">
+                      {plumbOn && (
+                        <>
+                          <p>Hang a line through one landmark, such as the tear duct, and see what else it crosses.</p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button type="button" className="tool-btn" disabled={plumbs.length >= 8} onClick={() => addPlumb("v")}>
+                              <Plus className="h-3 w-3" /> Vertical
+                            </button>
+                            <button type="button" className="tool-btn" disabled={plumbs.length >= 8} onClick={() => addPlumb("h")}>
+                              <Plus className="h-3 w-3" /> Horizontal
+                            </button>
+                            {plumbs.length > 1 && (
+                              <button type="button" className="tool-btn" onClick={() => setPlumbs(plumbs.slice(0, -1))}>
+                                <Minus className="h-3 w-3" /> Last line
+                              </button>
+                            )}
+                          </div>
+                        </>
+                      )}
+                      {angleOn && <p>Put the two yellow points on any pair of landmarks to read the tilt. Guess before you look.</p>}
+                      <p>After touching a handle, arrow keys nudge it by one pixel.</p>
+                    </div>
+                  )}
+                </section>
+                <section>
+                  <p className="label">Proportion &amp; plane guides</p>
+                  <Segmented
+                    value={guide}
+                    onChange={switchGuide}
+                    options={[
+                      { value: "none", label: "None" },
+                      { value: "loomis", label: "Loomis head" },
+                      { value: "figure", label: "Figure heads" },
+                    ]}
+                  />
+                  <button type="button" className={`${toolBtn(planes)} mt-1.5`} aria-pressed={planes} onClick={togglePlanes}>
+                    <Boxes className="h-3.5 w-3.5" /> {planes ? "Hide planar head" : "Add planar head (Asaro)"}
+                  </button>
+                  {guideShown && (
+                    <div className="mt-2 space-y-2 rounded-xl bg-surface-2/70 p-3 text-xs text-muted">
+                      <p>
+                        {guide === "figure"
+                          ? "Fit the top edge to the crown and the bottom to the feet. Each band is one head-length. The pubic bone sits near the halfway mark."
+                          : guide === "loomis"
+                            ? "Fit the top edge to the crown and the bottom to the chin. The eyes sit at ½, with hairline, brow, nose base and chin dividing the face into thirds. The head is five eyes wide, with the ears between brow and nose."
+                            : "Fit the head from crown to chin, then turn it and move its light until the dark planes match the shadows you see."}
+                      </p>
+                      <label className="block">
+                        Tilt · {rot}°
+                        <input type="range" min={-60} max={60} step={1} value={rot} onChange={(e) => setRot(Number(e.target.value))} className="w-full" />
+                      </label>
+                      {planes && (
+                        <>
+                          <label className="block">
+                            Turn · {pose.yaw}°
+                            <input type="range" min={-110} max={110} step={1} value={pose.yaw} onChange={(e) => setPose({ ...pose, yaw: Number(e.target.value) })} className="w-full" />
+                          </label>
+                          <label className="block">
+                            Look up / down · {pose.pitch}°
+                            <input type="range" min={-35} max={35} step={1} value={pose.pitch} onChange={(e) => setPose({ ...pose, pitch: Number(e.target.value) })} className="w-full" />
+                          </label>
+                          <label className="block">
+                            Light from {pose.lightAngle === 0 ? "the front" : `${Math.abs(pose.lightAngle)}° ${pose.lightAngle < 0 ? "left" : "right"}`}
+                            <input type="range" min={-150} max={150} step={5} value={pose.lightAngle} onChange={(e) => setPose({ ...pose, lightAngle: Number(e.target.value) })} className="w-full" />
+                          </label>
+                        </>
+                      )}
+                      {guide === "figure" && (
+                        <Segmented
+                          value={heads}
+                          onChange={setHeads}
+                          options={[
+                            { value: 7, label: "7 heads" },
+                            { value: 7.5, label: "7½ (natural)" },
+                            { value: 8, label: "8 (ideal)" },
+                          ]}
+                        />
+                      )}
+                      <div className="flex items-center gap-4">
+                        <button type="button" className="inline-flex items-center gap-1 font-semibold text-brand-ink pointer-coarse:min-h-11" aria-pressed={guideLocked} onClick={() => setGuideLocked((v) => !v)}>
+                          {guideLocked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />} {guideLocked ? "Unlock guide" : "Lock guide"}
+                        </button>
+                        <button
+                          type="button"
+                          className="font-semibold text-brand-ink underline pointer-coarse:min-h-11"
+                          onClick={() => {
+                            setBox(defaultGuideBox(guide === "figure" ? "figure" : "head", W, H));
+                            setRot(0);
+                            setPose(DEFAULT_HEAD_POSE);
+                          }}
+                        >
+                          Reset guide
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </section>
+                <section>
+                  <p className="label">Compare with your drawing</p>
+                  {!drawing ? (
+                    <>
+                      <DrawingInputs onFile={(f) => void loadDrawing(f)} />
+                      <p className="mt-1.5 text-xs text-muted">Load a photo of your drawing, then pin two landmarks to check proportions.</p>
+                    </>
+                  ) : (
+                    <div className="space-y-2">
+                      <Segmented
+                        value={compareMode}
+                        onChange={setCompareMode}
+                        options={[
+                          { value: "side", label: "Side by side" },
+                          { value: "overlay", label: "Overlay" },
+                        ]}
+                      />
+                      <button
+                        type="button"
+                        className={toolBtn(pinsOn)}
+                        aria-pressed={pinsOn}
+                        onClick={() => {
+                          setPinsOn(!pinsOn);
+                          if (!pinsOn) setCompareMode("side");
+                        }}
+                      >
+                        <Crosshair className="h-3.5 w-3.5" /> {pinsOn ? "Alignment pins on" : "Align with 2 pins"}
+                      </button>
+                      {pinsOn && (
+                        <div className="rounded-xl bg-surface-2/70 p-3 text-xs text-muted">
+                          {compareMode === "side" ? (
+                            <p>Drag pins 1 and 2 to the same two landmarks in both images. Pupils work best. Zoom each image to place them exactly.</p>
+                          ) : (
+                            <p>
+                              {alignment ? `Pupils (or your two landmarks) now match${Math.abs(alignment.degrees) >= 0.1 ? `, with your drawing turned ${Math.abs(alignment.degrees).toFixed(1)}°` : ""}. Anything that still doubles up is a proportion error.` : "Move the pins apart to align the images."}
+                            </p>
+                          )}
+                          {compareMode === "side" && (
+                            <button type="button" className="mt-2 font-semibold text-brand-ink underline" onClick={() => setCompareMode("overlay")}>
+                              Check the aligned overlay →
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {compareMode === "overlay" && (
+                        <>
+                          <Segmented
+                            value={blend}
+                            onChange={(b) => {
+                              setBlend(b);
+                              if (b === "difference") setOverlayOpacity(1);
+                            }}
+                            options={[
+                              { value: "normal", label: "Fade" },
+                              { value: "difference", label: "Difference" },
+                              { value: "multiply", label: "Multiply" },
+                            ]}
+                          />
+                          {blend === "difference" && <p className="text-xs text-muted">Black means the two images agree. Bright shapes show where they differ.</p>}
+                          <label className="block text-xs text-muted">
+                            Overlay opacity · {Math.round(overlayOpacity * 100)}%
+                            <input type="range" min={0} max={1} step={0.01} value={overlayOpacity} onChange={(e) => setOverlayOpacity(Number(e.target.value))} className="w-full" />
+                          </label>
+                        </>
+                      )}
+                      <div className="flex items-center justify-between text-xs">
+                        <label className="flex items-center gap-1.5 text-muted">
+                          <input type="checkbox" checked={drawingFlip} onChange={(e) => setDrawingFlip(e.target.checked)} /> Mirror my drawing
+                        </label>
+                        <button type="button" className="inline-flex items-center gap-1 text-muted hover:text-error pointer-coarse:min-h-10" onClick={() => setDrawing(null)}>
+                          <X className="h-3.5 w-3.5" /> Remove
+                        </button>
+                      </div>
+                      {compareMode === "side" && (
+                        <p className="flex items-center gap-1.5 text-xs text-muted">
+                          <Columns2 className="h-3.5 w-3.5 shrink-0" /> Grid and grayscale apply to both images, so you can compare cell by cell.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </section>
+                <section>
+                  <p className="label">Grid</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {GRID_KINDS.map((g) => (
+                      <button key={g.id} type="button" aria-pressed={gridKind === g.id} onClick={() => setGridKind(g.id)} className={toolBtn(gridKind === g.id)}>
+                        {g.label}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                    <input type="checkbox" checked={gridDark} onChange={(e) => setGridDark(e.target.checked)} /> Dark grid lines
+                  </label>
+                </section>
+                <section>
+                  <p className="label">Paper size (crop frame)</p>
+                  <div className="flex gap-1.5">
+                    <select
+                      className="field-sm"
+                      value={paperId}
+                      onChange={(e) => {
+                        setPaperId(e.target.value);
+                        reset();
+                      }}
+                      aria-label="Paper size"
+                    >
+                      {PAPERS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className={toolBtn(landscape)}
+                      onClick={() => {
+                        setLandscape((v) => !v);
+                        reset();
+                      }}
+                      disabled={paperId === "none"}
+                      title="Swap orientation"
+                    >
+                      {landscape ? "Landscape" : "Portrait"}
+                    </button>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                    The page ratio stays locked; drag or pinch the photo underneath to reframe it. The grid stays on the sheet. Sizes show paper format, not monitor scale (A-series in mm, US sizes in inches).
+                  </p>
+                </section>
+              </div>
+            )}
+
+            {tab === "color" && <ColorPanel picker={picker} setPicker={setPicker} picked={picked} setPicked={setPicked} palette={palette} />}
+
+            {tab === "log" && (
+              <div className="space-y-5 text-sm">
+                <section className="on-stage rounded-xl border border-white/10 bg-stage-2 p-4 text-white">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-white/75">
+                      <Timer className="h-3.5 w-3.5" /> {timer.mode === "down" ? "Countdown" : "Stopwatch"}
+                    </span>
+                    <div className="flex gap-1 text-xs">
+                      {(["up", "down"] as const).map((m) => (
+                        <button key={m} type="button" aria-pressed={timer.mode === m} onClick={() => timer.changeMode(m)} className={`rounded-full px-2 py-0.5 pointer-coarse:min-h-10 pointer-coarse:px-3 ${timer.mode === m ? "bg-white text-stage" : "text-white/75 hover:text-white"}`}>
+                          {m === "up" ? "Stopwatch" : "Countdown"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-2 font-display text-5xl tabular-nums">{formatClock(timer.shown)}</p>
+                  {timer.mode === "down" && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {[60, 120, 300, 600, 900, 1800, 3600].map((s) => (
+                        <button key={s} type="button" aria-pressed={timer.target === s} onClick={() => timer.changeTarget(s)} className={`rounded-full px-2 py-0.5 text-xs pointer-coarse:min-h-10 pointer-coarse:px-3 ${timer.target === s ? "bg-brand text-white" : "bg-white/10 text-white/85 hover:bg-white/20"}`}>
+                          {s / 60}m
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" className="btn bg-white text-stage hover:bg-white/90" onClick={toggleTimer}>
+                      {timer.running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />} {timer.running ? "Pause" : "Start"}
+                    </button>
+                    <button type="button" className="btn text-white/85 hover:bg-white/10" onClick={timer.reset}>
+                      <RotateCcw className="h-4 w-4" /> Reset
+                    </button>
+                  </div>
+                </section>
+
+                <section className="space-y-3">
+                  <p className="label">Log this study</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select className="field-sm" value={medium} onChange={(e) => setMedium(e.target.value)} aria-label="Medium">
+                      {STUDY_MEDIUMS.map((m) => (
+                        <option key={m.value} value={m.value}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                    <select className="field-sm" value={studyType} onChange={(e) => setStudyType(e.target.value)} aria-label="Study type">
+                      {STUDY_TYPES.map((m) => (
+                        <option key={m.value} value={m.value}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <label className="flex items-center gap-2 text-xs text-muted">
+                    Minutes
+                    <input type="number" min={1} max={600} value={minutes} onChange={(e) => setMinutesEdit(clamp(Number(e.target.value) || 1, 1, 600))} className="field-sm w-20 py-1" />
+                  </label>
+                  <div className="rounded-xl border border-fg/10 bg-surface p-3">
+                    <p className="mb-2 flex items-baseline justify-between text-xs">
+                      <span className="font-semibold">Self-critique</span>
+                      <span className="text-muted">{rubricAverage(rubric)?.toFixed(1) ?? "Optional, tap to rate"}</span>
+                    </p>
+                    <RubricInput value={rubric} onChange={setRubric} criteria={drill?.criteria} />
+                  </div>
+                  <textarea
+                    className="field-sm min-h-24"
+                    placeholder="What went well? What to fix next time? (e.g. eyes too high, shadows too warm)"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    aria-label="Study notes"
+                  />
+                  {drawing ? (
+                    <label className="flex items-center gap-2 text-xs text-muted">
+                      <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+                      Attach the drawing loaded in “Compare”
+                    </label>
+                  ) : (
+                    <div>
+                      <DrawingInputs compact onFile={(f) => void loadDrawing(f)} />
+                      <p className="mt-1 text-xs text-muted">Attach a photo of your work.</p>
+                    </div>
+                  )}
+                  <button type="button" className="btn-primary min-h-12 w-full" disabled={saving} onClick={() => void saveStudy()}>
+                    {saving ? "Saving…" : "Save to journal"}
+                  </button>
+                  {message &&
+                    (message.ok ? (
+                      <p role="status" className="flex items-center gap-1.5 text-sm text-success">
+                        <CircleCheck className="h-4 w-4 shrink-0" /> {message.text}
+                      </p>
+                    ) : (
+                      <p role="alert" className="notice-error">
+                        <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {message.text}
+                      </p>
+                    ))}
+                </section>
+              </div>
+            )}
+          </aside>
         )}
-      </aside>
+      </div>
+
+      {zen && (
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          {clockChip}
+          <div className="flex min-w-0 gap-1 overflow-x-auto">
+            {zenTools.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={t.run}
+                aria-pressed={t.on}
+                aria-label={t.label}
+                title={`${t.label} (${t.key})`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition ${t.on ? "bg-white text-stage" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+              >
+                <t.icon className="h-4.5 w-4.5" />
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-1.5">
+            <button type="button" onClick={() => setHelp(true)} className={`${stageBtn} max-sm:hidden`} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+              <Keyboard className="h-3.5 w-3.5" />
+            </button>
+            <button type="button" onClick={() => void toggleFullscreen()} className={stageBtn} aria-label="Exit zen mode" title="Exit (Esc)">
+              <Minimize2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Exit</span>
+            </button>
+          </div>
+        </div>
+      )}
+      {help && <ShortcutsDialog groups={STUDY_SHORTCUTS} onClose={closeHelp} />}
     </div>
   );
 }
