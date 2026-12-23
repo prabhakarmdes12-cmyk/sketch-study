@@ -3,6 +3,7 @@ import { SafeThumb } from "@/components/SafeImage";
 import Link from "next/link";
 import { Clock, Flame, GraduationCap, Layers, NotebookPen, Star, Target, Timer, TrendingDown, TrendingUp } from "lucide-react";
 import { DeleteButton } from "@/components/client-bits";
+import { JournalBackup } from "@/components/JournalBackup";
 import { EmptyState, PageHeader, RefCard } from "@/components/ui";
 import { EvolutionStrip } from "@/components/studio/EvolutionStrip";
 import { JournalFilters } from "@/components/studio/JournalFilters";
@@ -66,9 +67,12 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
 
       <div className="mx-auto max-w-shell space-y-12 px-4 py-10 sm:px-6">
         {store.savedInBrowser && (
-          <p className="rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Saved in this browser.</b> Your studies, photos, favorites, classes and uploads stay on this device. They don’t appear in other browsers, and clearing this site’s data deletes them.
-          </p>
+          <div className="rounded-xl border border-info/25 bg-info/5 p-4 text-sm text-muted">
+            <p>
+              <b className="text-fg">Saved in this browser.</b> Your studies, photos, favorites, classes and uploads stay on this device. They don’t appear in other browsers, and clearing this site’s data deletes them. Download a backup now and then, or to move your journal to another device.
+            </p>
+            <JournalBackup />
+          </div>
         )}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s) => (

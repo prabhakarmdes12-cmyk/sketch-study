@@ -1,5 +1,6 @@
 import PracticeSession from "@/components/PracticeSession";
 import { PageHeader } from "@/components/ui";
+import { archivePool, archiveQuery, describeArchive } from "@/lib/archive";
 import { toLite } from "@/lib/data";
 import { getDrill, matchesDrill } from "@/lib/drills";
 import { hasImageFile } from "@/lib/ref-files";
@@ -16,7 +17,7 @@ import {
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
-export async function PracticeView(store: Store, { query: sp }: ViewInput) {
+export async function PracticeView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
   const preset = get("preset") || undefined;
   const requestedCategory = isOption(CATEGORIES, get("category")) ? get("category") : undefined;
@@ -24,10 +25,15 @@ export async function PracticeView(store: Store, { query: sp }: ViewInput) {
   const hasView = get("view") === "1";
   const requestedDrill = getDrill(get("drill"));
   const drill = requestedDrill?.segments ? requestedDrill : undefined;
+  const museumQuery = get("archive") === "1" && !drill && !refSlug ? archiveQuery(sp) : undefined;
+  const museum = museumQuery && archivePool(museumQuery);
   const [library, favs, profile, presets] = await Promise.all([store.listRefs(), store.getFavoriteIds(), store.getPracticeProfile(), store.listClassPresets()]);
   // A timed pose with no picture can't be drawn, so those references are left out.
   const rows = library.filter(hasImageFile);
-  const pinned = refSlug ? rows.find((r) => r.slug === refSlug) : undefined;
+  // Looked up on its own: someone can start from an AI picture's page while those are hidden.
+  const asked = refSlug ? await store.getRefBySlug(refSlug) : undefined;
+  const pinned = asked && hasImageFile(asked) ? asked : undefined;
+  if (pinned && !rows.some((r) => r.id === pinned.id)) rows.push(pinned);
 
   let initialView: ViewerPreset | undefined;
   if (hasView && pinned) {
@@ -40,7 +46,7 @@ export async function PracticeView(store: Store, { query: sp }: ViewInput) {
       return get(key) && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
     };
     const pose = DEFAULT_VIEWER_PRESET.headPose;
-    const guide = ["loomis", "figure"].includes(get("guide")) ? (get("guide") as "loomis" | "figure") : "none";
+    const guide = ["loomis", "ratios", "figure"].includes(get("guide")) ? (get("guide") as ViewerPreset["guide"]) : "none";
     initialView = {
       ...DEFAULT_VIEWER_PRESET,
       gray: get("gray") === "1",
@@ -84,12 +90,14 @@ export async function PracticeView(store: Store, { query: sp }: ViewInput) {
       </PageHeader>
       <PracticeSession
         // Remount when a link changes the plan, so its filters and drill take effect.
-        key={[drill?.id, preset, refSlug, requestedCategory, get("angle"), get("lighting"), get("focus")].join("|")}
-        refs={(drill ? rows.filter((r) => matchesDrill(drill, r)) : rows).map(toLite)}
+        key={[drill?.id, preset, refSlug, requestedCategory, get("angle"), get("lighting"), get("focus"), museumQuery?.toString()].join("|")}
+        refs={(museum ? museum.rows : drill ? rows.filter((r) => matchesDrill(drill, r)) : rows).map(toLite)}
+        archive={museum && { total: museum.total, label: describeArchive(museumQuery), query: museumQuery.toString() }}
         favoriteIds={favs}
         profile={profile}
         savedPresets={presets.map((p) => ({ id: `custom-${p.id}`, label: p.label, description: p.description, segments: p.segments }))}
         drill={drill}
+        noAi={noAi}
         initialAngle={isOption(ANGLES, get("angle")) ? get("angle") : ""}
         initialLighting={isOption(LIGHTINGS, get("lighting")) ? get("lighting") : ""}
         initialFocus={get("focus") === "weak"}

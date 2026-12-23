@@ -17,13 +17,14 @@ import {
 } from "lucide-react";
 import { RefCard, RefImage } from "@/components/ui";
 import { GUIDES } from "@/lib/guides";
-import { CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
+import { CATEGORIES, CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
+import { archiveSearch, archiveSize } from "@/lib/archive";
 import type { Store } from "@/lib/store";
 
 const TOOLS = [
   { icon: Layers, title: "Value posterize", text: "Reduce any reference to 2, 3 or 5 values and see the notan design underneath." },
   { icon: Droplets, title: "Squint blur", text: "Blur away the details to judge big shapes, just like squinting at the model." },
-  { icon: ScanFace, title: "Loomis & figure guides", text: "Draggable overlays for the head canon and 7–8-head figure proportions." },
+  { icon: ScanFace, title: "Head lines that turn", text: "Loomis construction lines placed on the sitter’s head and turned to match it, plus 7–8-head figure guides." },
   { icon: Grid3x3, title: "Transfer grids", text: "3×3 to 8×8 grids with diagonals for accurate grid-method drawing." },
   { icon: Pipette, title: "Eyedropper → mixes", text: "Click a cheek or a jewel to get its value, pencil grade and watercolor recipe." },
   { icon: FlipHorizontal2, title: "Mirror check", text: "Flip the reference to catch asymmetry, an old atelier trick." },
@@ -31,12 +32,21 @@ const TOOLS = [
   { icon: NotebookPen, title: "Study journal", text: "Log time, medium, rating and photos. Watch the streaks and hours add up." },
 ];
 
+const MASTER_ANGLES = [
+  { angle: "front", label: "Facing you" },
+  { angle: "three-quarter", label: "Three-quarter" },
+  { angle: "profile", label: "Profile" },
+  { angle: "lost-profile", label: "Turned away" },
+];
+
 export async function HomeView(store: Store) {
   const [all, counts, daily, favIds] = await Promise.all([store.listRefs(), store.getCategoryCounts(), store.getDailyChallenge(), store.getFavoriteIds()]);
   const favSet = new Set(favIds);
   const featured = all.filter((r) => r.featured).slice(0, 8);
   const total = all.length;
-  const tiles = SITTER_CATEGORIES.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
+  // Every turnaround sheet is AI-generated, so with those hidden the backgrounds take that place.
+  const subjects = counts.turnaround ? SITTER_CATEGORIES : CATEGORIES.filter((c) => c.value !== "turnaround");
+  const tiles = subjects.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
 
   return (
     <>
@@ -62,8 +72,8 @@ export async function HomeView(store: Store) {
               <Link href="/practice" className="btn-outline min-h-12 px-6 text-base">
                 <Timer className="h-4 w-4" /> Start timed practice
               </Link>
-              <Link href="/sources" className="btn-ghost min-h-12 text-base">
-                Find free images →
+              <Link href="/archive" className="btn-ghost min-h-12 text-base">
+                Search the museum archive →
               </Link>
             </div>
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-fg/10 pt-6">
@@ -76,23 +86,23 @@ export async function HomeView(store: Store) {
                 <dd className="font-display text-3xl">{GUIDES.length}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Class presets</dt>
-                <dd className="font-display text-3xl">{CLASS_PRESETS.length}</dd>
+                <dt className="text-xs text-muted">Museum works</dt>
+                <dd className="font-display text-3xl">{archiveSize().toLocaleString("en")}</dd>
               </div>
             </dl>
           </div>
           <div className="relative">
             <div className="relative overflow-hidden rounded-xl shadow-2xl ring-1 ring-fg/10">
-              <Image src="/refs/showpiece-jaali-light.jpg" alt="Portrait of a woman in patterned light falling through a carved stone screen" width={832} height={1248} priority className="aspect-[4/3] h-auto w-full object-cover object-[50%_22%]" sizes="(max-width: 1024px) 100vw, 55vw" />
-              <span className="absolute start-3 top-3 rounded-full bg-stage/85 px-2.5 py-1 text-xs font-semibold text-white">AI-generated reference</span>
+              <Image src="/refs/px-36030736.jpg" alt="Portrait of a woman in a rust-red head wrap and white beads, lit by low warm sun" width={500} height={625} priority className="aspect-[4/3] h-auto w-full object-cover object-[50%_26%]" sizes="(max-width: 1024px) 100vw, 55vw" />
+              <a href="https://www.pexels.com/photo/36030736/" target="_blank" rel="noreferrer" className="absolute start-3 top-3 rounded-full bg-stage/85 px-2.5 py-1 text-xs font-semibold text-white hover:underline">Photograph via Pexels</a>
             </div>
             <div className="card absolute -bottom-6 -left-4 hidden w-60 p-3 sm:block">
               <p className="label">Eyedropper · cheek shadow</p>
               <div className="flex items-center gap-2">
-                <span className="h-9 w-9 rounded-lg" style={{ background: "#96645a" }} />
+                <span className="h-9 w-9 rounded-lg" style={{ background: "#4f1d0e" }} />
                 <div className="text-xs">
-                  <p className="font-semibold">Warm skin shadow</p>
-                  <p className="text-muted">Burnt Sienna + Ultramarine + Rose · Pencil 4B</p>
+                  <p className="font-semibold">Deep skin, in shadow</p>
+                  <p className="text-muted">Burnt Umber + Burnt Sienna · Pencil 8B</p>
                 </div>
               </div>
             </div>
@@ -108,7 +118,7 @@ export async function HomeView(store: Store) {
         <section className="mx-auto max-w-shell px-4 sm:px-6">
           <div className="card grid items-center gap-6 overflow-hidden p-4 sm:p-6 md:grid-cols-[200px_1fr_auto]">
             <Link href={`/library/${daily.ref.slug}`} className="overflow-hidden rounded-xl">
-              <RefImage src={daily.ref.src} alt={daily.ref.title} width={daily.ref.width} height={daily.ref.height} sizes="200px" className="h-48 w-full object-cover md:h-40" />
+              <RefImage src={daily.ref.src} alt={daily.ref.title} width={daily.ref.width} height={daily.ref.height} sizes="200px" className="h-48 w-full object-cover object-[50%_20%] md:h-40" />
             </Link>
             <div>
               <p className="eyebrow flex items-center gap-1.5">
@@ -139,7 +149,7 @@ export async function HomeView(store: Store) {
         <div className="flex items-end justify-between">
           <div>
             <p className="eyebrow">Study by subject</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl">Faces, figures, hands &amp; turnarounds</h2>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl">Faces, figures, hands &amp; {counts.turnaround ? "turnarounds" : "settings"}</h2>
           </div>
           <Link href="/library" className="hidden text-sm font-semibold text-brand-ink hover:underline sm:block">
             Full library →
@@ -160,6 +170,36 @@ export async function HomeView(store: Store) {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Museum archive */}
+      <section className="mx-auto mt-24 max-w-shell px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Museum archive</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl">Pick a head angle, then see how the masters drew it</h2>
+            <p className="mt-3 text-muted">{archiveSize().toLocaleString("en")} open access works from the National Gallery of Art, the Met and Cleveland. Every one opens in the study workspace and can be dealt into a timed session.</p>
+          </div>
+          <Link href="/archive" className="text-sm font-semibold text-brand-ink hover:underline">
+            Open the archive →
+          </Link>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {MASTER_ANGLES.map(({ angle, label }) => {
+            const works = archiveSearch({ angle, shot: "head-shoulders" });
+            const cover = works.find((r) => r.tags.includes("painting"));
+            return (
+              <Link key={angle} href={`/archive?angle=${angle}&shot=head-shoulders`} className="group relative overflow-hidden rounded-xl bg-surface-3">
+                {cover && <RefImage src={cover.src} alt={cover.title} width={cover.width} height={cover.height} className="aspect-[4/5] h-auto w-full object-cover transition duration-300 group-hover:scale-105" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                  <p className="font-display text-xl">{label}</p>
+                  <p className="text-xs text-white/80">{works.length.toLocaleString("en")} heads</p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

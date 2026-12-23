@@ -76,7 +76,7 @@ export const DRILLS: Drill[] = [
     setup: { guide: "loomis" },
     filters: { category: ["face"], angle: ["front", "three-quarter"], lighting: ["soft-studio", "window", "rembrandt", "butterfly"] },
     steps: [
-      "Minute 0–1: drag the Loomis box to the crown and chin. Study where the brow and nose base fall.",
+      "Minute 0–1: check the lines sit on the head, and drag or turn them if not. Study where the ball, side plane, brow and nose base fall.",
       "Press L to hide the guide. Minutes 1–4: ball, side plane, center line, jaw.",
       "Minutes 4–8: brow, eye, nose and mouth lines, then the simplest version of each feature.",
       "Minutes 8–10: press L again and correct the one line that is furthest off.",

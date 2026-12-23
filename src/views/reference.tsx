@@ -5,7 +5,10 @@ import StudyWorkspace from "@/components/StudyWorkspace";
 import { DeleteButton, FavoriteButton } from "@/components/client-bits";
 import { RubricBars } from "@/components/studio/Rubric";
 import { RefCard } from "@/components/ui";
+import { SafeThumb } from "@/components/SafeImage";
+import { archiveSearch, archiveViews, pickFor } from "@/lib/archive";
 import { getDrill } from "@/lib/drills";
+import { headFitFor } from "@/lib/head-fits";
 import {
   AGE_GROUPS,
   ANGLES,
@@ -18,6 +21,8 @@ import {
   formatDuration,
   labelFor,
 } from "@/lib/taxonomy";
+import { altFor } from "@/lib/seo";
+import { samePerson } from "@/lib/same-person";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
@@ -35,20 +40,28 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
   const initialTimerSec = Number.isFinite(timerParam) && timerParam >= 60 && timerParam <= 4 * 3600 ? Math.round(timerParam) : drill ? drill.minutes * 60 : undefined;
   const lighting = LIGHTINGS.find((l) => l.value === ref.lighting);
   const notes = ref.notes;
+  const museum = ref.source === "archive";
+  const views = museum ? archiveViews(ref.slug) : [];
+  const person = (await Promise.all(samePerson(ref.slug).map((s) => store.getRefBySlug(s)))).filter((r) => r !== undefined && r !== null);
+  const sides = museum
+    ? { list: views, title: `The same sculpture, ${views.length} photographs`, text: "Draw it from one side, then turn it. These are the museum’s own photographs of one object, so its shape never changes between views." }
+    : { list: person, title: `The same person, ${person.length} photographs`, text: "Draw one, then the next. The features stay the same and only the angle changes, so you can see what turning a head really does." };
+  // Paintings, prints and photographs of a head at the same angle, for a face that has one.
+  const twins = !museum && ref.category === "face" ? archiveSearch({ angle: ref.angle, shot: "head-shoulders", gender: ref.gender }) : [];
 
   return (
     <div className="mx-auto max-w-shell px-4 py-6 sm:px-6">
-      <Link href="/library" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-brand-ink">
-        <ArrowLeft className="h-4 w-4" /> Library
+      <Link href={museum ? "/archive" : "/library"} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-brand-ink">
+        <ArrowLeft className="h-4 w-4" /> {museum ? "Museum archive" : "Library"}
       </Link>
 
       <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="max-w-3xl">
           <div className="flex flex-wrap gap-1.5">
             <span className="chip">{labelFor(CATEGORIES, ref.category)}</span>
-            <span className="chip">{labelFor(SHOTS, ref.shot)}</span>
-            <span className="chip">{labelFor(ANGLES, ref.angle)}</span>
-            <span className="chip">{/light$/i.test(lighting?.label ?? "") ? lighting?.label : `${labelFor(LIGHTINGS, ref.lighting)} light`}</span>
+            {ref.shot && <span className="chip">{labelFor(SHOTS, ref.shot)}</span>}
+            {ref.angle && <span className="chip">{labelFor(ANGLES, ref.angle)}</span>}
+            {ref.lighting && <span className="chip">{/light$/i.test(lighting?.label ?? "") ? lighting?.label : `${labelFor(LIGHTINGS, ref.lighting)} light`}</span>}
             {ref.ageGroup !== "none" && <span className="chip">{labelFor(AGE_GROUPS, ref.ageGroup)}</span>}
             <span className="chip border-brand/30 text-brand-ink">{labelFor(DIFFICULTIES, ref.difficulty)}</span>
           </div>
@@ -66,7 +79,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton refId={ref.id} initial={favSet.has(ref.id)} />
-          <Link href={`/practice?category=${ref.category}`} className="btn-outline">
+          <Link href={museum ? `/practice?${new URLSearchParams({ archive: "1", ...(ref.shot && { shot: ref.shot }), ...(ref.angle && { angle: ref.angle }) })}` : `/practice?category=${ref.category}`} className="btn-outline">
             <Timer className="h-4 w-4" /> Timed practice
           </Link>
           {ref.source === "upload" && (
@@ -81,11 +94,25 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         </div>
       )}
 
+      {sides.list.length > 1 && (
+        <section className="mt-6">
+          <h2 className="font-display text-xl">{sides.title}</h2>
+          <p className="mt-1 text-sm text-muted">{sides.text}</p>
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+            {sides.list.map((v, i) => (
+              <Link key={v.slug} href={`/library/${v.slug}`} aria-current={v.slug === ref.slug ? "page" : undefined} className={`w-24 shrink-0 overflow-hidden rounded-xl bg-surface-3 ring-2 ${v.slug === ref.slug ? "ring-brand" : "ring-transparent hover:ring-brand/50"}`}>
+                <SafeThumb src={v.src} alt={museum ? `${v.title}, photograph ${i + 1} of ${sides.list.length}` : v.title} className="aspect-[3/4] w-full object-cover" compact />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="mt-6">
         <StudyWorkspace
           key={`${ref.id}-${drill?.id ?? ""}`}
           drill={drill}
-          refData={{ id: ref.id, slug: ref.slug, title: ref.title, src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette }}
+          refData={{ id: ref.id, slug: ref.slug, title: ref.title, alt: altFor(ref), src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
           initialTimerSec={initialTimerSec}
         />
       </div>
@@ -178,6 +205,22 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
           </div>
         )}
       </section>
+
+      {twins.length > 0 && (
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="font-display text-2xl">How past artists drew this angle</h2>
+            <Link href={`/archive?angle=${ref.angle}&shot=head-shoulders${ref.gender === "none" ? "" : `&gender=${ref.gender}`}`} className="text-sm text-brand-ink hover:underline">
+              See all {twins.length.toLocaleString("en")} →
+            </Link>
+          </div>
+          <div className="mt-5 columns-2 gap-5 md:columns-4">
+            {pickFor(ref.slug, twins, 4).map((r) => (
+              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-12">

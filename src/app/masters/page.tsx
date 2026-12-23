@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { ArrowRight, ExternalLink, Info, Pin, Upload } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { MASTER_GROUPS } from "@/lib/masters";
 
-export const metadata: Metadata = {
-  title: "Masters to study",
+export const metadata: Metadata = pageMeta({
+  title: "Portrait masters to study",
   description: "Portrait photographers and painters worth studying, with notes on what to look for and license-free references to practise each approach.",
-};
+  path: "/masters",
+});
 
 export default function MastersPage() {
   return (

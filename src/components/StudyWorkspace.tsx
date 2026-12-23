@@ -42,6 +42,7 @@ import { alignPins, type Pt } from "@/lib/align";
 import { rgbToHex, sortByLightness } from "@/lib/colors";
 import type { Drill } from "@/lib/drills";
 import { analyzePixels, getPixels } from "@/lib/pixels";
+import { startingHead, type HeadFit } from "@/lib/head-fit";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "@/lib/planar-head";
 import { rubricAverage } from "@/lib/rubric";
 import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
@@ -56,6 +57,7 @@ import { AlignedDrawing, ReferenceImage, type Blend } from "./studio/ReferenceIm
 import { RubricInput } from "./studio/Rubric";
 import { STUDY_SHORTCUTS, ShortcutsDialog, isTypingTarget } from "./studio/ShortcutsDialog";
 import { TerminatorOverlay } from "./studio/TerminatorOverlay";
+import { GUIDE_COLORS, GUIDE_WEIGHTS, useGuideStyle } from "./studio/useGuideStyle";
 import { useIsolated } from "./studio/useIsolated";
 import { useSize } from "./studio/useSize";
 import { saveRequest } from "@/lib/browser-store";
@@ -63,14 +65,14 @@ import { frameToImage, imageToFrame, useStageGestures } from "./studio/useStageG
 import { useStudyTimer } from "./studio/useStudyTimer";
 
 type Props = {
-  refData: { id: number; slug: string; title: string; src: string; width: number; height: number; category: string; palette: string[] };
+  refData: { id: number; slug: string; title: string; alt?: string; src: string; width: number; height: number; category: string; palette: string[]; angle?: string; fit?: HeadFit };
   initialTimerSec?: number;
   drill?: Drill;
 };
 
 type AngleLine = { a: Pt; b: Pt };
 /** Everything a handle can move, captured when a drag starts so it can be undone. */
-type Snapshot = { box: GuideBox; rot: number; plumbs: Plumb[]; angle: AngleLine; pins: PinPair };
+type Snapshot = { box: GuideBox; rot: number; pose: HeadPose; plumbs: Plumb[]; angle: AngleLine; pins: PinPair };
 
 const SAVE_FAILED = "We couldn’t save this study because the server did not respond. Your notes and ratings are still here. Check your connection and save again.";
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -143,9 +145,13 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   // ----- guides & measuring (all in image coordinates) -----
   const [guide, setGuide] = useState<GuideKind>(setup?.guide ?? "none");
   const [planes, setPlanes] = useState(setup?.planes ?? false);
-  const [pose, setPose] = useState<HeadPose>(DEFAULT_HEAD_POSE);
-  const [box, setBox] = useState<GuideBox>(() => defaultGuideBox(setup?.guide === "figure" ? "figure" : "head", W, H));
-  const [rot, setRot] = useState(0);
+  const [pose, setPose] = useState<HeadPose>(() => ({ ...DEFAULT_HEAD_POSE, yaw: startingHead(refData).yaw, pitch: startingHead(refData).pitch }));
+  const [box, setBox] = useState<GuideBox>(() => (setup?.guide === "figure" ? defaultGuideBox("figure", W, H) : startingHead(refData).box));
+  const [rot, setRot] = useState(() => (setup?.guide === "figure" ? 0 : startingHead(refData).rot));
+  /** A head found in this visit, for pictures that weren't measured beforehand. */
+  const [found, setFound] = useState<HeadFit>();
+  const [fitting, setFitting] = useState<"idle" | "busy" | "none" | "failed">("idle");
+  const [guideStyle, setGuideStyle] = useGuideStyle();
   const [heads, setHeads] = useState(8);
   const [guideLocked, setGuideLocked] = useState(false);
   const [plumbOn, setPlumbOn] = useState(setup?.plumb ?? false);
@@ -221,7 +227,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       if (picker) void sampleAt(at);
     },
     onHandleStart: (id, at) => {
-      dragStart.current = { at, snap: { box, rot, plumbs, angle, pins: refPins } };
+      dragStart.current = { at, snap: { box, rot, pose, plumbs, angle, pins: refPins } };
       setActiveHandle(id);
     },
     onHandleMove: (id, at) => {
@@ -233,6 +239,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       if (!s) return;
       setBox(s.box);
       setRot(s.rot);
+      setPose(s.pose);
       setPlumbs(s.plumbs);
       setAngle(s.angle);
       setRefPins(s.pins);
@@ -266,6 +273,11 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
         const p = toImage({ x: r.x, y: r.y });
         const q = toImage({ x: r.x + r.w, y: r.y + r.h });
         setBox({ x: Math.min(p.x, q.x) * 100, y: p.y * 100, w: Math.abs(q.x - p.x) * 100, h: (q.y - p.y) * 100 });
+      } else if (part === "turn") {
+        // Half a turn takes about the width of the head, so a small drag gives a small change.
+        const degrees = 120 / Math.max(120, shown.w);
+        const yaw = s.pose.yaw + (to.x - from.x) * degrees * (flip ? -1 : 1);
+        setPose({ ...s.pose, yaw: Math.round(clamp(yaw, -110, 110)), pitch: Math.round(clamp(s.pose.pitch + (to.y - from.y) * degrees, -35, 35)) });
       } else {
         const turned = (Math.atan2(to.x - (shown.x + shown.w / 2), shown.y + shown.h / 2 - to.y) * 180) / Math.PI;
         setRot(Math.round(clamp(flip ? -turned : turned, -60, 60)));
@@ -310,23 +322,44 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
     setAngleOn(!angleOn);
   }
 
+  /** Puts the head guide on the sitter's head, or where it best starts. */
+  function placeHead(at: HeadFit = found ?? startingHead(refData)) {
+    setBox(at.box);
+    setRot(at.rot);
+    setPose((p) => ({ ...p, yaw: at.yaw, pitch: at.pitch }));
+  }
+
   function switchGuide(next: GuideKind) {
-    const wasFigure = guide === "figure";
-    if (next !== "none" && (next === "figure") !== wasFigure && !(next === "loomis" && planes)) {
-      setBox(defaultGuideBox(next === "figure" ? "figure" : "head", W, H));
+    if (next === "figure" && guide !== "figure") {
+      setBox(defaultGuideBox("figure", W, H));
       setRot(0);
-    }
-    if (next === "figure") setPlanes(false);
+      setPlanes(false);
+    } else if (next !== "none" && guide === "figure") placeHead();
     setGuide(next);
   }
 
   function togglePlanes() {
     if (!planes && guide === "figure") {
       setGuide("none");
-      setBox(defaultGuideBox("head", W, H));
-      setRot(0);
+      placeHead();
     }
     setPlanes(!planes);
+  }
+
+  async function fitToFace() {
+    if (refData.fit) return placeHead(refData.fit);
+    setFitting("busy");
+    try {
+      const { fitHeadIn } = await import("@/lib/face-finder");
+      const at = await fitHeadIn(refData.src, refData.angle);
+      if (at) {
+        setFound(at);
+        placeHead(at);
+      }
+      setFitting(at ? "idle" : "none");
+    } catch {
+      setFitting("failed");
+    }
   }
 
   const cycleGrid = () => setGridKind((k) => GRID_KINDS[(GRID_KINDS.findIndex((g) => g.id === k) + 1) % GRID_KINDS.length].id);
@@ -452,7 +485,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       if (!activeHandle || activeHandle === "box:rotate") return;
       e.preventDefault();
       const step = e.shiftKey ? 10 : 1;
-      moveHandle(activeHandle, { box, rot, plumbs, angle, pins: refPins }, { x: 0, y: 0 }, { x: arrow.x * step, y: arrow.y * step });
+      moveHandle(activeHandle, { box, rot, pose, plumbs, angle, pins: refPins }, { x: 0, y: 0 }, { x: arrow.x * step, y: arrow.y * step });
       return;
     }
     if (e.repeat) return;
@@ -616,7 +649,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
     { key: "B", label: "Squint", icon: Droplets, on: blur > 0, run: () => setBlur((v) => (v ? 0 : 6)) },
     { key: "M", label: "Mirror", icon: FlipHorizontal2, on: flip, run: () => setFlip((v) => !v) },
     { key: "G", label: "Grid", icon: Grid3x3, on: gridKind !== "none", run: cycleGrid },
-    { key: "L", label: "Loomis", icon: ScanFace, on: guide === "loomis", run: () => switchGuide(guide === "loomis" ? "none" : "loomis") },
+    { key: "L", label: "Head lines", icon: ScanFace, on: guide === "loomis", run: () => switchGuide(guide === "loomis" ? "none" : "loomis") },
     { key: "S", label: "Planes", icon: Boxes, on: planes, run: togglePlanes },
     { key: "T", label: "Terminator", icon: SunMoon, on: terminator, run: () => setTerminator((v) => !v) },
     { key: "H", label: "Plumb lines", icon: Crosshair, on: plumbOn, run: togglePlumb },
@@ -656,7 +689,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                 >
                   <ReferenceImage
                     src={refData.src}
-                    alt={refData.title}
+                    alt={refData.alt ?? refData.title}
                     width={geometry.imageW}
                     height={geometry.imageH}
                     filter={filter}
@@ -787,8 +820,8 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                 <button type="button" className={toolBtn(angleOn)} aria-pressed={angleOn} onClick={toggleAngle} title="Angle sighting (A)">
                   <DraftingCompass className="h-3.5 w-3.5" /> Angle
                 </button>
-                <button type="button" className={toolBtn(guide === "loomis")} aria-pressed={guide === "loomis"} onClick={() => switchGuide(guide === "loomis" ? "none" : "loomis")} title="Loomis head guide (L)">
-                  <ScanFace className="h-3.5 w-3.5" /> Loomis
+                <button type="button" className={toolBtn(guide === "loomis")} aria-pressed={guide === "loomis"} onClick={() => switchGuide(guide === "loomis" ? "none" : "loomis")} title="Head lines, the Loomis construction (L)">
+                  <ScanFace className="h-3.5 w-3.5" /> Head lines
                 </button>
                 <button type="button" className={toolBtn(planes)} aria-pressed={planes} onClick={togglePlanes} title="Planar head (S)">
                   <Boxes className="h-3.5 w-3.5" /> Planes
@@ -936,14 +969,15 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                   )}
                 </section>
                 <section>
-                  <p className="label">Proportion &amp; plane guides</p>
+                  <p className="label">Guide lines</p>
                   <Segmented
                     value={guide}
                     onChange={switchGuide}
                     options={[
                       { value: "none", label: "None" },
-                      { value: "loomis", label: "Loomis head" },
-                      { value: "figure", label: "Figure heads" },
+                      { value: "loomis", label: "Head lines" },
+                      { value: "ratios", label: "Measures" },
+                      { value: "figure", label: "Figure" },
                     ]}
                   />
                   <button type="button" className={`${toolBtn(planes)} mt-1.5`} aria-pressed={planes} onClick={togglePlanes}>
@@ -955,14 +989,62 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                         {guide === "figure"
                           ? "Fit the top edge to the crown and the bottom to the feet. Each band is one head-length. The pubic bone sits near the halfway mark."
                           : guide === "loomis"
-                            ? "Fit the top edge to the crown and the bottom to the chin. The eyes sit at ½, with hairline, brow, nose base and chin dividing the face into thirds. The head is five eyes wide, with the ears between brow and nose."
+                            ? "The Loomis construction: a ball with its sides sliced off, the brow and centre lines wrapped round it, and the jaw hung below. Drag the box to move it, the round handle underneath to turn it."
+                            : guide === "ratios"
+                            ? "For a head seen from the front. Fit the top edge to the crown and the bottom to the chin. The eyes sit at ½, with hairline, brow, nose base and chin dividing the face into thirds. The head is five eyes wide, with the ears between brow and nose."
                             : "Fit the head from crown to chin, then turn it and move its light until the dark planes match the shadows you see."}
                       </p>
+                      {guide !== "figure" && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button type="button" className="tool-btn" disabled={fitting === "busy"} onClick={() => void fitToFace()}>
+                            <ScanFace className="h-3.5 w-3.5" /> {fitting === "busy" ? "Finding the head…" : "Fit to face"}
+                          </button>
+                          {(guide === "loomis" || planes) && (
+                            <button type="button" className="tool-btn" onClick={() => setPose({ ...pose, yaw: -pose.yaw })}>
+                              <FlipHorizontal2 className="h-3.5 w-3.5" /> Face the other way
+                            </button>
+                          )}
+                          <p role="status" className="w-full empty:hidden">
+                            {fitting === "none" && "No clear face found. Side and back views are hard to find, so place the lines by hand."}
+                            {fitting === "failed" && "This picture couldn’t be read, so place the lines by hand."}
+                          </p>
+                        </div>
+                      )}
+                      {guide === "loomis" && (
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-1.5" role="group" aria-label="Line colour">
+                            {GUIDE_COLORS.map((c) => (
+                              <button
+                                key={c.value}
+                                type="button"
+                                aria-label={c.label}
+                                title={c.label}
+                                aria-pressed={guideStyle.color === c.value}
+                                onClick={() => setGuideStyle({ color: c.value })}
+                                className={`h-7 w-7 rounded-full border border-fg/25 pointer-coarse:h-10 pointer-coarse:w-10 ${guideStyle.color === c.value ? "ring-2 ring-brand ring-offset-2 ring-offset-surface-2" : ""}`}
+                                style={{ background: c.hex }}
+                              />
+                            ))}
+                          </div>
+                          <Segmented value={guideStyle.weight} onChange={(weight) => setGuideStyle({ weight })} options={GUIDE_WEIGHTS.map(({ value, label }) => ({ value, label }))} />
+                          <Segmented
+                            value={guideStyle.detail ? "all" : "main"}
+                            onChange={(v) => setGuideStyle({ detail: v === "all" })}
+                            options={[
+                              { value: "main", label: "Main shapes" },
+                              { value: "all", label: "All lines" },
+                            ]}
+                          />
+                          <label className="flex items-center gap-2 pointer-coarse:min-h-10">
+                            <input type="checkbox" checked={guideStyle.names} onChange={(e) => setGuideStyle({ names: e.target.checked })} /> Name the lines
+                          </label>
+                        </div>
+                      )}
                       <label className="block">
                         Tilt · {rot}°
                         <input type="range" min={-60} max={60} step={1} value={rot} onChange={(e) => setRot(Number(e.target.value))} className="w-full" />
                       </label>
-                      {planes && (
+                      {(planes || guide === "loomis") && (
                         <>
                           <label className="block">
                             Turn · {pose.yaw}°
@@ -972,10 +1054,10 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                             Look up / down · {pose.pitch}°
                             <input type="range" min={-35} max={35} step={1} value={pose.pitch} onChange={(e) => setPose({ ...pose, pitch: Number(e.target.value) })} className="w-full" />
                           </label>
-                          <label className="block">
+                          {planes && <label className="block">
                             Light from {pose.lightAngle === 0 ? "the front" : `${Math.abs(pose.lightAngle)}° ${pose.lightAngle < 0 ? "left" : "right"}`}
                             <input type="range" min={-150} max={150} step={5} value={pose.lightAngle} onChange={(e) => setPose({ ...pose, lightAngle: Number(e.target.value) })} className="w-full" />
-                          </label>
+                          </label>}
                         </>
                       )}
                       {guide === "figure" && (
@@ -997,9 +1079,13 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                           type="button"
                           className="font-semibold text-brand-ink underline pointer-coarse:min-h-11"
                           onClick={() => {
-                            setBox(defaultGuideBox(guide === "figure" ? "figure" : "head", W, H));
-                            setRot(0);
-                            setPose(DEFAULT_HEAD_POSE);
+                            if (guide === "figure") {
+                              setBox(defaultGuideBox("figure", W, H));
+                              setRot(0);
+                            } else {
+                              placeHead();
+                              setPose((p) => ({ ...p, lightAngle: DEFAULT_HEAD_POSE.lightAngle }));
+                            }
                           }}
                         >
                           Reset guide

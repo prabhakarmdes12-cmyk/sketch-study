@@ -13,6 +13,7 @@ import {
   SHOTS,
   type Option,
 } from "@/lib/taxonomy";
+import { AiSwitch } from "@/components/AiSwitch";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { errorPulse } from "@/lib/feedback";
 import { saveRequest } from "@/lib/browser-store";
@@ -139,7 +140,7 @@ const SELECTS: { key: string; label: string; options: Option[] }[] = [
 const filterLabel = (key: string, value: string) =>
   [{ key: "category", options: CATEGORIES }, ...SELECTS].find((s) => s.key === key)?.options.find((o) => o.value === value)?.label ?? value;
 
-export function LibraryFilters({ values, total }: { values: FilterValues; total: number }) {
+export function LibraryFilters({ values, total, noAi }: { values: FilterValues; total: number; noAi: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(values.q ?? "");
@@ -191,6 +192,7 @@ export function LibraryFilters({ values, total }: { values: FilterValues; total:
         >
           <Heart className="h-3.5 w-3.5" /> Favorites
         </button>
+        <AiSwitch on={noAi} />
       </div>
 
       <div className="card grid gap-3 p-4">

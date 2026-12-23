@@ -20,7 +20,7 @@ export const STUDY_SHORTCUTS: ShortcutGroup[] = [
     title: "Measure",
     keys: [
       ["G", "Next grid"],
-      ["L", "Loomis head"],
+      ["L", "Head lines (Loomis)"],
       ["S", "Planar head (Asaro)"],
       ["H", "Hang plumb lines"],
       ["A", "Angle sighting"],

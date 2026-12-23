@@ -2,11 +2,13 @@ import { and, asc, desc, eq, ilike, isNotNull, ne, or, sql, type SQL } from "dri
 import { db as database } from "@/db";
 import { runMigrations } from "@/db/migrate";
 import { classPresets, favorites, images, practiceSessions, refs, studies, type PresetSegment, type RefRow, type StudyNotes, type StudyRubric } from "@/db/schema";
-import { hasImageFile, imagesFirst } from "./ref-files";
+import { archiveBySlug, archiveByIds, archiveRelated, isArchiveSlug } from "./archive";
+import { headFitFor } from "./head-fits";
+import { imagesFirst, pickDaily } from "./ref-files";
 import { seedRows } from "./seed-data";
 import { buildProfile, type Exposure, type PracticeProfile } from "./insights";
 import { rubricTrends, summarizeDays, type RubricTrend } from "./journal-math";
-import { dayNumber, promptForDay, type RefLite } from "./taxonomy";
+import type { RefLite } from "./taxonomy";
 
 /**
  * The PostgreSQL side of the store. Pages reach it through openStore() and routes check `db` first,
@@ -58,6 +60,15 @@ export function ensureReady(): Promise<void> {
   return g.__gwReady;
 }
 
+/**
+ * Museum works are read from their index, not from this table. One gets a row the first time saved
+ * work points at it, so the journal and favorites can join to it. Its ID is the same either way.
+ */
+async function keepArchiveRefs(ids: (number | null)[]) {
+  const rows = archiveByIds(ids);
+  if (rows.length) await db.insert(refs).values(rows).onConflictDoNothing();
+}
+
 export function toLite(r: RefRow): RefLite {
   return {
     id: r.id,
@@ -73,6 +84,7 @@ export function toLite(r: RefRow): RefLite {
     shot: r.shot,
     source: r.source,
     palette: r.palette,
+    fit: headFitFor(r.src),
   };
 }
 
@@ -101,7 +113,8 @@ export async function listRefs(f: LibraryFilters = {}): Promise<RefRow[]> {
   if (f.difficulty) conds.push(eq(refs.difficulty, f.difficulty));
   if (f.gender) conds.push(eq(refs.gender, f.gender));
   if (f.medium) conds.push(sql`${refs.mediums} @> ARRAY[${f.medium}]::text[]`);
-  if (f.favorites) conds.push(sql`${refs.id} IN (SELECT ref_id FROM favorites)`);
+  // Saved museum works show up among the favorites only; the rest are browsed at /archive.
+  conds.push(f.favorites ? sql`${refs.id} IN (SELECT ref_id FROM favorites)` : ne(refs.source, "archive"));
   if (f.q) {
     const like = `%${f.q.trim()}%`;
     const qc = or(
@@ -141,16 +154,18 @@ export async function getFavoriteIds(): Promise<number[]> {
 }
 
 export async function getRefBySlug(slug: string): Promise<RefRow | undefined> {
+  if (isArchiveSlug(slug)) return archiveBySlug(slug);
   await ensureReady();
   const [row] = await db.select().from(refs).where(eq(refs.slug, slug)).limit(1);
   return row;
 }
 
 export async function getRelated(ref: RefRow, limit = 4): Promise<RefRow[]> {
+  if (ref.source === "archive") return archiveRelated(ref, limit);
   const rows = await db
     .select()
     .from(refs)
-    .where(and(eq(refs.category, ref.category), ne(refs.id, ref.id)))
+    .where(and(eq(refs.category, ref.category), ne(refs.id, ref.id), ne(refs.source, "archive")))
     .orderBy(
       sql`CASE WHEN ${refs.lighting} = ${ref.lighting} OR ${refs.angle} = ${ref.angle} THEN 0 ELSE 1 END`,
       desc(refs.featured),
@@ -184,16 +199,14 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   const rows = await db
     .select({ category: refs.category, n: sql<number>`count(*)::int` })
     .from(refs)
+    .where(ne(refs.source, "archive"))
     .groupBy(refs.category);
   return Object.fromEntries(rows.map((r) => [r.category, r.n]));
 }
 
 export async function getDailyChallenge() {
   await ensureReady();
-  const pool = (await db.select().from(refs).where(and(eq(refs.source, "seed"), ne(refs.category, "setting"))).orderBy(asc(refs.sortOrder))).filter(hasImageFile);
-  const day = dayNumber();
-  const ref = pool.length ? pool[(day * 5 + 3) % pool.length] : undefined;
-  return { ref, prompt: promptForDay(day) };
+  return pickDaily(await db.select().from(refs).where(eq(refs.source, "seed")).orderBy(asc(refs.sortOrder)));
 }
 
 // ---------- Journal ----------
@@ -255,6 +268,7 @@ export async function getJournalFacets() {
       .select({ value: refs.angle, n: sql<number>`count(*)::int` })
       .from(studies)
       .innerJoin(refs, eq(studies.refId, refs.id))
+      .where(ne(refs.angle, ""))
       .groupBy(refs.angle)
       .orderBy(desc(sql`count(*)`)),
   ]);
@@ -497,6 +511,7 @@ export async function toggleFavorite(refId: number): Promise<boolean> {
   await ensureReady();
   const removed = await db.delete(favorites).where(eq(favorites.refId, refId)).returning({ id: favorites.refId });
   if (removed.length) return false;
+  await keepArchiveRefs([refId]);
   await db.insert(favorites).values({ refId }).onConflictDoNothing();
   return true;
 }
@@ -513,6 +528,7 @@ export async function createStudy(s: {
   image: { mime: string; base64: string; width: number; height: number } | null;
 }) {
   await ensureReady();
+  await keepArchiveRefs([s.refId]);
   const imageId = s.image ? await storeImage(s.image, s.image.width, s.image.height) : null;
   const [row] = await db
     .insert(studies)
@@ -541,6 +557,7 @@ export async function deleteStudy(id: number): Promise<boolean> {
 
 export async function createSession(s: { mode: string; label: string; poses: number; totalSec: number; refIds: number[]; drillId: string | null }) {
   await ensureReady();
+  await keepArchiveRefs(s.refIds);
   const [row] = await db.insert(practiceSessions).values(s).returning({ id: practiceSessions.id });
   return row.id;
 }

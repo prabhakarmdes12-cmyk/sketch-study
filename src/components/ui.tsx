@@ -4,15 +4,12 @@ import { Heart } from "lucide-react";
 import type { RefRow } from "@/db/schema";
 import { SafeImage } from "@/components/SafeImage";
 import { EmptyMark } from "@/components/Logo";
-import { ANGLES, DIFFICULTIES, LIGHTINGS, labelFor } from "@/lib/taxonomy";
+import { ANGLES, DIFFICULTIES, LIGHTINGS, isAiCredit, labelFor } from "@/lib/taxonomy";
 
 export type CardRef = Pick<
   RefRow,
   "slug" | "title" | "src" | "width" | "height" | "angle" | "lighting" | "palette" | "source" | "difficulty" | "credit"
 >;
-
-/** Every generated image names AI in its credit line, so the label can never drift from the credit. */
-export const isAiCredit = (credit: string | null) => /\bAI\b|Midjourney/.test(credit ?? "");
 
 export function RefImage({
   src,
@@ -62,7 +59,7 @@ export function RefCard({ r, favorite = false }: { r: CardRef; favorite?: boolea
       <div className="relative overflow-hidden rounded-xl bg-surface-3 ring-1 ring-fg/5">
         <RefImage
           src={r.src}
-          alt={r.title}
+          alt={r.source !== "archive" && r.angle && r.angle !== "multi" ? `${r.title}, ${labelFor(ANGLES, r.angle).toLowerCase()} view` : r.title}
           width={r.width}
           height={r.height}
           className="h-auto w-full transition duration-300 group-hover:scale-[1.03]"
@@ -90,7 +87,7 @@ export function RefCard({ r, favorite = false }: { r: CardRef; favorite?: boolea
       <PaletteStrip colors={r.palette} className="mt-2" />
       <h3 className="mt-2 font-display text-lg leading-snug text-fg group-hover:text-brand-ink">{r.title}</h3>
       <p className="text-xs text-muted">
-        {labelFor(ANGLES, r.angle)} · {labelFor(LIGHTINGS, r.lighting)}
+        {r.source === "archive" ? r.credit.split(" · ")[0] : `${labelFor(ANGLES, r.angle)} · ${labelFor(LIGHTINGS, r.lighting)}`}
       </p>
     </Link>
   );
