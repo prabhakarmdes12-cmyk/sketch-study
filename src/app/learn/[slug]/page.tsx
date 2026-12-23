@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
 import { Diagram } from "@/components/diagrams";
+import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/ui";
 import { GUIDES, getGuide } from "@/lib/guides";
+import { lessonData, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const g = getGuide(slug);
-  return { title: g?.title ?? "Guide", description: g?.summary };
+  return g ? pageMeta({ title: g.title, description: g.summary, path: `/learn/${slug}`, type: "article" }) : { title: "Guide" };
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -28,6 +30,7 @@ export default async function GuidePage({ params }: Props) {
 
   return (
     <article>
+      <JsonLd data={lessonData(g, `/learn/${slug}`, "Guide")} />
       <PageHeader eyebrow={`${g.topic} · ${g.minutes} min read`} title={g.title}>
         {g.summary}
       </PageHeader>

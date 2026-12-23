@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { openStore } from "@/lib/store";
 import type { BrowserSnapshot } from "@/lib/browser-data";
+import { referenceData, referenceMeta } from "@/lib/seo";
 import { ReferenceView } from "@/views/reference";
 import { renderSaved, studioPage } from "@/views/studio-page";
 import type { ViewInput } from "@/views/types";
@@ -11,7 +13,8 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<s
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ref = await openStore().getRefBySlug((await params).slug);
-  return { title: ref ? `${ref.title}: study` : "Reference" };
+  // A picture saved only in someone's browser is private, and so are uploads.
+  return ref ? referenceMeta(ref) : { title: "Reference", robots: { index: false } };
 }
 
 async function render(input: ViewInput, snapshot: BrowserSnapshot) {
@@ -20,5 +23,12 @@ async function render(input: ViewInput, snapshot: BrowserSnapshot) {
 }
 
 export default async function ReferencePage({ params, searchParams }: Props) {
-  return studioPage(ReferenceView, { slug: (await params).slug, query: await searchParams }, render);
+  const { slug } = await params;
+  const ref = await openStore().getRefBySlug(slug);
+  return (
+    <>
+      {ref && <JsonLd data={referenceData(ref)} />}
+      {await studioPage(ReferenceView, { slug, query: await searchParams }, render)}
+    </>
+  );
 }

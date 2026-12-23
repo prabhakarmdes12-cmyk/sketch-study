@@ -65,7 +65,7 @@ import { frameToImage, imageToFrame, useStageGestures } from "./studio/useStageG
 import { useStudyTimer } from "./studio/useStudyTimer";
 
 type Props = {
-  refData: { id: number; slug: string; title: string; src: string; width: number; height: number; category: string; palette: string[]; angle?: string; fit?: HeadFit };
+  refData: { id: number; slug: string; title: string; alt?: string; src: string; width: number; height: number; category: string; palette: string[]; angle?: string; fit?: HeadFit };
   initialTimerSec?: number;
   drill?: Drill;
 };
@@ -689,7 +689,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                 >
                   <ReferenceImage
                     src={refData.src}
-                    alt={refData.title}
+                    alt={refData.alt ?? refData.title}
                     width={geometry.imageW}
                     height={geometry.imageH}
                     filter={filter}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { ArrowRight, ExternalLink, ImagePlus, Info, Search, Sparkles } from "lucide-react";
 import { GalleryFinder } from "@/components/GalleryFinder";
 import CommonsBrowser from "@/components/CommonsBrowser";
@@ -9,10 +10,11 @@ import PerchanceStudio from "@/components/PerchanceStudio";
 import { PageHeader } from "@/components/ui";
 import { isShared } from "@/lib/store";
 
-export const metadata: Metadata = {
-  title: "Find & create references",
+export const metadata: Metadata = pageMeta({
+  title: "Find free portrait references to draw",
   description: "Open one search on free photo and museum galleries, import openly licensed portraits with their credit, or generate the exact pose and light you want to draw.",
-};
+  path: "/sources",
+});
 
 export const dynamic = "force-dynamic";
 

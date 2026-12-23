@@ -149,6 +149,12 @@ export function archiveByIds(ids: (number | null)[]): RefRow[] {
   });
 }
 
+/** The artist and date on their own, without the nationality and dates some museums add to a name. */
+export function archiveMaker(slug: string): { artist: string; date: string } {
+  const { r } = find(slug);
+  return { artist: r?.a.replace(/\s*\([\s\S]*$/, "").trim() ?? "", date: r?.d ?? "" };
+}
+
 /** Every photograph of the same work, the main one first. */
 export function archiveViews(slug: string): RefRow[] {
   const { r } = find(slug);

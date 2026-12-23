@@ -59,7 +59,7 @@ export function RefCard({ r, favorite = false }: { r: CardRef; favorite?: boolea
       <div className="relative overflow-hidden rounded-xl bg-surface-3 ring-1 ring-fg/5">
         <RefImage
           src={r.src}
-          alt={r.title}
+          alt={r.source !== "archive" && r.angle && r.angle !== "multi" ? `${r.title}, ${labelFor(ANGLES, r.angle).toLowerCase()} view` : r.title}
           width={r.width}
           height={r.height}
           className="h-auto w-full transition duration-300 group-hover:scale-[1.03]"

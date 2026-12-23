@@ -21,6 +21,7 @@ import {
   formatDuration,
   labelFor,
 } from "@/lib/taxonomy";
+import { altFor } from "@/lib/seo";
 import { samePerson } from "@/lib/same-person";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
@@ -100,7 +101,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {sides.list.map((v, i) => (
               <Link key={v.slug} href={`/library/${v.slug}`} aria-current={v.slug === ref.slug ? "page" : undefined} className={`w-24 shrink-0 overflow-hidden rounded-xl bg-surface-3 ring-2 ${v.slug === ref.slug ? "ring-brand" : "ring-transparent hover:ring-brand/50"}`}>
-                <SafeThumb src={v.src} alt={`Photograph ${i + 1} of ${sides.list.length}`} className="aspect-[3/4] w-full object-cover" compact />
+                <SafeThumb src={v.src} alt={museum ? `${v.title}, photograph ${i + 1} of ${sides.list.length}` : v.title} className="aspect-[3/4] w-full object-cover" compact />
               </Link>
             ))}
           </div>
@@ -111,7 +112,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         <StudyWorkspace
           key={`${ref.id}-${drill?.id ?? ""}`}
           drill={drill}
-          refData={{ id: ref.id, slug: ref.slug, title: ref.title, src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
+          refData={{ id: ref.id, slug: ref.slug, title: ref.title, alt: altFor(ref), src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
           initialTimerSec={initialTimerSec}
         />
       </div>

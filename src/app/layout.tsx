@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import localFont from "next/font/local";
@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { NavLinks, SettingsButtons } from "@/components/HeaderControls";
 import { LogoMark } from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 // Self-hosted, so a build never depends on Google Fonts. Licences are in ./fonts/LICENSES.txt.
@@ -17,15 +18,27 @@ const jetbrains = localFont({ src: "./fonts/jetbrains-mono-latin-wght-normal.wof
 const THEME_SCRIPT = `try{var t=localStorage.getItem("gw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
-  title: {
-    default: "Graphite & Wash: Portrait & Figure Study Atelier",
-    template: "%s · Graphite & Wash",
-  },
-  description:
-    "Curated face and figure references with value tools, Loomis guides, watercolor mixing suggestions, timed sessions and a study journal for pencil and watercolor artists.",
-  // The picture is app/opengraph-image.jpg. Each page's own title and description fill in the rest.
-  openGraph: { type: "website", siteName: "Graphite & Wash" },
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: { default: `Face & Figure Drawing References · ${SITE_NAME}`, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  category: "art",
+  // The picture is app/opengraph-image.jpg. Pages add their own with pageMeta (lib/seo).
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  // Codes from Google Search Console and Bing Webmaster Tools, set in the host's settings.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9f5f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#12100d" },
+  ],
 };
 
 const NAV = [

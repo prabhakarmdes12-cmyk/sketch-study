@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import UploadForm from "@/components/UploadForm";
 import { PageHeader } from "@/components/ui";
 import { isShared } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Add a reference" };
+export const metadata: Metadata = pageMeta({
+  title: "Add a reference",
+  description: "Add your own photograph and study it with a grid, value filters, head guides and a timer.",
+  path: "/upload",
+  index: false,
+});
 
 export const dynamic = "force-dynamic";
 

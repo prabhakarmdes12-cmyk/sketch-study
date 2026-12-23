@@ -7,37 +7,10 @@ import { EmptyState, PageHeader, RefCard } from "@/components/ui";
 import { hasImageFile } from "@/lib/ref-files";
 import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
 import { archiveSize } from "@/lib/archive";
+import { COLLECTIONS } from "@/lib/collections";
+import { libraryLanding } from "@/lib/seo";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
-
-const COLLECTIONS: [string, string][] = [
-  ["My picks", "my-pick"],
-  ["Ordinary faces", "ordinary-face"],
-  ["One person, several angles", "same-person"],
-  ["Model turnarounds", "model-turnaround"],
-  ["Uncommon faces", "uncommon-face"],
-  ["World faces", "world-face"],
-  ["Showpieces", "showpiece"],
-  ["Rare archive", "rare-archive"],
-  ["Painted poses", "painted-pose"],
-  ["Pencil & wash editions", "interpreted-ai-study"],
-  ["Soft-light atelier", "soft-light-atelier"],
-  ["Body types", "body-type"],
-  ["Face types", "face-type"],
-  ["Fashion poses", "fashion-portfolio"],
-  ["Screen icons", "screen-icon"],
-  ["Expressions", "expression"],
-  ["Two people", "two-people"],
-  ["Action poses", "action-pose"],
-  ["Turned away", "turned-away"],
-  ["Older figures", "older-figure"],
-  ["Natural light", "natural-light-study"],
-  ["Travel portraits", "travel-portrait"],
-  ["Russian masters", "russian-masters"],
-  ["Indian masters", "indian-masters"],
-  ["Public domain", "public-domain"],
-  ["Monochrome", "monochrome"],
-];
 
 export async function LibraryView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
@@ -72,9 +45,11 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
       <PageHeader
         eyebrow="Reference library"
         title={
-          <>
-            Faces &amp; figures <span className="text-brand-ink">to study</span>
-          </>
+          libraryLanding(sp).heading ?? (
+            <>
+              Faces &amp; figures <span className="text-brand-ink">to study</span>
+            </>
+          )
         }
         actions={
           <Link href="/upload" className="btn-outline">
