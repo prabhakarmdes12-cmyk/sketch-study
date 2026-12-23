@@ -2,11 +2,11 @@ import { and, asc, desc, eq, ilike, isNotNull, ne, or, sql, type SQL } from "dri
 import { db as database } from "@/db";
 import { runMigrations } from "@/db/migrate";
 import { classPresets, favorites, images, practiceSessions, refs, studies, type PresetSegment, type RefRow, type StudyNotes, type StudyRubric } from "@/db/schema";
-import { hasImageFile, imagesFirst } from "./ref-files";
+import { imagesFirst, pickDaily } from "./ref-files";
 import { seedRows } from "./seed-data";
 import { buildProfile, type Exposure, type PracticeProfile } from "./insights";
 import { rubricTrends, summarizeDays, type RubricTrend } from "./journal-math";
-import { dayNumber, promptForDay, type RefLite } from "./taxonomy";
+import type { RefLite } from "./taxonomy";
 
 /**
  * The PostgreSQL side of the store. Pages reach it through openStore() and routes check `db` first,
@@ -190,10 +190,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
 
 export async function getDailyChallenge() {
   await ensureReady();
-  const pool = (await db.select().from(refs).where(and(eq(refs.source, "seed"), ne(refs.category, "setting"))).orderBy(asc(refs.sortOrder))).filter(hasImageFile);
-  const day = dayNumber();
-  const ref = pool.length ? pool[(day * 5 + 3) % pool.length] : undefined;
-  return { ref, prompt: promptForDay(day) };
+  return pickDaily(await db.select().from(refs).where(eq(refs.source, "seed")).orderBy(asc(refs.sortOrder)));
 }
 
 // ---------- Journal ----------

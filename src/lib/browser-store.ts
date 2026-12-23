@@ -1,6 +1,6 @@
 "use client";
 
-import { FIRST_BROWSER_ID, type BrowserChange, type BrowserData, type BrowserSnapshot } from "./browser-data";
+import { FIRST_BROWSER_ID, readSnapshot, type BrowserChange, type BrowserData, type BrowserSnapshot } from "./browser-data";
 
 // Saved work for a studio without a database: records in localStorage, pictures in IndexedDB.
 
@@ -92,6 +92,7 @@ function withImages<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) =>
 /** Addresses of stored pictures, made once and valid until the page is closed. */
 const urls = new Map<number, string>();
 
+/** Takes a data: address. */
 async function storeImage(dataUrl: string): Promise<number> {
   const blob = await (await fetch(dataUrl)).blob();
   const id = await withImages("readwrite", (s) => s.add(blob)).catch(() => {
@@ -135,6 +136,113 @@ export async function exportStudio(): Promise<BrowserSnapshot> {
     }),
   );
   return { ...data, images };
+}
+
+// ---------- Backup file ----------
+
+const BACKUP_APP = "graphite-and-wash";
+const NOT_A_BACKUP = "This file isn’t a journal backup from this site. Choose the .json file you downloaded from this page.";
+
+const readDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+/** One file with every record and picture, and the number of pictures that could not be read. */
+export async function makeBackup(): Promise<{ file: Blob; missing: number; empty: boolean }> {
+  const { nextId: _nextId, ...data } = load();
+  const parts: string[] = [];
+  let missing = 0;
+  const ids = new Set([...data.refs, ...data.studies].map((r) => r.imageId).filter((id): id is number => Boolean(id)));
+  for (const id of ids) {
+    const blob = await withImages<Blob | undefined>("readonly", (s) => s.get(id)).catch(() => undefined);
+    const picture = blob && (await readDataUrl(blob).catch(() => null));
+    if (picture) parts.push(`${parts.length ? "," : ""}"${id}":${JSON.stringify(picture)}`);
+    else missing += 1;
+  }
+  const head = JSON.stringify({ app: BACKUP_APP, version: 1, savedAt: new Date().toISOString(), data });
+  // Joined as pieces of a Blob, because one string can't hold a journal with hundreds of photos.
+  const file = new Blob([head.slice(0, -1), ',"pictures":{', ...parts, "}}"], { type: "application/json" });
+  return { file, missing, empty: Object.values(data).every((rows) => rows.length === 0) };
+}
+
+export type RestoreResult = { studies: number; refs: number; sessions: number; presets: number; favorites: number };
+
+/**
+ * Adds what a backup file holds and this browser doesn't. Nothing here is replaced or removed, so
+ * restoring the same file twice changes nothing. Records get new IDs, because this browser may
+ * already use the old ones.
+ */
+export async function restoreBackup(file: Blob): Promise<RestoreResult> {
+  let raw: { app?: unknown; version?: unknown; data?: unknown; pictures?: unknown } | null;
+  try {
+    raw = JSON.parse(await file.text());
+  } catch {
+    throw new Error(NOT_A_BACKUP);
+  }
+  if (raw?.app !== BACKUP_APP || typeof raw.data !== "object") throw new Error(NOT_A_BACKUP);
+  if (raw.version !== 1) throw new Error("This backup comes from a newer version of the site. Reload the page, then try again.");
+  const pictures = new Map(Object.entries((raw.pictures ?? {}) as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(e[1])));
+  const saved = readSnapshot({ ...raw.data, images: Object.fromEntries([...pictures.keys()].map((id) => [id, "blob:"])) });
+
+  const here = load();
+  const same = (a: { createdAt: string }, b: { createdAt: string }) => a.createdAt === b.createdAt;
+  const isNewRef = (r: BrowserData["refs"][number]) => !here.refs.some((x) => x.slug === r.slug);
+  const isNewStudy = (s: BrowserData["studies"][number]) => !here.studies.some((x) => same(x, s) && x.studyType === s.studyType && x.durationSec === s.durationSec);
+
+  // Pictures first: a record must never point at one that didn't fit.
+  const stored = new Map<number, number>();
+  const picture = async (id: number | null) => {
+    const data = id === null ? undefined : pictures.get(String(id));
+    if (id !== null && data && !stored.has(id)) stored.set(id, await storeImage(data));
+  };
+  try {
+    for (const r of saved.refs.filter(isNewRef)) await picture(r.imageId);
+    for (const s of saved.studies.filter(isNewStudy)) await picture(s.imageId);
+    return update((d) => {
+      const added: RestoreResult = { studies: 0, refs: 0, sessions: 0, presets: 0, favorites: 0 };
+      const newId = (id: number | null) => (id === null ? null : (stored.get(id) ?? null));
+      // Built-in references keep the same ID in every browser. Uploads don't.
+      const refIds = new Map<number, number>();
+      for (const r of saved.refs) {
+        const twin = d.refs.find((x) => x.slug === r.slug);
+        if (!twin) {
+          const imageId = newId(r.imageId);
+          d.refs.push({ ...r, id: d.nextId, imageId, src: `/api/images/${imageId ?? 0}` });
+          added.refs += 1;
+        }
+        refIds.set(r.id, twin ? twin.id : d.nextId++);
+      }
+      const refId = (id: number | null) => (id === null || id < FIRST_BROWSER_ID ? id : (refIds.get(id) ?? null));
+      for (const s of saved.studies.filter(isNewStudy)) {
+        d.studies.push({ ...s, id: d.nextId++, refId: refId(s.refId), imageId: newId(s.imageId) });
+        added.studies += 1;
+      }
+      for (const f of saved.favorites) {
+        const id = refId(f.refId);
+        if (id === null || d.favorites.some((x) => x.refId === id)) continue;
+        d.favorites.push({ refId: id, createdAt: f.createdAt });
+        added.favorites += 1;
+      }
+      for (const s of saved.sessions) {
+        if (d.sessions.some((x) => same(x, s) && x.label === s.label)) continue;
+        d.sessions.push({ ...s, id: d.nextId++, refIds: s.refIds.map(refId).filter((id): id is number => id !== null) });
+        added.sessions += 1;
+      }
+      for (const p of saved.presets) {
+        if (d.presets.some((x) => same(x, p) && x.label === p.label)) continue;
+        d.presets.push({ ...p, id: d.nextId++ });
+        added.presets += 1;
+      }
+      return added;
+    });
+  } catch (err) {
+    for (const id of stored.values()) await dropImage(id);
+    throw err;
+  }
 }
 
 // ---------- Writes ----------

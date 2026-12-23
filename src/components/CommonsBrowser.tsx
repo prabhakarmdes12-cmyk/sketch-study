@@ -22,7 +22,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
   );
 }
 
-export default function CommonsBrowser() {
+export default function CommonsBrowser({ shared }: { shared: boolean }) {
   const router = useRouter();
   const [query, setQuery] = useState("portrait photograph");
   const [fileInput, setFileInput] = useState("");
@@ -160,7 +160,7 @@ export default function CommonsBrowser() {
           </div>
           <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl bg-surface-2/60 p-3 text-xs leading-relaxed text-muted">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-0.5" />
-            <span>I checked this file&apos;s source and license. I understand that CC BY and CC BY-SA require attribution, and that a freely licensed portrait does not imply the person endorses this website. This image will be visible in the shared library.</span>
+            <span>I checked this file&apos;s source and license. I understand that CC BY and CC BY-SA require attribution, and that a freely licensed portrait does not imply the person endorses this website. {shared ? "Every visitor will see this image." : "It is saved in this browser, where only I can see it."}</span>
           </label>
           <button type="button" className="btn-primary mt-4 w-full sm:w-auto" disabled={!ack || importing} onClick={() => void importSelected()}>
             {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}

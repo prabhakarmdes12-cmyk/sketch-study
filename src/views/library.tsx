@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Lightbulb, Plus } from "lucide-react";
 import { LibraryFilters, type FilterValues } from "@/components/client-bits";
+import { AiSwitch } from "@/components/AiSwitch";
+import { GalleryChips } from "@/components/GalleryLinks";
 import { EmptyState, PageHeader, RefCard } from "@/components/ui";
 import { hasImageFile } from "@/lib/ref-files";
 import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
@@ -34,7 +36,7 @@ const COLLECTIONS: [string, string][] = [
   ["Monochrome", "monochrome"],
 ];
 
-export async function LibraryView(store: Store, { query: sp }: ViewInput) {
+export async function LibraryView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const valid = (k: string, opts: Option[]) => (isOption(opts, get(k)) ? get(k) : "");
 
@@ -51,10 +53,13 @@ export async function LibraryView(store: Store, { query: sp }: ViewInput) {
     sort: ["newest", "difficulty"].includes(get("sort")) ? get("sort") : "",
   };
 
-  const [rows, favIds] = await Promise.all([
+  const [rows, favIds, library] = await Promise.all([
     store.listRefs({ ...values, favorites: values.favorites === "1" }),
     store.getFavoriteIds(),
+    noAi ? store.listRefs() : null,
   ]);
+  // Some collections hold only AI pictures, so hiding those would leave a chip that leads nowhere.
+  const collections = library ? COLLECTIONS.filter(([, tag]) => library.some((r) => r.tags.includes(tag))) : COLLECTIONS;
   const favSet = new Set(favIds);
   const lighting = LIGHTINGS.find((l) => l.value === values.lighting);
   const angle = ANGLES.find((a) => a.value === values.angle);
@@ -80,7 +85,7 @@ export async function LibraryView(store: Store, { query: sp }: ViewInput) {
       <div className="mx-auto max-w-shell px-4 py-8 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <span className="label me-1 mb-0">Collections</span>
-          {COLLECTIONS.map(([label, q]) => (
+          {collections.map(([label, q]) => (
             <Link
               key={q}
               href={values.q === q ? "/library" : `/library?q=${q}`}
@@ -91,7 +96,7 @@ export async function LibraryView(store: Store, { query: sp }: ViewInput) {
             </Link>
           ))}
         </div>
-        <LibraryFilters values={values} total={rows.length} />
+        <LibraryFilters values={values} total={rows.length} noAi={noAi} />
 
         {values.q === "soft-light-atelier" && (
           <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
@@ -181,11 +186,20 @@ export async function LibraryView(store: Store, { query: sp }: ViewInput) {
         ) : (
           <div className="mt-12">
             <EmptyState title="No references match these filters">
-              Try removing a filter, or{" "}
-              <Link href="/upload" className="font-semibold text-brand-ink underline">
-                upload your own reference
-              </Link>
-              .
+              <p>
+                Try removing a filter, or{" "}
+                <Link href="/upload" className="font-semibold text-brand-ink underline">
+                  upload your own reference
+                </Link>
+                .
+              </p>
+              {noAi && (
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  <p>AI pictures are hidden, and one of them may match.</p>
+                  <AiSwitch on />
+                </div>
+              )}
+              <GalleryChips query={values.q || "portrait"} className="mt-6 justify-center border-t border-fg/10 pt-5" />
             </EmptyState>
           </div>
         )}

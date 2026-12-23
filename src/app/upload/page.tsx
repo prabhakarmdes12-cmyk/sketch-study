@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import UploadForm from "@/components/UploadForm";
 import { PageHeader } from "@/components/ui";
+import { isShared } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Add a reference" };
 
+export const dynamic = "force-dynamic";
+
 export default function UploadPage() {
+  const shared = isShared();
   return (
     <>
       <PageHeader
@@ -17,10 +21,10 @@ export default function UploadPage() {
         }
         actions={<Link href="/sources" className="btn-outline">Find free images &amp; create your own →</Link>}
       >
-        Add a photo you made, a generation you created, or an image you can republish under a free license. It gets every study tool: grids, paper frames, value filters, watercolor mixes, timed sessions and the journal. Uploads are visible to visitors of this shared atelier.
+        Add a photo you made, a generation you created, or an image with a free license. It gets every study tool: grids, paper frames, value filters, watercolor mixes, timed sessions and the journal. {shared ? "Every visitor can see what you add." : "What you add is saved in this browser, where only you can see it."}
       </PageHeader>
       <div className="mx-auto max-w-shell px-4 py-10 sm:px-6">
-        <UploadForm />
+        <UploadForm shared={shared} />
       </div>
     </>
   );

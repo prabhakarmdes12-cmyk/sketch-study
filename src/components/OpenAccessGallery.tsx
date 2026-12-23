@@ -18,7 +18,7 @@ const PRESETS: Record<GalleryProvider, string[]> = {
   artic: ["portrait", "self-portrait", "woman", "figure painting", "Renaissance portrait"],
 };
 
-export default function OpenAccessGallery() {
+export default function OpenAccessGallery({ shared }: { shared: boolean }) {
   const router = useRouter();
   const [provider, setProvider] = useState<GalleryProvider>("openverse");
   const [query, setQuery] = useState("portrait photograph");
@@ -156,7 +156,7 @@ export default function OpenAccessGallery() {
           </div>
           <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl bg-surface-2/60 p-3 text-xs leading-relaxed text-muted">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-0.5" />
-            <span>I checked this source and license. {selected.license.includes("BY") ? "I will keep the creator and license credit, including the share-alike terms where applicable. " : ""}The image may be cropped and resized for study. This image will be visible in the shared library.</span>
+            <span>I checked this source and license. {selected.license.includes("BY") ? "I will keep the creator and license credit, including the share-alike terms where applicable. " : ""}The image may be cropped and resized for study. {shared ? "Every visitor will see this image." : "It is saved in this browser, where only I can see it."}</span>
           </label>
           <button type="button" className="btn-primary mt-4 w-full sm:w-auto" disabled={!ack || importing} onClick={() => void importSelected()}>
             {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}{importing ? "Importing…" : "Add to study library"}

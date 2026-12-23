@@ -102,6 +102,12 @@ export function isOption(options: Option[], value: unknown): value is string {
   return typeof value === "string" && options.some((o) => o.value === value);
 }
 
+/** Every generated image names AI in its credit line, so the label can never drift from the credit. */
+export const isAiCredit = (credit: string | null) => /\bAI\b|Midjourney/.test(credit ?? "");
+
+/** Set to "1" by the "Hide AI pictures" switch. A cookie, because the server builds the pages. */
+export const NO_AI_COOKIE = "gw-no-ai";
+
 /** Lightweight reference shape passed to client components. */
 export type RefLite = {
   id: number;

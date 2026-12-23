@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   },
   description:
     "Curated face and figure references with value tools, Loomis guides, watercolor mixing suggestions, timed sessions and a study journal for pencil and watercolor artists.",
+  // The picture is app/opengraph-image.jpg. Each page's own title and description fill in the rest.
+  openGraph: { type: "website", siteName: "Graphite & Wash" },
+  twitter: { card: "summary_large_image" },
 };
 
 const NAV = [

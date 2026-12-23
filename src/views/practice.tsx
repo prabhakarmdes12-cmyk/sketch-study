@@ -16,7 +16,7 @@ import {
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
-export async function PracticeView(store: Store, { query: sp }: ViewInput) {
+export async function PracticeView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
   const preset = get("preset") || undefined;
   const requestedCategory = isOption(CATEGORIES, get("category")) ? get("category") : undefined;
@@ -27,7 +27,10 @@ export async function PracticeView(store: Store, { query: sp }: ViewInput) {
   const [library, favs, profile, presets] = await Promise.all([store.listRefs(), store.getFavoriteIds(), store.getPracticeProfile(), store.listClassPresets()]);
   // A timed pose with no picture can't be drawn, so those references are left out.
   const rows = library.filter(hasImageFile);
-  const pinned = refSlug ? rows.find((r) => r.slug === refSlug) : undefined;
+  // Looked up on its own: someone can start from an AI picture's page while those are hidden.
+  const asked = refSlug ? await store.getRefBySlug(refSlug) : undefined;
+  const pinned = asked && hasImageFile(asked) ? asked : undefined;
+  if (pinned && !rows.some((r) => r.id === pinned.id)) rows.push(pinned);
 
   let initialView: ViewerPreset | undefined;
   if (hasView && pinned) {
@@ -90,6 +93,7 @@ export async function PracticeView(store: Store, { query: sp }: ViewInput) {
         profile={profile}
         savedPresets={presets.map((p) => ({ id: `custom-${p.id}`, label: p.label, description: p.description, segments: p.segments }))}
         drill={drill}
+        noAi={noAi}
         initialAngle={isOption(ANGLES, get("angle")) ? get("angle") : ""}
         initialLighting={isOption(LIGHTINGS, get("lighting")) ? get("lighting") : ""}
         initialFocus={get("focus") === "weak"}

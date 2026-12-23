@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { CircleCheck, Copy, GraduationCap, Pencil, Play, Plus, RotateCcw, Settings2, Target, Timer, Trash2 } from "lucide-react";
 import type { StudyRubric } from "@/db/schema";
+import { AiSwitch } from "@/components/AiSwitch";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { celebrate, errorPulse } from "@/lib/feedback";
 import type { Drill } from "@/lib/drills";
@@ -107,6 +108,7 @@ export default function PracticeSession({
   profile,
   savedPresets,
   drill,
+  noAi,
   initialPreset,
   initialCategory,
   initialAngle = "",
@@ -121,6 +123,7 @@ export default function PracticeSession({
   savedPresets: ClassPreset[];
   /** A timed curriculum drill. `refs` already contains only references that suit it. */
   drill?: Drill;
+  noAi: boolean;
   initialPreset?: string;
   initialCategory?: string;
   initialAngle?: string;
@@ -408,6 +411,7 @@ export default function PracticeSession({
                   <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} /> Favorites only
                 </label>
               </div>
+              <AiSwitch on={noAi} className="mt-3" />
             </>
           )}
           {!pinnedRef && (

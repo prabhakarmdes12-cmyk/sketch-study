@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
   if (body.rightsConfirmed !== true) {
-    return Response.json({ error: "Confirm that you created this image or have permission to share it in the public library." }, { status: 400 });
+    return Response.json({ error: "Confirm that you created this image or have permission to use it." }, { status: 400 });
   }
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
   if (!title) return Response.json({ error: "This reference has no title yet. Add one and try again." }, { status: 400 });

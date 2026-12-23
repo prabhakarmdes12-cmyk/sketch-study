@@ -3,11 +3,10 @@ import { EMPTY_SNAPSHOT, FIRST_BROWSER_ID, type BrowserSnapshot } from "./browse
 import type { JournalFilter, JournalStudy, LibraryFilters } from "./data";
 import { buildProfile } from "./insights";
 import { rubricTrends, summarizeDays } from "./journal-math";
-import { hasImageFile, imagesFirst } from "./ref-files";
+import { imagesFirst, pickDaily } from "./ref-files";
 import { rubricAverage } from "./rubric";
 import { seedRows } from "./seed-data";
 import type { Store } from "./store";
-import { dayNumber, promptForDay } from "./taxonomy";
 
 /** Older than any upload, and the same for every seed, as in a freshly seeded database. */
 const SEED_DATE = new Date("2026-01-01T00:00:00Z");
@@ -118,9 +117,7 @@ export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
     },
 
     async getDailyChallenge() {
-      const pool = seedRefs().filter((r) => r.category !== "setting" && hasImageFile(r)).sort((a, b) => a.sortOrder - b.sortOrder);
-      const day = dayNumber();
-      return { ref: pool.length ? pool[(day * 5 + 3) % pool.length] : undefined, prompt: promptForDay(day) };
+      return pickDaily(refs);
     },
 
     async getJournalFacets() {

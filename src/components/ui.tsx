@@ -4,15 +4,12 @@ import { Heart } from "lucide-react";
 import type { RefRow } from "@/db/schema";
 import { SafeImage } from "@/components/SafeImage";
 import { EmptyMark } from "@/components/Logo";
-import { ANGLES, DIFFICULTIES, LIGHTINGS, labelFor } from "@/lib/taxonomy";
+import { ANGLES, DIFFICULTIES, LIGHTINGS, isAiCredit, labelFor } from "@/lib/taxonomy";
 
 export type CardRef = Pick<
   RefRow,
   "slug" | "title" | "src" | "width" | "height" | "angle" | "lighting" | "palette" | "source" | "difficulty" | "credit"
 >;
-
-/** Every generated image names AI in its credit line, so the label can never drift from the credit. */
-export const isAiCredit = (credit: string | null) => /\bAI\b|Midjourney/.test(credit ?? "");
 
 export function RefImage({
   src,

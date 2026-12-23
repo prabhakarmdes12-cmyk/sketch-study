@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { RefCard, RefImage } from "@/components/ui";
 import { GUIDES } from "@/lib/guides";
-import { CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
+import { CATEGORIES, CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
 import type { Store } from "@/lib/store";
 
 const TOOLS = [
@@ -36,7 +36,9 @@ export async function HomeView(store: Store) {
   const favSet = new Set(favIds);
   const featured = all.filter((r) => r.featured).slice(0, 8);
   const total = all.length;
-  const tiles = SITTER_CATEGORIES.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
+  // Every turnaround sheet is AI-generated, so with those hidden the backgrounds take that place.
+  const subjects = counts.turnaround ? SITTER_CATEGORIES : CATEGORIES.filter((c) => c.value !== "turnaround");
+  const tiles = subjects.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
 
   return (
     <>
@@ -83,16 +85,16 @@ export async function HomeView(store: Store) {
           </div>
           <div className="relative">
             <div className="relative overflow-hidden rounded-xl shadow-2xl ring-1 ring-fg/10">
-              <Image src="/refs/showpiece-jaali-light.jpg" alt="Portrait of a woman in patterned light falling through a carved stone screen" width={832} height={1248} priority className="aspect-[4/3] h-auto w-full object-cover object-[50%_22%]" sizes="(max-width: 1024px) 100vw, 55vw" />
-              <span className="absolute start-3 top-3 rounded-full bg-stage/85 px-2.5 py-1 text-xs font-semibold text-white">AI-generated reference</span>
+              <Image src="/refs/px-36030736.jpg" alt="Portrait of a woman in a rust-red head wrap and white beads, lit by low warm sun" width={500} height={625} priority className="aspect-[4/3] h-auto w-full object-cover object-[50%_26%]" sizes="(max-width: 1024px) 100vw, 55vw" />
+              <a href="https://www.pexels.com/photo/36030736/" target="_blank" rel="noreferrer" className="absolute start-3 top-3 rounded-full bg-stage/85 px-2.5 py-1 text-xs font-semibold text-white hover:underline">Photograph via Pexels</a>
             </div>
             <div className="card absolute -bottom-6 -left-4 hidden w-60 p-3 sm:block">
               <p className="label">Eyedropper · cheek shadow</p>
               <div className="flex items-center gap-2">
-                <span className="h-9 w-9 rounded-lg" style={{ background: "#96645a" }} />
+                <span className="h-9 w-9 rounded-lg" style={{ background: "#4f1d0e" }} />
                 <div className="text-xs">
-                  <p className="font-semibold">Warm skin shadow</p>
-                  <p className="text-muted">Burnt Sienna + Ultramarine + Rose · Pencil 4B</p>
+                  <p className="font-semibold">Deep skin, in shadow</p>
+                  <p className="text-muted">Burnt Umber + Burnt Sienna · Pencil 8B</p>
                 </div>
               </div>
             </div>
@@ -108,7 +110,7 @@ export async function HomeView(store: Store) {
         <section className="mx-auto max-w-shell px-4 sm:px-6">
           <div className="card grid items-center gap-6 overflow-hidden p-4 sm:p-6 md:grid-cols-[200px_1fr_auto]">
             <Link href={`/library/${daily.ref.slug}`} className="overflow-hidden rounded-xl">
-              <RefImage src={daily.ref.src} alt={daily.ref.title} width={daily.ref.width} height={daily.ref.height} sizes="200px" className="h-48 w-full object-cover md:h-40" />
+              <RefImage src={daily.ref.src} alt={daily.ref.title} width={daily.ref.width} height={daily.ref.height} sizes="200px" className="h-48 w-full object-cover object-[50%_20%] md:h-40" />
             </Link>
             <div>
               <p className="eyebrow flex items-center gap-1.5">
@@ -139,7 +141,7 @@ export async function HomeView(store: Store) {
         <div className="flex items-end justify-between">
           <div>
             <p className="eyebrow">Study by subject</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl">Faces, figures, hands &amp; turnarounds</h2>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl">Faces, figures, hands &amp; {counts.turnaround ? "turnarounds" : "settings"}</h2>
           </div>
           <Link href="/library" className="hidden text-sm font-semibold text-brand-ink hover:underline sm:block">
             Full library →

@@ -46,7 +46,7 @@ const lines = (s: string) =>
     .map((l) => l.trim())
     .filter(Boolean);
 
-export default function UploadForm() {
+export default function UploadForm({ shared }: { shared: boolean }) {
   const router = useRouter();
   const [img, setImg] = useState<Prepared | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -212,7 +212,7 @@ export default function UploadForm() {
           </div>
         )}
         <p className="text-xs leading-relaxed text-muted">
-          Upload only an image you made, generated yourself under its service terms, or have the right to <b>republish</b>. Images in this atelier&apos;s library are visible to other visitors. Public AI galleries and search results are not automatically royalty-free.
+          Upload only an image you made, generated yourself under its service terms, or have the right to {shared ? <b>republish</b> : "use"}. {shared ? "Every visitor can see it." : "It is saved in this browser, where only you can see it."} Public AI galleries and search results are not automatically royalty-free.
         </p>
       </div>
 
@@ -306,7 +306,7 @@ export default function UploadForm() {
 
         <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs leading-relaxed text-muted">
           <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} className="mt-0.5" required />
-          <span>I created this image or have the rights and permissions needed to share it in a public study library. I will not upload someone else&apos;s public-gallery image without permission or imply a sitter endorses this site.</span>
+          <span>I created this image or have the rights and permissions needed to {shared ? "share it in a public study library" : "use it for my studies"}. I will not upload someone else&apos;s public-gallery image without permission or imply a sitter endorses this site.</span>
         </label>
         {error && (
           <p role="alert" className="notice-error">
