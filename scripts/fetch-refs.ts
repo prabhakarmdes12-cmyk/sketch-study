@@ -1,13 +1,14 @@
 /**
  * Downloads curated reference images that aren't in public/refs yet, each from the source
- * page named in its credit. Small preview copies are replaced with the full-size file.
+ * page named in its credit. Small preview copies are replaced with the full-size file, unless
+ * the preview was cropped: the study notes describe the crop, so that copy stays.
  * Runs before every build ("prebuild"); by hand: npm run images.
  * A build must never fail because a photo site is down, so problems are only reported.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { seedRows } from "../src/lib/seed-data";
-import { openRefStore, refFolder } from "./ref-store";
+import { openRefStore, refFolder, sameFraming } from "./ref-store";
 
 const PREVIEW_SIZE = 1000;
 const WORKERS = 6;
@@ -56,6 +57,7 @@ async function main() {
   const queue = [...wanted];
   const failed: string[] = [];
   let saved = 0;
+  let kept = 0;
   let offline = 0;
 
   await Promise.all(
@@ -66,7 +68,13 @@ async function main() {
         try {
           const url = await imageUrl(credit);
           if (!url) throw new Error("no direct image link for this source");
-          await store.add(file, Buffer.from(await (await get(url)).arrayBuffer()));
+          const full = Buffer.from(await (await get(url)).arrayBuffer());
+          const current = join(refFolder, file);
+          if (existsSync(current) && !(await sameFraming(readFileSync(current), full))) {
+            kept++;
+            continue;
+          }
+          await store.add(file, full);
           saved++;
         } catch (err) {
           const reason = err instanceof Error ? err.message : String(err);
@@ -77,7 +85,8 @@ async function main() {
     }),
   );
   if (saved) store.save();
-  console.log(`Reference images: ${saved} downloaded, ${wanted.size - saved} still to fetch.`);
+  console.log(`Reference images: ${saved} downloaded, ${kept} kept as cropped, ${wanted.size - saved - kept} not fetched.`);
+  if (failed.length) console.log("Pictures that were not fetched keep their current copy, if they have one.");
   if (saved === 0 && offline >= WORKERS) console.log("The photo sites can't be reached from here. Run npm run images on a machine with internet access.");
   else if (failed.length) console.log(failed.join("\n"));
 }

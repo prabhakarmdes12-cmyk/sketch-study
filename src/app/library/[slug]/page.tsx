@@ -65,7 +65,7 @@ export default async function ReferencePage({ params, searchParams }: Props) {
             <span className="chip">{labelFor(SHOTS, ref.shot)}</span>
             <span className="chip">{labelFor(ANGLES, ref.angle)}</span>
             <span className="chip">{/light$/i.test(lighting?.label ?? "") ? lighting?.label : `${labelFor(LIGHTINGS, ref.lighting)} light`}</span>
-            <span className="chip">{labelFor(AGE_GROUPS, ref.ageGroup)}</span>
+            {ref.ageGroup !== "none" && <span className="chip">{labelFor(AGE_GROUPS, ref.ageGroup)}</span>}
             <span className="chip border-brand/30 text-brand-ink">{labelFor(DIFFICULTIES, ref.difficulty)}</span>
           </div>
           <h1 className="mt-3 font-display text-3xl sm:text-4xl">{ref.title}</h1>
@@ -123,12 +123,12 @@ export default async function ReferencePage({ params, searchParams }: Props) {
               </p>
             )}
           </div>
-          <div className="mt-5 grid gap-5 md:grid-cols-3">
+          <div className="mt-5 grid gap-5 md:auto-cols-fr md:grid-flow-col">
             {[
               { title: "Key landmarks", icon: Crosshair, items: notes.landmarks, tint: "bg-info/10 text-info" },
               { title: "Pencil approach", icon: Pencil, items: notes.pencil, tint: "bg-fg/10 text-fg" },
               { title: "Watercolor approach", icon: Paintbrush, items: notes.watercolor, tint: "bg-brand/10 text-brand-ink" },
-            ].map((col) => (
+            ].filter((col) => col.items.length > 0).map((col) => (
               <div key={col.title} className="card p-6">
                 <h2 className="flex items-center gap-2 font-display text-lg">
                   <span className={`rounded-lg p-1.5 ${col.tint}`}>

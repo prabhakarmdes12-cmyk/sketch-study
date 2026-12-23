@@ -8,7 +8,11 @@ export const CATEGORIES: Option[] = [
   { value: "figure", label: "Figure & Pose", description: "Full and half figures, gesture, drapery." },
   { value: "turnaround", label: "Turnaround Sheets", description: "Same sitter from several angles, one light." },
   { value: "hands", label: "Hands", description: "Hand structure and gestures." },
+  { value: "setting", label: "Settings & Backgrounds", description: "Places without a person, to put behind a figure." },
 ];
+
+/** Subjects with a person in them: the ones to use for timed poses and practice advice. */
+export const SITTER_CATEGORIES = CATEGORIES.filter((c) => c.value !== "setting");
 
 export const SHOTS: Option[] = [
   { value: "close-up", label: "Close-up" },
@@ -16,6 +20,7 @@ export const SHOTS: Option[] = [
   { value: "half-body", label: "Half body" },
   { value: "full-body", label: "Full body" },
   { value: "sheet", label: "Multi-view sheet" },
+  { value: "scene", label: "Wide scene" },
 ];
 
 export const ANGLES: Option[] = [

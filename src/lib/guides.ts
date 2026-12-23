@@ -133,6 +133,7 @@ export const GUIDES: Guide[] = [
       { label: "Three-quarter views", href: "/library?angle=three-quarter" },
       { label: "Profiles", href: "/library?angle=profile" },
       { label: "Four-view turnaround", href: "/library/sienna-turnaround" },
+      { label: "All turnaround sheets", href: "/library?category=turnaround" },
     ],
   },
   {

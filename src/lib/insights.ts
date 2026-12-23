@@ -16,8 +16,8 @@ const DIMENSIONS: { key: Dimension; options: Option[]; weight: number }[] = [
   { key: "category", options: CATEGORIES, weight: 0.25 },
 ];
 
-/** Multi-view sheets are a format, not a skill, so they never count as a gap. */
-const NOT_A_SKILL = new Set(["multi", "turnaround"]);
+/** Multi-view sheets are a format and settings have no sitter, so neither counts as a gap. */
+const NOT_A_SKILL = new Set(["multi", "turnaround", "setting"]);
 const NONE: Practiced = { studies: 0, poses: 0, rated: 0, average: null };
 
 export function buildProfile(rows: Exposure[]): PracticeProfile {
