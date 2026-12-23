@@ -6039,5 +6039,95 @@
   "#a38779",
   "#6e5147",
   "#1a1e2c"
+ ],
+ "turn-anaya.jpg": [
+  "#f6efe8",
+  "#efe7df",
+  "#d3c6be",
+  "#ba9c8b",
+  "#98725f",
+  "#694738",
+  "#42191c"
+ ],
+ "turn-chiyo.jpg": [
+  "#dad5d2",
+  "#c5bfbb",
+  "#b9b3af",
+  "#a8a29e",
+  "#949090",
+  "#5f6879",
+  "#414651"
+ ],
+ "turn-clara.jpg": [
+  "#d7bcab",
+  "#bab4ad",
+  "#af9d91",
+  "#9a7660",
+  "#674e3d",
+  "#1f2c28",
+  "#111411"
+ ],
+ "turn-elena.jpg": [
+  "#e0dcd9",
+  "#d9d4d1",
+  "#cfc9c5",
+  "#ccb7ad",
+  "#c49882",
+  "#b06d5a",
+  "#784b3b"
+ ],
+ "turn-imani.jpg": [
+  "#f3e0d8",
+  "#ecd9d0",
+  "#b8a49c",
+  "#ad765a",
+  "#654b3d",
+  "#1f4d95",
+  "#12100f"
+ ],
+ "turn-kabir.jpg": [
+  "#e0d4c5",
+  "#bcad99",
+  "#8e8272",
+  "#b26e3c",
+  "#726956",
+  "#625b49",
+  "#524a3a"
+ ],
+ "turn-mei.jpg": [
+  "#ded8d0",
+  "#d8d1c9",
+  "#d1c9c0",
+  "#c5b9ad",
+  "#b49d89",
+  "#6f7465",
+  "#17493e"
+ ],
+ "turn-nadia.jpg": [
+  "#eae6e4",
+  "#dcd8d6",
+  "#d2cdca",
+  "#c4beba",
+  "#ac917e",
+  "#82644c",
+  "#1a1919"
+ ],
+ "turn-rosa.jpg": [
+  "#d8e2e9",
+  "#d0d9e0",
+  "#c4cdd5",
+  "#aaa1a4",
+  "#876f6c",
+  "#424041",
+  "#6e1e29"
+ ],
+ "turn-zuri.jpg": [
+  "#e2dedd",
+  "#bdac9a",
+  "#bb915a",
+  "#aa7e47",
+  "#9f7035",
+  "#845c2c",
+  "#4b331c"
  ]
 }

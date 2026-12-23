@@ -42,7 +42,7 @@ export const uncommonStars: FaceDraft[] = [
     landmarks: ["Both hands lift the veil", "The headpiece marks the centre line", "The wrapped skirt narrows towards the ankles"],
   },
   {
-    ...commons("marguerite-clark", "SaronyMargueriteClark.jpg", `Sarony, New York · ${PD}`), title: "Marguerite Clark in a Flowered Hat",
+    ...commons("marguerite-clark", "SaronyMargueriteClark.jpg", `Otto Sarony Co., New York · ${PD}`), title: "Marguerite Clark in a Flowered Hat",
     description: "The American stage and film actress under a tall lace and flower hat with long ribbons.",
     view: ["half-body", "front", "soft-studio", "advanced"], tags: ["actress", "stage", "1900s", "hat", "flower", "lace", "sepia"],
     focus: "The hat is bigger than the head. Check its height against the face before you add detail.",
@@ -291,7 +291,7 @@ export const uncommonStars: FaceDraft[] = [
     description: "The Hungarian star turns her back, arm curved over her dark bob, in deep red-brown light.",
     view: ["half-body", "three-quarter", "dramatic", "advanced"], tags: ["actress", "silent-film", "hungary", "1920s", "back", "bob", "low-key", "sepia"],
     focus: "Arm, back and dress make one long curve. Keep the inside of the back very simple.",
-    landmarks: ["The elbow is higher than the head", "The dress opens to a deep V", "The face looks back past the arm"],
+    landmarks: ["The raised elbow is about level with the face", "The dress opens to a deep V", "The face looks back past the arm"],
   },
   {
     ...commons("xenia-desni", "Xenia Desni on Postcard.jpg", `c. 1928, ${BINDER}`), title: "Xenia Desni, c. 1928", adult: true,
