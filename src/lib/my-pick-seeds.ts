@@ -99,14 +99,6 @@ const drafts: PickDraft[] = [
     watercolor: ["Skin: Burnt Sienna + Raw Sienna, with green reflected into the shadows", "Skirt: Rose, thin enough to show the leg through it", "Leaves: Sap Green + Indigo, with sharp edges only in front"],
   },
   {
-    name: "rainy-street", title: "White Shirt on a Rainy Street", category: "figure",
-    description: "A woman in a white shirt, tie, pleated grey skirt, white socks and black lace-up shoes stands on a wet city street at dusk.",
-    view: ["full-body", "three-quarter", "warm-ambient", "intermediate"], tags: ["street", "rain", "reflections", "shirt", "tie", "pleats", "bob", "standing"],
-    focus: "This is a full figure with both feet visible, so measure it. Mark the head height and step it down to the shoes.",
-    landmarks: ["The waistband sits a little above the bend of the elbow", "The pleats open out from the hips to the hem", "Both hands are held behind the back"],
-    watercolor: ["Street: Payne's Grey laid wet, with orange and pink dropped in", "Shirt: bare paper with a cool violet-grey in the folds", "Reflections: pull each light straight down with a damp brush"],
-  },
-  {
     name: "rain-profile", title: "Profile in the Rain", category: "figure",
     description: "A clean side view of a woman in a white shirt and grey tie, one hand at her collar and one on her hip.",
     view: ["half-body", "profile", "warm-ambient", "intermediate"], tags: ["street", "rain", "shirt", "tie", "bun", "hands", "bokeh"],
@@ -161,14 +153,6 @@ const drafts: PickDraft[] = [
     focus: "A real laugh pushes the cheeks up until the eyes close. Draw the cheek first and let the lids curve over it.",
     landmarks: ["The closed lids are two downward curves", "The fingertips reach the side of the nose", "The hand is about as long as the face from chin to brow"],
     watercolor: ["Skin: Burnt Sienna + Rose, warmer on the cheeks and fingertips", "Hand: paint the gaps between the fingers in one darker mix", "Shirt: bare paper with pale grey folds"],
-  },
-  {
-    name: "neon-street", title: "Neon Street, Hand on Hip", category: "figure",
-    description: "A woman in a white shirt, grey tie and pleated skirt with a frilled hem poses on a wet street under neon signs.",
-    view: ["half-body", "three-quarter", "warm-ambient", "intermediate"], tags: ["street", "neon", "rain", "shirt", "tie", "pleats", "bun", "raised-arm"],
-    focus: "The arms zigzag and the pleats run straight. Get the big angles of the arms first, then rule the pleats lightly from the waist.",
-    landmarks: ["The raised elbow is about level with the chin", "The tie hangs straight and gives you a true vertical to check against", "The pleats spread wider towards the hem"],
-    watercolor: ["Street: Indigo + Burnt Umber, very wet", "Neon: clean Rose and Cobalt on dry white paper", "Skirt: Payne's Grey, with a darker stroke inside each pleat"],
   },
 ];
 
