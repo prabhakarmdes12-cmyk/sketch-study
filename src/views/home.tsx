@@ -24,7 +24,7 @@ import type { Store } from "@/lib/store";
 const TOOLS = [
   { icon: Layers, title: "Value posterize", text: "Reduce any reference to 2, 3 or 5 values and see the notan design underneath." },
   { icon: Droplets, title: "Squint blur", text: "Blur away the details to judge big shapes, just like squinting at the model." },
-  { icon: ScanFace, title: "Loomis & figure guides", text: "Draggable overlays for the head canon and 7–8-head figure proportions." },
+  { icon: ScanFace, title: "Head lines that turn", text: "Loomis construction lines placed on the sitter’s head and turned to match it, plus 7–8-head figure guides." },
   { icon: Grid3x3, title: "Transfer grids", text: "3×3 to 8×8 grids with diagonals for accurate grid-method drawing." },
   { icon: Pipette, title: "Eyedropper → mixes", text: "Click a cheek or a jewel to get its value, pencil grade and watercolor recipe." },
   { icon: FlipHorizontal2, title: "Mirror check", text: "Flip the reference to catch asymmetry, an old atelier trick." },
@@ -179,7 +179,7 @@ export async function HomeView(store: Store) {
           <div className="max-w-2xl">
             <p className="eyebrow">Museum archive</p>
             <h2 className="mt-2 font-display text-3xl sm:text-4xl">Pick a head angle, then see how the masters drew it</h2>
-            <p className="mt-3 text-muted">{archiveSize().toLocaleString("en")} open access works from the National Gallery of Art. Every one opens in the study workspace and can be dealt into a timed session.</p>
+            <p className="mt-3 text-muted">{archiveSize().toLocaleString("en")} open access works from the National Gallery of Art, the Met and Cleveland. Every one opens in the study workspace and can be dealt into a timed session.</p>
           </div>
           <Link href="/archive" className="text-sm font-semibold text-brand-ink hover:underline">
             Open the archive →

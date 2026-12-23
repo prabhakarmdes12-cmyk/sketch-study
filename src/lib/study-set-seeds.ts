@@ -1,11 +1,12 @@
 import dims from "./ref-dims.json";
 import { expressions, generated, hands, pairs, pexels, places, type StudyDraft } from "./study-set-drafts";
+import { onePerson, ordinaryFaces } from "./ordinary-face-drafts";
 import { defaultNotes } from "./taxonomy";
 
 /**
- * Study sets: 92 references that fill the thin parts of the library. Hands, strong
+ * Study sets: references that fill the thin parts of the library. Hands, strong
  * expressions, two people, places, Rembrandt and split light, older figures, heads turned
- * away, and action. Most are photographs under the Pexels License, three are paintings by
+ * away, action, one person from several angles, and ordinary faces. Most are photographs under the Pexels License, three are paintings by
  * Rembrandt, and ten were generated for subjects no free photo covered well.
  */
 const met = (id: string) => ({
@@ -330,6 +331,8 @@ export function makeStudySetReferences() {
     { drafts: older, tag: "older-figure", category: "figure" },
     { drafts: away, tag: "turned-away", category: "face" },
     { drafts: action, tag: "action-pose", category: "figure" },
+    { drafts: onePerson, tag: "same-person", category: "face" },
+    { drafts: ordinaryFaces, tag: "ordinary-face", category: "face" },
   ];
   return sets.flatMap((set) => {
     const isPlace = set.category === "setting";

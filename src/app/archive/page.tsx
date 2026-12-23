@@ -7,7 +7,7 @@ import type { ViewInput } from "@/views/types";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Museum archive",
-  description: "Thousands of open access portraits and figures from the National Gallery of Art, sorted by head angle, framing and sitter. Draw any of them against the clock.",
+  description: "Thousands of open access portraits and figures from the National Gallery of Art, the Met and Cleveland, sorted by head angle, framing, sitter and region. Draw any of them against the clock.",
 };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

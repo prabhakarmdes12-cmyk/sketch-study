@@ -46,7 +46,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
       return get(key) && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
     };
     const pose = DEFAULT_VIEWER_PRESET.headPose;
-    const guide = ["loomis", "figure"].includes(get("guide")) ? (get("guide") as "loomis" | "figure") : "none";
+    const guide = ["loomis", "ratios", "figure"].includes(get("guide")) ? (get("guide") as ViewerPreset["guide"]) : "none";
     initialView = {
       ...DEFAULT_VIEWER_PRESET,
       gray: get("gray") === "1",

@@ -8,6 +8,7 @@ import { RefCard } from "@/components/ui";
 import { SafeThumb } from "@/components/SafeImage";
 import { archiveSearch, archiveViews, pickFor } from "@/lib/archive";
 import { getDrill } from "@/lib/drills";
+import { headFitFor } from "@/lib/head-fits";
 import {
   AGE_GROUPS,
   ANGLES,
@@ -20,6 +21,7 @@ import {
   formatDuration,
   labelFor,
 } from "@/lib/taxonomy";
+import { samePerson } from "@/lib/same-person";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
@@ -39,6 +41,10 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
   const notes = ref.notes;
   const museum = ref.source === "archive";
   const views = museum ? archiveViews(ref.slug) : [];
+  const person = (await Promise.all(samePerson(ref.slug).map((s) => store.getRefBySlug(s)))).filter((r) => r !== undefined && r !== null);
+  const sides = museum
+    ? { list: views, title: `The same sculpture, ${views.length} photographs`, text: "Draw it from one side, then turn it. These are the museum’s own photographs of one object, so its shape never changes between views." }
+    : { list: person, title: `The same person, ${person.length} photographs`, text: "Draw one, then the next. The features stay the same and only the angle changes, so you can see what turning a head really does." };
   // Paintings, prints and photographs of a head at the same angle, for a face that has one.
   const twins = !museum && ref.category === "face" ? archiveSearch({ angle: ref.angle, shot: "head-shoulders", gender: ref.gender }) : [];
 
@@ -52,7 +58,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         <div className="max-w-3xl">
           <div className="flex flex-wrap gap-1.5">
             <span className="chip">{labelFor(CATEGORIES, ref.category)}</span>
-            <span className="chip">{labelFor(SHOTS, ref.shot)}</span>
+            {ref.shot && <span className="chip">{labelFor(SHOTS, ref.shot)}</span>}
             {ref.angle && <span className="chip">{labelFor(ANGLES, ref.angle)}</span>}
             {ref.lighting && <span className="chip">{/light$/i.test(lighting?.label ?? "") ? lighting?.label : `${labelFor(LIGHTINGS, ref.lighting)} light`}</span>}
             {ref.ageGroup !== "none" && <span className="chip">{labelFor(AGE_GROUPS, ref.ageGroup)}</span>}
@@ -72,7 +78,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton refId={ref.id} initial={favSet.has(ref.id)} />
-          <Link href={museum ? `/practice?archive=1&shot=${ref.shot}${ref.angle ? `&angle=${ref.angle}` : ""}` : `/practice?category=${ref.category}`} className="btn-outline">
+          <Link href={museum ? `/practice?${new URLSearchParams({ archive: "1", ...(ref.shot && { shot: ref.shot }), ...(ref.angle && { angle: ref.angle }) })}` : `/practice?category=${ref.category}`} className="btn-outline">
             <Timer className="h-4 w-4" /> Timed practice
           </Link>
           {ref.source === "upload" && (
@@ -87,14 +93,14 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         </div>
       )}
 
-      {views.length > 1 && (
+      {sides.list.length > 1 && (
         <section className="mt-6">
-          <h2 className="font-display text-xl">The same sculpture, {views.length} photographs</h2>
-          <p className="mt-1 text-sm text-muted">Draw it from one side, then turn it. These are the gallery’s own photographs of one object, so its shape never changes between views.</p>
+          <h2 className="font-display text-xl">{sides.title}</h2>
+          <p className="mt-1 text-sm text-muted">{sides.text}</p>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
-            {views.map((v, i) => (
+            {sides.list.map((v, i) => (
               <Link key={v.slug} href={`/library/${v.slug}`} aria-current={v.slug === ref.slug ? "page" : undefined} className={`w-24 shrink-0 overflow-hidden rounded-xl bg-surface-3 ring-2 ${v.slug === ref.slug ? "ring-brand" : "ring-transparent hover:ring-brand/50"}`}>
-                <SafeThumb src={v.src} alt={`Photograph ${i + 1} of ${views.length}`} className="aspect-[3/4] w-full object-cover" compact />
+                <SafeThumb src={v.src} alt={`Photograph ${i + 1} of ${sides.list.length}`} className="aspect-[3/4] w-full object-cover" compact />
               </Link>
             ))}
           </div>
@@ -105,7 +111,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         <StudyWorkspace
           key={`${ref.id}-${drill?.id ?? ""}`}
           drill={drill}
-          refData={{ id: ref.id, slug: ref.slug, title: ref.title, src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette }}
+          refData={{ id: ref.id, slug: ref.slug, title: ref.title, src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
           initialTimerSec={initialTimerSec}
         />
       </div>

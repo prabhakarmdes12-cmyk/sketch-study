@@ -5,7 +5,7 @@
  * Units are head-heights: y runs 0 (crown) → 1 (chin), x is right, z is toward the viewer.
  * Vertical landmarks match the Loomis guide: hairline 1/7, brow 3/7, eyes 1/2, nose 5/7.
  */
-type V3 = readonly [number, number, number];
+export type V3 = readonly [number, number, number];
 
 /** Points on the center line. */
 const CENTER: Record<string, V3> = {
@@ -169,15 +169,21 @@ export type HeadPose = {
 
 export const DEFAULT_HEAD_POSE: HeadPose = { yaw: 0, pitch: 0, lightAngle: -45 };
 
-export function projectHead({ yaw, pitch, lightAngle }: HeadPose): HeadPlane[] {
+/** Turns a point about the middle of the head: first the turn, then the nod. */
+export function rotateHead({ yaw, pitch }: Pick<HeadPose, "yaw" | "pitch">): (p: V3) => V3 {
   const rad = Math.PI / 180;
   const [cy, sy] = [Math.cos(yaw * rad), Math.sin(yaw * rad)];
   const [cp, sp] = [Math.cos(pitch * rad), Math.sin(pitch * rad)];
-  const rotate = (p: V3): V3 => {
+  return (p) => {
     const x = p[0] * cy + p[2] * sy;
     const z = -p[0] * sy + p[2] * cy;
     return [x, p[1] * cp + z * sp, -p[1] * sp + z * cp];
   };
+}
+
+export function projectHead({ yaw, pitch, lightAngle }: HeadPose): HeadPlane[] {
+  const rad = Math.PI / 180;
+  const rotate = rotateHead({ yaw, pitch });
   // The key light sits above the head, as in most studio set-ups (y points down).
   const lightDir = unit([Math.sin(lightAngle * rad), -0.6, Math.cos(lightAngle * rad)]);
 

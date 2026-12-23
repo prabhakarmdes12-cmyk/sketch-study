@@ -1,5 +1,6 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
 import { DEFAULT_HEAD_POSE, type HeadPose } from "./planar-head";
+import type { HeadFit } from "./head-fit";
 
 export type Option = { value: string; label: string; description?: string };
 
@@ -123,6 +124,8 @@ export type RefLite = {
   shot: string;
   source: string;
   palette: string[];
+  /** Where the sitter's head is, when it has been measured. */
+  fit?: HeadFit;
 };
 
 // ---------- Timed practice ----------
@@ -261,7 +264,8 @@ export const PAPERS: { id: string; label: string; w: number; h: number; unit?: s
   { id: "p23", label: "2:3 portrait", w: 2, h: 3 },
 ];
 
-export type GuideKind = "none" | "loomis" | "figure";
+/** "loomis" is the turnable 3D construction; "ratios" is the flat front-view measure. */
+export type GuideKind = "none" | "loomis" | "ratios" | "figure";
 export type MediaMode = "none" | "charcoal" | "watercolor";
 export type ViewerPreset = {
   gray: boolean;

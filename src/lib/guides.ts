@@ -73,7 +73,7 @@ export const GUIDES: Guide[] = [
         heading: "Practice drill",
         bullets: [
           "Draw ten heads in two minutes each using only the ball, side plane, brow, nose and chin lines",
-          "Open a front-view reference, switch on the Loomis guide and fit it to the crown and chin",
+          "Open a front-view reference and choose Measures under Guide lines. Then switch to Head lines to see the same thirds wrapped round the ball",
           "Notice where the real person deviates from the canon. Those deviations are the likeness",
         ],
       },

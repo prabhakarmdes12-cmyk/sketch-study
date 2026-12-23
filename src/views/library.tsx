@@ -12,6 +12,8 @@ import type { ViewInput } from "./types";
 
 const COLLECTIONS: [string, string][] = [
   ["My picks", "my-pick"],
+  ["Ordinary faces", "ordinary-face"],
+  ["One person, several angles", "same-person"],
   ["Model turnarounds", "model-turnaround"],
   ["Uncommon faces", "uncommon-face"],
   ["World faces", "world-face"],

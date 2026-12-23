@@ -3,6 +3,7 @@ import { db as database } from "@/db";
 import { runMigrations } from "@/db/migrate";
 import { classPresets, favorites, images, practiceSessions, refs, studies, type PresetSegment, type RefRow, type StudyNotes, type StudyRubric } from "@/db/schema";
 import { archiveBySlug, archiveByIds, archiveRelated, isArchiveSlug } from "./archive";
+import { headFitFor } from "./head-fits";
 import { imagesFirst, pickDaily } from "./ref-files";
 import { seedRows } from "./seed-data";
 import { buildProfile, type Exposure, type PracticeProfile } from "./insights";
@@ -83,6 +84,7 @@ export function toLite(r: RefRow): RefLite {
     shot: r.shot,
     source: r.source,
     palette: r.palette,
+    fit: headFitFor(r.src),
   };
 }
 

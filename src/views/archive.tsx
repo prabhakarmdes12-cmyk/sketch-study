@@ -9,6 +9,10 @@ import type { ViewInput } from "./types";
 const PER_PAGE = 40;
 
 const SHORTCUTS: [string, string][] = [
+  ["Japanese actors", "region=east-asia&q=actor"],
+  ["Buddhist sculpture", "kind=sculpture&q=buddha"],
+  ["Indian portraits", "region=south-asia&kind=painting"],
+  ["Ancient heads", "region=ancient&shot=head-shoulders"],
   ["Women in profile", "angle=profile&gender=woman"],
   ["Men in three-quarter view", "angle=three-quarter&gender=man&shot=head-shoulders"],
   ["Older faces", "shot=head-shoulders&older=1"],
@@ -49,7 +53,7 @@ export async function ArchiveView(store: Store, { query: sp }: ViewInput) {
           )
         }
       >
-        Portraits and figures from the National Gallery of Art in Washington, sorted by head angle and framing. All are human-made and open access, so you may share or sell what you draw from them. Open one to use the grid, value and colour tools.
+        Portraits and figures from the National Gallery of Art in Washington, the Met in New York and the Cleveland Museum of Art. Filter by head angle, framing and region. All are human-made and open access, so you may share or sell what you draw from them. Open one to use the grid, value and colour tools.
       </PageHeader>
 
       <div className="mx-auto max-w-shell px-4 py-8 sm:px-6">
@@ -97,7 +101,7 @@ export async function ArchiveView(store: Store, { query: sp }: ViewInput) {
         )}
 
         <p className="mx-auto mt-10 max-w-3xl text-center text-xs text-muted">
-          Angle, framing and sitter come from the gallery&apos;s written descriptions and were sorted automatically, so a few will be wrong. Works that don&apos;t state an angle appear only when that filter is off. Nude, violent and childhood subjects are filtered out the same way. This site is not connected with or endorsed by the National Gallery of Art.
+          Angle, framing and sitter come from each museum&apos;s own text and were sorted automatically, so a few will be wrong. The Met and Cleveland lists give titles only, so most of their works have no angle and appear when that filter is off. Nude, violent and childhood subjects are filtered out by the same text, and one may slip through. This site is not connected with or endorsed by any of these museums.
         </p>
       </div>
     </>

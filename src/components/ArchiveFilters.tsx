@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Search, X } from "lucide-react";
-import { ARCHIVE_KINDS, ARCHIVE_PERIODS } from "@/lib/archive-types";
+import { ARCHIVE_KINDS, ARCHIVE_PERIODS, ARCHIVE_REGIONS, MUSEUMS } from "@/lib/archive-types";
 import { ANGLES, GENDERS, SHOTS } from "@/lib/taxonomy";
 
 type Values = Record<string, string | undefined>;
@@ -13,7 +13,9 @@ const SELECTS = [
   { key: "shot", label: "Framing", options: SHOTS.filter((s) => ["head-shoulders", "half-body", "full-body"].includes(s.value)) },
   { key: "gender", label: "Sitter", options: GENDERS },
   { key: "kind", label: "Made as", options: ARCHIVE_KINDS },
+  { key: "region", label: "Region", options: ARCHIVE_REGIONS },
   { key: "period", label: "Period", options: ARCHIVE_PERIODS },
+  { key: "museum", label: "Museum", options: MUSEUMS },
 ];
 const SWITCHES = [
   { key: "hands", label: "Hands mentioned" },
@@ -49,9 +51,9 @@ export function ArchiveFilters({ values, total }: { values: Values; total: numbe
         }}
       >
         <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search" aria-label="Search the museum archive" placeholder="Try Rembrandt, red chalk, turban, spectacles or lute" className="field-sm ps-9" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search" aria-label="Search the museum archive" placeholder="Try Rembrandt, red chalk, turban, kabuki or lute" className="field-sm ps-9" />
       </form>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
         {SELECTS.map((s) => (
           <select key={s.key} aria-label={s.label} value={values[s.key] ?? ""} onChange={(e) => push({ [s.key]: e.target.value })} className="field-sm">
             <option value="">{s.label}: any</option>

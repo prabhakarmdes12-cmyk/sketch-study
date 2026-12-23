@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { RefRow } from "@/db/schema";
-import { ARCHIVE_KINDS, ARCHIVE_PERIODS, ARCHIVE_SRC, type ArchiveRecord } from "./archive-types";
+import { ARCHIVE_KINDS, ARCHIVE_PERIODS, ARCHIVE_REGIONS, ARCHIVE_SRC, ID_SPACE, MUSEUMS, type ArchiveRecord } from "./archive-types";
 import { ANGLES, GENDERS, SHOTS, dayNumber, isOption, labelFor } from "./taxonomy";
 
 /**
- * The museum archive: open access works from the National Gallery of Art, Washington. The index is a
- * file made by scripts/build-archive.ts; the pictures stay on the gallery's image service. Each work
+ * The museum archive: open access works from the National Gallery of Art, the Met and Cleveland. The index
+ * is a file made by scripts/build-archive.ts; the pictures stay on each museum's own server. Each work
  * can be read as an ordinary reference, so every study tool, the timer and the journal accept it.
  */
 
@@ -15,10 +15,10 @@ import { ANGLES, GENDERS, SHOTS, dayNumber, isOption, labelFor } from "./taxonom
 const FIRST_ID = 1_000_000_000;
 /** Other photographs of the same work: photograph n is this many IDs further on. */
 const VIEW_STEP = 10_000_000;
-const SLUG = /^nga-(\d{1,7})(?:-([1-9]))?$/;
+const SLUG = /^(?:(nga)-(\d{1,7})(?:-([1-9]))?|(met)-(\d{1,6})|(cma)-(\d{4}\.[\w.]{1,20}))$/;
 const ADDED = new Date("2025-12-01T00:00:00Z");
 
-type Loaded = { list: ArchiveRecord[]; byId: Map<number, ArchiveRecord>; images: Set<string>; text: Map<number, string> };
+type Loaded = { list: ArchiveRecord[]; byId: Map<number, ArchiveRecord>; byAccession: Map<string, ArchiveRecord>; images: Set<string>; text: Map<number, string> };
 let loaded: Loaded | undefined;
 
 function load(): Loaded {
@@ -27,8 +27,9 @@ function load(): Loaded {
     loaded = {
       list,
       byId: new Map(list.map((r) => [r.i, r])),
+      byAccession: new Map(list.flatMap((r) => (r.n0 ? [[r.n0, r] as const] : []))),
       images: new Set(list.flatMap((r) => [r.u, ...(r.v ?? []).map((v) => v[0])])),
-      text: new Map(list.map((r) => [r.i, plain(` ${r.t} ${r.a} ${r.k} ${r.x}`)])),
+      text: new Map(list.map((r) => [r.i, plain(` ${r.t} ${r.a} ${r.k} ${r.x} ${labelFor(ARCHIVE_REGIONS, r.r)}`)])),
     };
   }
   return loaded;
@@ -87,15 +88,22 @@ const MATERIAL_TAGS: Record<ArchiveRecord["m"], string[]> = {
   painting: ["painting"], drawing: ["drawing"], print: ["print"], photograph: ["photograph", "monochrome"], sculpture: ["sculpture"], medal: ["medal", "relief"],
 };
 
+const slugOf = (r: ArchiveRecord, view = 0) => (r.c === "met" ? `met-${r.i - ID_SPACE.met}` : r.c === "cma" ? `cma-${r.n0}` : `nga-${r.i}${view ? `-${view}` : ""}`);
+
+const pageOf = (r: ArchiveRecord) =>
+  r.c === "met" ? `https://www.metmuseum.org/art/collection/search/${r.i - ID_SPACE.met}` : r.c === "cma" ? `https://clevelandart.org/art/${r.n0}` : `https://www.nga.gov/collection/art-object-page.${r.i}.html`;
+
+const museumOf = (r: ArchiveRecord) => MUSEUMS.find((m) => m.value === (r.c ?? "nga"))!;
+
 function toRef(r: ArchiveRecord, view = 0): RefRow {
   const [uuid, width, height] = view ? r.v![view - 1] : [r.u, r.w, r.h];
   const how = APPROACH[r.m];
   return {
     id: FIRST_ID + view * VIEW_STEP + r.i,
-    slug: `nga-${r.i}${view ? `-${view}` : ""}`,
+    slug: slugOf(r, view),
     title: r.t,
     description: r.x,
-    src: ARCHIVE_SRC + uuid,
+    src: ARCHIVE_SRC + encodeURIComponent(uuid),
     imageId: null,
     width,
     height,
@@ -111,8 +119,8 @@ function toRef(r: ArchiveRecord, view = 0): RefRow {
     tags: ["museum-archive", ...MATERIAL_TAGS[r.m]],
     palette: [],
     notes: { focus: how.focus, landmarks: (view ? undefined : LANDMARKS[r.g]) ?? ["Top of the head, chin and shoulder line", "Tilt of the head against a true vertical", "The largest dark shape"], pencil: how.pencil, watercolor: how.watercolor },
-    credit: `${[r.a, r.d].filter(Boolean).join(", ")} · ${r.k ? `${r.k} · ` : ""}National Gallery of Art, Washington · Open access (CC0)`,
-    creditUrl: `https://www.nga.gov/collection/art-object-page.${r.i}.html`,
+    credit: `${[r.a, r.d].filter(Boolean).join(", ")} · ${r.k ? `${r.k} · ` : ""}${museumOf(r).credit} · Open access (CC0)`,
+    creditUrl: pageOf(r),
     featured: false,
     source: "archive",
     sortOrder: 0,
@@ -120,11 +128,15 @@ function toRef(r: ArchiveRecord, view = 0): RefRow {
   };
 }
 
+function find(slug: string): { r?: ArchiveRecord; view: number } {
+  const [, , nga, view, , met, , cma] = SLUG.exec(slug) ?? [];
+  const { byId, byAccession } = load();
+  return { r: cma ? byAccession.get(cma) : byId.get(met ? ID_SPACE.met + Number(met) : Number(nga)), view: Number(view ?? 0) };
+}
+
 export function archiveBySlug(slug: string): RefRow | undefined {
-  const [, id, view] = SLUG.exec(slug) ?? [];
-  const r = load().byId.get(Number(id));
-  const n = Number(view ?? 0);
-  return r && n <= (r.v?.length ?? 0) ? toRef(r, n) : undefined;
+  const { r, view } = find(slug);
+  return r && view <= (r.v?.length ?? 0) ? toRef(r, view) : undefined;
 }
 
 /** The museum works among these IDs, each once. */
@@ -132,24 +144,25 @@ export function archiveByIds(ids: (number | null)[]): RefRow[] {
   const wanted = [...new Set(ids)].filter((id): id is number => id !== null && id >= FIRST_ID && id < FIRST_ID + 10 * VIEW_STEP);
   return wanted.flatMap((id) => {
     const view = Math.floor((id - FIRST_ID) / VIEW_STEP);
-    return archiveBySlug(`nga-${(id - FIRST_ID) % VIEW_STEP}${view ? `-${view}` : ""}`) ?? [];
+    const r = load().byId.get((id - FIRST_ID) % VIEW_STEP);
+    return r && view <= (r.v?.length ?? 0) ? toRef(r, view) : [];
   });
 }
 
 /** Every photograph of the same work, the main one first. */
 export function archiveViews(slug: string): RefRow[] {
-  const r = load().byId.get(Number(SLUG.exec(slug)?.[1]));
+  const { r } = find(slug);
   return r ? [toRef(r), ...(r.v ?? []).map((_, i) => toRef(r, i + 1))] : [];
 }
 
 // ---------- Search ----------
 
-const KEYS = ["kind", "angle", "shot", "gender", "period", "hands", "older", "views", "q"] as const;
+const KEYS = ["kind", "angle", "shot", "gender", "period", "region", "museum", "hands", "older", "views", "q"] as const;
 export type ArchiveFilters = Partial<Record<(typeof KEYS)[number], string>>;
 
 /** Known filters from a page address, in a fixed order. Anything else is dropped. */
 export function archiveQuery(query: Record<string, string | string[] | undefined>): URLSearchParams {
-  const options = { kind: ARCHIVE_KINDS, angle: ANGLES, shot: SHOTS, gender: GENDERS, period: ARCHIVE_PERIODS };
+  const options = { kind: ARCHIVE_KINDS, angle: ANGLES, shot: SHOTS, gender: GENDERS, period: ARCHIVE_PERIODS, region: ARCHIVE_REGIONS, museum: MUSEUMS };
   const out = new URLSearchParams();
   for (const key of KEYS) {
     const raw = query[key];
@@ -169,8 +182,8 @@ function match(f: ArchiveFilters): ArchiveRecord[] {
   const { list, text } = load();
   const words = f.q ? plain(f.q).split(" ").filter(Boolean) : [];
   const from = Number(f.period) || 0;
-  // The first period is open at its start and the last at its end.
-  const inPeriod = (y: number) => (from === 1500 ? y > 0 && y < 1600 : from === 1900 ? y >= 1900 : y >= from && y < from + 100);
+  // The first period is open at its start and the last at its end. Years before 1 CE are negative; 0 is unknown.
+  const inPeriod = (y: number) => (from === 1 ? y !== 0 && y < 1500 : from === 1900 ? y >= 1900 : y >= from && y < from + 100);
   return list.filter(
     (r) =>
       (!f.kind || r.m === f.kind) &&
@@ -178,6 +191,8 @@ function match(f: ArchiveFilters): ArchiveRecord[] {
       (!f.shot || r.f === f.shot) &&
       (!f.gender || f.gender === "none" || r.s === f.gender) &&
       (!from || inPeriod(r.y)) &&
+      (!f.region || r.r === f.region) &&
+      (!f.museum || (r.c ?? "nga") === f.museum) &&
       (!f.hands || r.n === 1) &&
       (!f.older || r.o === 1) &&
       (!f.views || (r.v?.length ?? 0) > 1) &&
@@ -218,9 +233,10 @@ export function pickFor(slug: string, rows: RefRow[], n: number): RefRow[] {
   return shuffled(rows.slice(0, 60), seed).slice(0, n);
 }
 
-/** Works with the same angle, framing and sitter; then the same angle and framing. */
+/** Works with the same angle, framing and sitter; then the same angle and framing. Without an angle, the same kind and region. */
 export function archiveRelated(ref: RefRow, limit: number): RefRow[] {
-  const f = { angle: ref.angle, shot: ref.shot };
+  const { r } = find(ref.slug);
+  const f: ArchiveFilters = ref.angle || !r ? { angle: ref.angle, shot: ref.shot } : { kind: r.m, region: r.r, shot: ref.shot };
   const others = (rows: RefRow[]) => rows.filter((r) => r.id % VIEW_STEP !== ref.id % VIEW_STEP);
   const close = pickFor(ref.slug, others(archiveSearch({ ...f, gender: ref.gender })), limit);
   return close.length === limit ? close : pickFor(ref.slug, others(archiveSearch(f)), limit);
@@ -236,6 +252,8 @@ export function describeArchive(query: URLSearchParams): string {
       labelFor(SHOTS, f.shot),
       labelFor(GENDERS, f.gender),
       labelFor(ARCHIVE_PERIODS, f.period),
+      labelFor(ARCHIVE_REGIONS, f.region),
+      labelFor(MUSEUMS, f.museum),
       f.hands && "Hands mentioned",
       f.older && "Older sitters",
       f.views && "Several sides",

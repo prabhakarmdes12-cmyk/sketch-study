@@ -5,6 +5,7 @@ import { Boxes, Brush, ChevronLeft, ChevronRight, Contrast, Droplets, FlipHorizo
 import { CLASS_PHASES, DEFAULT_VIEWER_PRESET, GRID_KINDS, PAPERS, formatClock, intervalLabel, labelFor, type ClassPhase, type RefLite, type Segment, type ViewerPreset } from "@/lib/taxonomy";
 import { GridOverlay, PosterizeDefs, beep } from "../client-bits";
 import { MediaFilterDefs } from "../filters";
+import { startingHead } from "@/lib/head-fit";
 import { HeadGuide, defaultGuideBox } from "./HeadGuide";
 import { ReferenceImage } from "./ReferenceImage";
 import { PRACTICE_SHORTCUTS, ShortcutsDialog, isTypingTarget } from "./ShortcutsDialog";
@@ -175,21 +176,19 @@ export default function PracticePlayer({
     else void document.documentElement.requestFullscreen?.().catch(() => undefined);
   }
 
+  /** Heads: lines on and off. Figures: head-count, then the head lines when the head is known, then off. */
   function toggleGuide() {
-    if (guide !== "none") {
-      setGuide("none");
+    if (activeRef?.category === "figure" && guide === "none") {
+      setGuideBox(defaultGuideBox("figure", activeRef.width, activeRef.height));
+      setPlanes(false);
+      setGuide("figure");
       return;
     }
-    const next = activeRef?.category === "figure" ? "figure" : "loomis";
-    if (activeRef) setGuideBox(defaultGuideBox(next === "figure" ? "figure" : "head", activeRef.width, activeRef.height));
-    setGuide(next);
+    setGuide(guide === "none" || (guide === "figure" && activeRef?.fit) ? "loomis" : "none");
   }
 
   function togglePlanes() {
-    if (!planes && guide !== "loomis" && activeRef) {
-      setGuide("none");
-      setGuideBox(defaultGuideBox("head", activeRef.width, activeRef.height));
-    }
+    if (!planes && guide === "figure") setGuide("none");
     setPlanes(!planes);
   }
 
@@ -235,8 +234,15 @@ export default function PracticePlayer({
   const ctl = (on: boolean) =>
     `inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium transition pointer-coarse:min-h-11 ${on ? "bg-white text-stage" : "bg-white/10 text-white/85 hover:bg-white/20"}`;
   const select = "max-w-32 shrink-0 rounded-lg border border-white/10 bg-stage-2 px-2 py-1.5 text-xs text-white pointer-coarse:min-h-11";
-  const boxAt = imageToFrame({ x: (flip ? guideBox.x + guideBox.w : guideBox.x) / 100, y: guideBox.y / 100 }, view, geometry, flip);
-  const pose = flip ? { ...start.headPose, yaw: -start.headPose.yaw, lightAngle: -start.headPose.lightAngle } : start.headPose;
+  // A guide placed on the study page is kept as it was; otherwise it follows each new head.
+  const placed = Boolean(initialView) && (start.guide !== "none" || start.planes);
+  const head = !placed && activeRef ? startingHead(activeRef) : { box: start.guideBox, rot: start.guideRotation, ...start.headPose };
+  const onFigure = guide === "figure";
+  const shownBox = onFigure ? guideBox : head.box;
+  const tilt = onFigure ? start.guideRotation : head.rot;
+  const boxAt = imageToFrame({ x: (flip ? shownBox.x + shownBox.w : shownBox.x) / 100, y: shownBox.y / 100 }, view, geometry, flip);
+  const mirror = flip ? -1 : 1;
+  const pose = { yaw: head.yaw * mirror, pitch: head.pitch, lightAngle: start.headPose.lightAngle * mirror };
 
   /** On phones End sits beside the title, so it never scrolls out of reach with the tools. */
   const endButton = (visibility: string) => (
@@ -287,7 +293,7 @@ export default function PracticePlayer({
             <Droplets className="h-3.5 w-3.5" /> Squint
           </button>
           <button type="button" className={ctl(guide !== "none")} aria-pressed={guide !== "none"} onClick={toggleGuide} title="Proportion guide (L)">
-            <ScanFace className="h-3.5 w-3.5" /> {guide === "none" ? "Guide" : guide === "figure" ? `${start.heads}-head guide` : "Loomis guide"}
+            <ScanFace className="h-3.5 w-3.5" /> {guide === "none" ? "Guide" : guide === "figure" ? `${start.heads}-head guide` : guide === "ratios" ? "Measures" : "Head lines"}
           </button>
           <button type="button" className={ctl(planes)} aria-pressed={planes} onClick={togglePlanes} title="Planar head (S)">
             <Boxes className="h-3.5 w-3.5" /> Planes
@@ -383,9 +389,9 @@ export default function PracticePlayer({
               <HeadGuide
                 left={boxAt.x}
                 top={boxAt.y}
-                width={(guideBox.w / 100) * geometry.imageW * view.zoom}
-                height={(guideBox.h / 100) * geometry.imageH * view.zoom}
-                rotation={flip ? -start.guideRotation : start.guideRotation}
+                width={(shownBox.w / 100) * geometry.imageW * view.zoom}
+                height={(shownBox.h / 100) * geometry.imageH * view.zoom}
+                rotation={tilt * mirror}
                 guide={guide}
                 planes={planes}
                 pose={pose}
