@@ -1,13 +1,13 @@
 import type { FaceDraft } from "./world-face-seeds";
 
 /** `page` is the Commons file name; its page states the licence. */
-const commons = (name: string, page: string, credit: string) => ({
+export const commons = (name: string, page: string, credit: string) => ({
   slug: `star-${name}`,
   file: `star-${name}.jpg`,
   credit: `${credit} · Wikimedia Commons`,
   creditUrl: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(page.replaceAll(" ", "_"))}`,
 });
-const PD = "public domain";
+export const PD = "public domain";
 const LOC = "Library of Congress · no known restrictions";
 
 /** Named actresses and models, roughly oldest picture first. */

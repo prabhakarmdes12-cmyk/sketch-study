@@ -1,5 +1,6 @@
 /** Ready-made sets in the library: name, then the tag that finds it. */
 export const COLLECTIONS: [string, string][] = [
+  ["Art director's picks", "art-director"],
   ["My picks", "my-pick"],
   ["Ordinary faces", "ordinary-face"],
   ["One person, several angles", "same-person"],

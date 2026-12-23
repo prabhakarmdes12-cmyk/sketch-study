@@ -7,6 +7,11 @@ const SETS: string[][] = [
   ["silver-hair-three-quarter", "silver-hair-profile", "silver-hair-smiling-profile"],
   ["linen-shirt-three-quarter", "linen-shirt-profile", "linen-shirt-curtain"],
   ["white-sweater-front", "white-sweater-at-glass"],
+  ["star-monica-bellucci", "star-monica-bellucci-nehr", "star-monica-bellucci-2009"],
+  ["star-aishwarya-rai", "star-aishwarya-rai-cannes"],
+  ["star-deepika-padukone", "star-deepika-padukone-cannes"],
+  ["star-lupita-nyongo", "star-lupita-nyongo-2026"],
+  ["star-penelope-cruz", "star-penelope-cruz-venice"],
 ];
 
 export const samePerson = (slug: string): string[] => SETS.find((set) => set.includes(slug)) ?? [];
