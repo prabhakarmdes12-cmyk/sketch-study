@@ -17,6 +17,8 @@ type TurnaroundDraft = {
   focus: string;
   landmarks: string[];
   watercolor: string[];
+  /** First pencil step, for sheets whose views do not share level lines. */
+  firstStep?: string;
 };
 
 const drafts: TurnaroundDraft[] = [
@@ -259,6 +261,7 @@ const drafts: TurnaroundDraft[] = [
     focus: "Only the tilt changes here. Look up and the brow, nose and mouth lines curve upwards; look down and they curve the other way.",
     landmarks: ["The ear sits low against the face when she looks up and high when she looks down", "The first view shows the underside of the jaw and the nostrils", "The last view is mostly hair, with the features packed close together"],
     watercolor: ["Skin: Raw Sienna + Rose, cooler under the jaw", "Hair: Burnt Umber + Ultramarine, with a lifted shine on the parting", "Top: Viridian + Payne's Grey, simple and flat"],
+    firstStep: "Draw each head as a ball with 2H, then curve the brow line up or down with the tilt",
   },
   {
     name: "tenzin", title: "Tenzin: Tibetan Chuba Turnaround",
@@ -363,6 +366,7 @@ const drafts: TurnaroundDraft[] = [
     focus: "Draw what you see, not what you know. From the feet, the soles are bigger than the head, so measure both before you draw anything else.",
     landmarks: ["The edges of the plinth run to a vanishing point and give you the perspective", "From the feet each form overlaps the one behind: feet, thighs, hips, chest, chin", "From behind the head the face is upside down and very short"],
     watercolor: ["Top: Alizarin Crimson + Burnt Umber", "Leggings: Payne's Grey, darker between the legs", "Plinth: bare paper on top, two greys on the sides"],
+    firstStep: "Draw each plinth as a box in perspective with 2H, then fit the figure on top",
   },
   {
     name: "aroha", title: "Aroha: Denim Jacket Turnaround",
@@ -426,7 +430,7 @@ const dimMap = dims as Record<string, number[]>;
 const FRAME_TAGS = { head: "head-turnaround", half: "half-body-turnaround", full: "full-body" };
 
 export function makeTurnaroundReferences() {
-  return drafts.map(({ name, view: [frame, lighting, difficulty], gender = "woman", senior, tags, focus, landmarks, watercolor, ...ref }) => {
+  return drafts.map(({ name, view: [frame, lighting, difficulty], gender = "woman", senior, tags, focus, landmarks, watercolor, firstStep = "Rule the shared level lines across the whole sheet with 2H", ...ref }) => {
     const file = `turn-${name}.jpg`;
     const [width, height] = dimMap[file] ?? [1280, 720];
     return {
@@ -448,7 +452,7 @@ export function makeTurnaroundReferences() {
       // Generated here, so there is no source page to link.
       creditUrl: null,
       featured: true,
-      notes: { focus, landmarks, pencil: ["Rule the shared level lines across the whole sheet with 2H", ...defaultNotes(lighting, "turnaround").pencil.slice(1)], watercolor },
+      notes: { focus, landmarks, pencil: [firstStep, ...defaultNotes(lighting, "turnaround").pencil.slice(1)], watercolor },
     };
   });
 }
