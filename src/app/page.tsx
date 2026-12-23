@@ -38,7 +38,7 @@ export default async function Home() {
   const favSet = new Set(favIds);
   const featured = all.filter((r) => r.featured).slice(0, 8);
   const total = all.length;
-  const tiles = CATEGORIES.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
+  const tiles = CATEGORIES.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
 
   return (
     <>

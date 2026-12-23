@@ -16,10 +16,8 @@ const HAND_CROPPED = ["cs2-hans-baldung-grien-portrait-of-a-man-google-art-proje
 const HEADERS = { "User-Agent": "GraphiteAndWash/1.0 (+https://github.com/prabhakarmdes12-cmyk/sketch-study)" };
 /** The Internet Archive needs the exact file inside each item. */
 const ARCHIVE_FILES: Record<string, string> = {
-  "horace-george-circa-1914": "Horace George circa 1914.jpg",
   romainebrooks1923: "SAAM-1966.49.1_2.jpg",
   "436532": "436532.jpg",
-  "clevelandart-1970.17-self-portrait": "1970.17_full.jpg",
 };
 
 async function get(url: string) {

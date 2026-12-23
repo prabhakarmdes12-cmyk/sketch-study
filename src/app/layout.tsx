@@ -96,7 +96,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="text-sm text-muted">
               <p className="label">Credits</p>
               <p>
-                Stock photographs via Pexels (photographers credited on each reference). Study models marked “AI-generated” were created for this atelier. Proportion canon after Andrew Loomis.
+                Stock photographs via Pexels (each reference links to its original page). Study models marked “AI-generated” were created for this atelier. Proportion canon after Andrew Loomis.
               </p>
             </div>
           </div>

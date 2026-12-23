@@ -93,7 +93,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
 
         {values.q === "soft-light-atelier" && (
           <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Soft-light atelier:</b> twelve face and half-figure studies cropped and gently colour-graded from Pexels-licensed photographs. Each reference credits its photographer and links to the original. These are edited stock photos, not AI-generated portraits or images from premium photography studios.
+            <b className="text-fg">Soft-light atelier:</b> twelve portraits and seated figures in window light and warm shadow. Eleven are Pexels photographs, each linked to its original page. One, seen through a teal curtain, is AI-generated and labelled.
           </div>
         )}
         {values.q === "interpreted-ai-study" && (
