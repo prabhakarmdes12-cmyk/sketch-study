@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   env: { REF_FILES: existsSync(refFolder) ? readdirSync(refFolder).join("\n") : "" },
   // Migrations are read from disk at runtime, so ship them with traced server bundles.
   outputFileTracingIncludes: { "/*": ["./drizzle/**/*"] },
+  // Without a database, the browser sends its saved work (no pictures) to have a page rendered.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
 };
 
 export default nextConfig;

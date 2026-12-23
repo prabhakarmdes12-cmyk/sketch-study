@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CircleAlert, ArrowRight, ExternalLink, ImagePlus, Loader2, ShieldCheck, Sparkles, X } from "lucide-react";
 import { generatePerchancePortrait, type PerchanceResult } from "@/lib/perchance-client";
 import { ANGLES, CATEGORIES, LIGHTINGS, SHOTS } from "@/lib/taxonomy";
+import { saveRequest } from "@/lib/browser-store";
 
 const IDEAS = [
   {
@@ -91,7 +92,7 @@ export default function PerchanceStudio() {
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/gallery/perchance", {
+      const response = await saveRequest("/api/gallery/perchance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

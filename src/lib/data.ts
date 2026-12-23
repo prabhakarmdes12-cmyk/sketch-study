@@ -1,17 +1,24 @@
 import { and, asc, desc, eq, ilike, isNotNull, ne, or, sql, type SQL } from "drizzle-orm";
-import { db } from "@/db";
+import { db as database } from "@/db";
 import { runMigrations } from "@/db/migrate";
 import { classPresets, favorites, images, practiceSessions, refs, studies, type PresetSegment, type RefRow, type StudyNotes, type StudyRubric } from "@/db/schema";
 import { hasImageFile, imagesFirst } from "./ref-files";
 import { seedRows } from "./seed-data";
 import { buildProfile, type Exposure, type PracticeProfile } from "./insights";
-import { RUBRIC, type RubricKey } from "./rubric";
+import { rubricTrends, summarizeDays, type RubricTrend } from "./journal-math";
 import { dayNumber, promptForDay, type RefLite } from "./taxonomy";
+
+/**
+ * The PostgreSQL side of the store. Pages reach it through openStore() and routes check `db` first,
+ * so nothing here runs without a database.
+ */
+const db = database as NonNullable<typeof database>;
 
 const g = globalThis as typeof globalThis & { __gwReady?: Promise<void> };
 
 /** Applies pending migrations and upserts the curated seed references (once per process). */
 export function ensureReady(): Promise<void> {
+  if (!database) return Promise.reject(new Error("No database is configured."));
   if (!g.__gwReady) {
     g.__gwReady = (async () => {
       await runMigrations();
@@ -191,11 +198,6 @@ export async function getDailyChallenge() {
 
 // ---------- Journal ----------
 
-function utcDay(offset = 0): string {
-  const d = new Date(Date.now() - offset * 86_400_000);
-  return d.toISOString().slice(0, 10);
-}
-
 export type JournalFilter = { ref?: string; drill?: string; angle?: string };
 
 function filterConds(f: JournalFilter): SQL | undefined {
@@ -265,22 +267,13 @@ export async function getEvolution(f: JournalFilter): Promise<JournalStudy[]> {
   return (await studiesWithRefs(f, 200)).reverse();
 }
 
-export type RubricTrend = { key: RubricKey; count: number; average: number; /** Last 5 scores minus everything before. */ change: number | null };
-
 export async function getRubricTrends(): Promise<RubricTrend[]> {
   await ensureReady();
   const [fromStudies, fromSessions] = await Promise.all([
     db.select({ rubric: studies.rubric, at: studies.createdAt }).from(studies).where(isNotNull(studies.rubric)).orderBy(desc(studies.createdAt)).limit(300),
     db.select({ rubric: practiceSessions.rubric, at: practiceSessions.createdAt }).from(practiceSessions).where(isNotNull(practiceSessions.rubric)).orderBy(desc(practiceSessions.createdAt)).limit(300),
   ]);
-  const rows = [...fromStudies, ...fromSessions].sort((a, b) => b.at.getTime() - a.at.getTime());
-  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
-  return RUBRIC.map(({ key }) => {
-    const scores = rows.map((r) => r.rubric?.[key]).filter((v): v is number => typeof v === "number");
-    const recent = scores.slice(0, 5);
-    const earlier = scores.slice(5);
-    return { key, count: scores.length, average: scores.length ? mean(scores) : 0, change: earlier.length ? mean(recent) - mean(earlier) : null };
-  });
+  return rubricTrends([...fromStudies, ...fromSessions]);
 }
 
 /** How often, and how well, each angle / lighting / subject has been practiced. */
@@ -365,16 +358,7 @@ export async function getJournal(filter: JournalFilter = {}) {
   `);
 
   const dayMap = new Map(daily.rows.map((r) => [r.day, Number(r.sec)]));
-  let streak = 0;
-  let offset = dayMap.has(utcDay(0)) ? 0 : 1;
-  while (dayMap.has(utcDay(offset))) {
-    streak++;
-    offset++;
-  }
-  const last28 = Array.from({ length: 28 }, (_, i) => {
-    const day = utcDay(27 - i);
-    return { day, sec: dayMap.get(day) ?? 0 };
-  });
+  const { streak, last28 } = summarizeDays(dayMap);
 
   const t = totals.rows[0] ?? { study_sec: 0, study_n: 0, sess_sec: 0, sess_n: 0, poses: 0 };
   return {
@@ -454,16 +438,12 @@ export type NewUpload = {
   creditUrl?: string | null;
 };
 
-export async function createUploadRef(u: NewUpload) {
-  await ensureReady();
-  const imageId = await storeImage(u.image, u.width, u.height);
-  const slug = slugify(u.title);
-  await db.insert(refs).values({
-    slug,
+/** Everything an uploaded reference stores apart from its picture. */
+export function uploadFields(u: NewUpload) {
+  return {
+    slug: slugify(u.title),
     title: u.title,
     description: u.description,
-    src: `/api/images/${imageId}`,
-    imageId,
     width: Math.round(u.width),
     height: Math.round(u.height),
     category: u.category,
@@ -480,8 +460,26 @@ export async function createUploadRef(u: NewUpload) {
     credit: u.credit?.trim().slice(0, 240) || "Your upload",
     creditUrl: u.creditUrl || null,
     source: "upload",
-  });
-  return slug;
+  };
+}
+
+export async function createUploadRef(u: NewUpload) {
+  await ensureReady();
+  const imageId = await storeImage(u.image, u.width, u.height);
+  const fields = uploadFields(u);
+  await db.insert(refs).values({ ...fields, src: `/api/images/${imageId}`, imageId });
+  return fields.slug;
+}
+
+/** The upload that already came from this source page, so an import isn't added twice. */
+export async function findUploadByCreditUrl(creditUrl: string): Promise<string | undefined> {
+  await ensureReady();
+  const [row] = await db
+    .select({ slug: refs.slug })
+    .from(refs)
+    .where(and(eq(refs.creditUrl, creditUrl), eq(refs.source, "upload")))
+    .limit(1);
+  return row?.slug;
 }
 
 export async function deleteUploadRef(id: number): Promise<boolean> {

@@ -33,6 +33,7 @@ import {
 import { ClassBuilder, NEW_CLASS, type ClassDraft } from "./studio/ClassBuilder";
 import PracticePlayer, { type DrawnPose, type QueueItem } from "./studio/PracticePlayer";
 import { RubricInput } from "./studio/Rubric";
+import { saveRequest } from "@/lib/browser-store";
 
 const ALL_CATEGORIES = SITTER_CATEGORIES.map((c) => c.value);
 const customId = (id: string) => (id.startsWith("custom-") ? Number(id.slice(7)) : undefined);
@@ -71,7 +72,7 @@ function SessionCritique({ sessionId, drill }: { sessionId: number; drill: Drill
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   async function submit() {
     setStatus("saving");
-    const res = await fetch("/api/sessions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: sessionId, rubric }) }).catch(() => null);
+    const res = await saveRequest("/api/sessions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: sessionId, rubric }) }).catch(() => null);
     setStatus(res?.ok ? "saved" : "error");
   }
   return (
@@ -209,7 +210,7 @@ export default function PracticeSession({
     async (list: DrawnPose[], session: Run) => {
       setSaved("saving");
       try {
-        const res = await fetch("/api/sessions", {
+        const res = await saveRequest("/api/sessions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -245,7 +246,7 @@ export default function PracticeSession({
     if (!id) return;
     setDeleting(true);
     setPresetError("");
-    const res = await fetch(`/api/presets?id=${id}`, { method: "DELETE" }).catch(() => null);
+    const res = await saveRequest(`/api/presets?id=${id}`, { method: "DELETE" }).catch(() => null);
     setDeleting(false);
     if (!res?.ok && res?.status !== 404) {
       setPresetError("We couldn’t delete this class because the server did not respond. Check your connection and try again.");
@@ -297,7 +298,7 @@ export default function PracticeSession({
             {saved === "saving" && <span className="text-muted">Saving…</span>}
             {saved === "error" && run && (
               <span role="alert" className="flex flex-wrap items-center gap-3 text-error">
-                We couldn’t save this session to your journal. The server did not respond.
+                We couldn’t save this session to your journal.
                 <button type="button" className="btn-outline" onClick={() => void save(drawn, run)}>
                   Save session again
                 </button>

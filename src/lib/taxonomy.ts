@@ -332,33 +332,83 @@ export function promptForDay(day: number): ChallengePrompt {
 
 // ---------- Default notes for uploaded references ----------
 
+type DefaultNotes = { landmarks: string[]; pencil: string[]; watercolor: string[] };
+
+const PORTRAIT_NOTES: DefaultNotes = {
+  landmarks: [
+    "Eyes sit near the halfway line of the head",
+    "Hairline–brow, brow–nose base, nose base–chin are roughly equal thirds",
+    "Ears sit between the brow line and the base of the nose",
+  ],
+  pencil: [
+    "Light construction with 2H, contours with HB",
+    "Map the shadow shapes with 2B as one connected mass",
+    "Push darks with 4B–6B only at the very end",
+  ],
+  watercolor: [
+    "First wash: dilute and warm, reserve the highlights",
+    "Second wash: midtones, wet-on-dry, slightly cooler",
+    "Third wash: darkest accents (eyes, nostrils, hair, cast shadows)",
+  ],
+};
+
+/** Where a subject needs different advice from a portrait. */
+const CATEGORY_NOTES: Record<string, Partial<DefaultNotes>> = {
+  figure: {
+    landmarks: [
+      "Find the line of action first: one curve through the whole pose",
+      "Check the plumb line from the pit of the neck to the supporting foot",
+      "Count head-lengths with the figure overlay (7.5–8 heads)",
+    ],
+    watercolor: [
+      "First wash: one light tone for skin and one for clothes, reserve the highlights",
+      "Second wash: join the shadows on body and cloth into one shape",
+      "Third wash: darkest accents (hair, deep folds, cast shadows)",
+    ],
+  },
+  hands: {
+    landmarks: [
+      "Seen from the back, the middle finger is about half the length of the hand",
+      "The knuckles lie on an arc, highest at the middle finger",
+      "The thumb grows from the wrist side of the palm and points its own way",
+    ],
+    pencil: [
+      "Palm as a block, thumb as a wedge, fingers as one mitten, all in 2H",
+      "Divide the fingers with HB, then mark every joint as a small curve",
+      "Shade the side planes with 2B and save 4B for the gaps between fingers",
+    ],
+    watercolor: [
+      "First wash: one warm, dilute tone over the whole hand",
+      "Second wash: cooler shadow on the side planes, with a little more rose at knuckles and fingertips",
+      "Third wash: dark accents only where fingers touch each other or an object",
+    ],
+  },
+  setting: {
+    landmarks: [
+      "Find the horizon first: it is at the height of the camera",
+      "Follow two receding edges to where they meet: that is the vanishing point",
+      "Mark how tall a standing person would be, so a figure can be added later",
+    ],
+    pencil: [
+      "Rule the horizon and the main edges with 2H",
+      "Give foreground, middle and distance one tone each with HB and 2B",
+      "Save 4B for doorways, gaps and the shadow under objects",
+    ],
+    watercolor: [
+      "First wash: sky or wall and ground, wet-into-wet, leaving the sunlit shapes white",
+      "Second wash: the big shadow shapes in one cool mix",
+      "Third wash: a few sharp darks in the foreground; leave the distance soft",
+    ],
+  },
+};
+
 export function defaultNotes(lighting: string, category: string) {
   const light = LIGHTINGS.find((l) => l.value === lighting);
-  const isFigure = category === "figure";
   return {
     focus: light
       ? `${light.label}: ${light.description} Squint to find the light family and the shadow family before drawing details.`
       : "Squint to separate the light family from the shadow family before drawing details.",
-    landmarks: isFigure
-      ? [
-          "Find the line of action first: one curve through the whole pose",
-          "Check the plumb line from the pit of the neck to the supporting foot",
-          "Count head-lengths with the figure overlay (7.5–8 heads)",
-        ]
-      : [
-          "Eyes sit near the halfway line of the head",
-          "Hairline–brow, brow–nose base, nose base–chin are roughly equal thirds",
-          "Ears sit between the brow line and the base of the nose",
-        ],
-    pencil: [
-      "Light construction with 2H, contours with HB",
-      "Map the shadow shapes with 2B as one connected mass",
-      "Push darks with 4B–6B only at the very end",
-    ],
-    watercolor: [
-      "First wash: dilute and warm, reserve the highlights",
-      "Second wash: midtones, wet-on-dry, slightly cooler",
-      "Third wash: darkest accents (eyes, nostrils, hair, cast shadows)",
-    ],
+    ...PORTRAIT_NOTES,
+    ...CATEGORY_NOTES[category],
   };
 }

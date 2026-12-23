@@ -273,6 +273,75 @@ function LightingPatterns() {
   );
 }
 
+/** Back of a left hand, built from a palm block, a thumb wedge and fingers in three sections. */
+function HandBlocks() {
+  const fingers = [
+    { x: 206, y: 181, turn: 9, length: 120, w: 25 },
+    { x: 179, y: 172, turn: 1, length: 134, w: 26 },
+    { x: 152, y: 178, turn: -7, length: 122, w: 25 },
+    { x: 128, y: 193, turn: -17, length: 95, w: 21 },
+  ];
+  /** Where a point on a finger ends up, measured from its knuckle, so the arcs pass through the joints. */
+  const at = (f: (typeof fingers)[number], part: number) => {
+    const a = (f.turn * Math.PI) / 180;
+    return [f.x + Math.sin(a) * f.length * part, f.y - Math.cos(a) * f.length * part];
+  };
+  /** A smooth curve through one joint of every finger (Catmull-Rom, written as Béziers). */
+  const arc = (part: number) => {
+    const p = fingers.map((f) => at(f, part));
+    const xy = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    return p.slice(1).reduce((d, end, i) => {
+      const start = p[i];
+      const before = p[i - 1] ?? start;
+      const after = p[i + 2] ?? end;
+      return `${d} C${xy(start[0] + (end[0] - before[0]) / 6, start[1] + (end[1] - before[1]) / 6)} ${xy(end[0] - (after[0] - start[0]) / 6, end[1] - (after[1] - start[1]) / 6)} ${xy(end[0], end[1])}`;
+    }, `M${xy(p[0][0], p[0][1])}`);
+  };
+  const sections = [
+    [0, 0.45],
+    [0.45, 0.76],
+    [0.76, 1],
+  ];
+  return (
+    <svg viewBox="0 0 400 350" className="w-full max-w-md" role="img" aria-label="Hand built from a palm block, a thumb wedge and fingers in three sections">
+      <path d="M138 300 L202 300 L206 342 L136 342 Z" fill={SKIN} stroke={INK} strokeWidth={1.2} />
+      <path d="M190 298 L238 236 L216 190 L190 220 Z" fill={SIENNA} fillOpacity={0.18} stroke={INK} strokeWidth={1.2} strokeLinejoin="round" />
+      <path d="M136 300 L204 300 L221 186 Q180 158 116 199 Z" fill={SKIN} stroke={INK} strokeWidth={1.5} strokeLinejoin="round" />
+      <g transform="translate(228 226) rotate(33)">
+        <rect x={-14} y={-46} width={28} height={50} rx={9} fill={SKIN} stroke={INK} strokeWidth={1.2} />
+        <rect x={-12} y={-82} width={24} height={38} rx={11} fill={SKIN} stroke={INK} strokeWidth={1.2} />
+      </g>
+      {fingers.map((f) => (
+        <g key={f.x} transform={`translate(${f.x} ${f.y}) rotate(${f.turn})`}>
+          {sections.map(([from, to], i) => {
+            const w = f.w - i * 2.5;
+            return <rect key={from} x={-w / 2} y={-f.length * to} width={w} height={f.length * (to - from)} rx={i === 2 ? 9 : 5} fill={SKIN} stroke={INK} strokeWidth={1.2} />;
+          })}
+        </g>
+      ))}
+      {[0, 0.45, 0.76].map((part) => (
+        <path key={part} d={arc(part)} fill="none" stroke={part === 0 ? SIENNA : OCHRE} strokeWidth={part === 0 ? 2.2 : 1.4} strokeDasharray={part === 0 ? undefined : "4 3"} strokeLinejoin="round" />
+      ))}
+      <g stroke={OCHRE} strokeWidth={1}>
+        <path d="M58 38 H72 M65 38 V300 M58 172 H72 M58 300 H72" fill="none" />
+      </g>
+      <g style={label}>
+        <text x={40} y={109}>½</text>
+        <text x={40} y={240}>½</text>
+        <text x={262} y={66}>Three sections,</text>
+        <text x={262} y={80}>each one shorter</text>
+        <text x={290} y={128}>Joints on arcs</text>
+        <text x={290} y={196}>Thumb: its own</text>
+        <text x={290} y={210}>direction</text>
+        <text x={250} y={268}>Thumb wedge</text>
+        <text x={150} y={250}>Palm block</text>
+        <text x={218} y={330}>Wrist</text>
+      </g>
+      <path d="M286 124 L232 130 M246 262 L222 246" stroke={INK} strokeWidth={0.6} />
+    </svg>
+  );
+}
+
 function ValueScale() {
   const grays = ["#fafafa", "#dcdcdc", "#c0c0c0", "#a4a4a4", "#888888", "#6b6b6b", "#505050", "#353535", "#1a1a1a"];
   return (
@@ -371,6 +440,7 @@ const CAPTIONS: Record<DiagramKey, string> = {
   "three-quarter": "In a turned head the center line follows the form and horizontal guides become curves.",
   "figure-8": "The idealized 8-head figure. Real adults average 7–7½ heads, but the landmarks keep the same order.",
   contrapposto: "Weight on one leg: hips tilt up on the standing side, shoulders tilt the opposite way.",
+  "hand-blocks": "Back of the hand. The knuckles sit halfway between wrist and middle fingertip, and every row of joints lies on an arc.",
   "value-scale": "A 9-step value scale. Squint to sort every area into the light or the shadow family.",
   "form-sphere": "The anatomy of light on a form, from highlight to cast shadow.",
   "lighting-patterns": "Classic portrait lighting patterns, recognized by the shape of the shadows.",
@@ -386,6 +456,7 @@ export function Diagram({ k }: { k: DiagramKey }) {
     "three-quarter": <ThreeQuarter />,
     "figure-8": <FigureEight />,
     contrapposto: <Contrapposto />,
+    "hand-blocks": <HandBlocks />,
     "value-scale": <ValueScale />,
     "form-sphere": <FormSphere />,
     "lighting-patterns": <LightingPatterns />,

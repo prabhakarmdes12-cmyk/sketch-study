@@ -1,4 +1,6 @@
+import { db } from "@/db";
 import type { PresetSegment } from "@/db/schema";
+import { saveInBrowser } from "@/lib/browser-response";
 import { createClassPreset, deleteClassPreset, updateClassPreset, type NewClassPreset } from "@/lib/data";
 import { CLASS_PHASES } from "@/lib/taxonomy";
 
@@ -52,6 +54,7 @@ async function save(req: Request, update: boolean) {
   if (update && id === null) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
   const preset = parsePreset(body);
   if (typeof preset === "string") return Response.json({ error: preset }, { status: 400 });
+  if (!db) return saveInBrowser({ type: "save-preset", id, preset });
   try {
     const row = id === null ? await createClassPreset(preset) : await updateClassPreset(id, preset);
     return row ? Response.json({ preset: row }) : Response.json({ error: "That class no longer exists." }, { status: 404 });
@@ -67,5 +70,6 @@ export const PUT = (req: Request) => save(req, true);
 export async function DELETE(req: Request) {
   const id = whole(new URL(req.url).searchParams.get("id"), 1, 2 ** 31 - 1);
   if (id === null) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
+  if (!db) return saveInBrowser({ type: "delete-preset", id });
   return (await deleteClassPreset(id)) ? Response.json({ ok: true }) : Response.json({ error: "This class was already deleted. Reload the page to update the list." }, { status: 404 });
 }

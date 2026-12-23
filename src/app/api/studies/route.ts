@@ -1,3 +1,5 @@
+import { db } from "@/db";
+import { dataUrl, saveInBrowser } from "@/lib/browser-response";
 import { createStudy, deleteStudy, parseDataUrl } from "@/lib/data";
 import { getDrill } from "@/lib/drills";
 import { cleanRubric, rubricAverage } from "@/lib/rubric";
@@ -29,8 +31,10 @@ export async function POST(req: Request) {
     image = { ...parsed, width: Number(body.imageWidth) || 0, height: Number(body.imageHeight) || 0 };
   }
 
+  const study = { refId, medium, studyType, durationSec, rating, rubric, drillId, notes };
+  if (!db) return saveInBrowser({ type: "add-study", study, image: image && dataUrl(image) });
   try {
-    const id = await createStudy({ refId, medium, studyType, durationSec, rating, rubric, drillId, notes, image });
+    const id = await createStudy({ ...study, image });
     return Response.json({ id });
   } catch (err) {
     console.error("study save failed", err);
@@ -41,6 +45,7 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   const id = Number(new URL(req.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
+  if (!db) return saveInBrowser({ type: "delete-study", id });
   const ok = await deleteStudy(id);
   return ok ? Response.json({ ok: true }) : Response.json({ error: "This study was already deleted. Reload the page to update your journal." }, { status: 404 });
 }

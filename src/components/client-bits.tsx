@@ -15,33 +15,40 @@ import {
 } from "@/lib/taxonomy";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { errorPulse } from "@/lib/feedback";
+import { saveRequest } from "@/lib/browser-store";
 
 // ---------- Favorite toggle ----------
 
 export function FavoriteButton({ refId, initial }: { refId: number; initial: boolean }) {
   const [fav, setFav] = useState(initial);
+  // Saved work kept in the browser arrives after the first render.
+  const [known, setKnown] = useState(initial);
+  if (known !== initial) {
+    setKnown(initial);
+    setFav(initial);
+  }
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
 
   async function toggle() {
     const before = fav;
     setBusy(true);
-    setFailed(false);
+    setError("");
     setFav(!before);
-    const res = await fetch("/api/favorites", {
+    const res = await saveRequest("/api/favorites", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refId }),
     }).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { favorite?: boolean } | null;
+    const data = (await res?.json().catch(() => null)) as { favorite?: boolean; error?: string } | null;
     setBusy(false);
     if (res?.ok && typeof data?.favorite === "boolean") {
       setFav(data.favorite);
       router.refresh();
     } else {
       setFav(before);
-      setFailed(true);
+      setError(data?.error ?? "We couldn’t update your favorites. Check your connection and try again.");
       errorPulse();
     }
   }
@@ -52,9 +59,9 @@ export function FavoriteButton({ refId, initial }: { refId: number; initial: boo
         <Heart className={`h-4 w-4 ${fav ? "fill-rose" : ""}`} />
         {fav ? "Favorited" : "Favorite"}
       </button>
-      {failed && (
+      {error && (
         <span role="alert" className="text-xs text-error">
-          We couldn’t update your favorites. Check your connection and try again.
+          {error}
         </span>
       )}
     </>
@@ -85,7 +92,7 @@ export function DeleteButton({
   async function remove() {
     setBusy(true);
     setError("");
-    const res = await fetch(url, { method: "DELETE" }).catch(() => null);
+    const res = await saveRequest(url, { method: "DELETE" }).catch(() => null);
     setBusy(false);
     // A 404 means it is already gone, which is what was asked for.
     if (!res?.ok && res?.status !== 404) {
