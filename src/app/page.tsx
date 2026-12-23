@@ -18,7 +18,7 @@ import {
 import { RefCard, RefImage } from "@/components/ui";
 import { getCategoryCounts, getDailyChallenge, getFavoriteIds, listRefs } from "@/lib/data";
 import { GUIDES } from "@/lib/guides";
-import { CATEGORIES, CLASS_PRESETS, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
+import { CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,7 @@ export default async function Home() {
   const favSet = new Set(favIds);
   const featured = all.filter((r) => r.featured).slice(0, 8);
   const total = all.length;
-  const tiles = CATEGORIES.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
+  const tiles = SITTER_CATEGORIES.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
 
   return (
     <>

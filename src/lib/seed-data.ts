@@ -6,6 +6,7 @@ import { makeMastersReferences } from "./masters-ref-seeds";
 import { makeDiverseReferences } from "./diverse-ref-seeds";
 import { makeReplacementReferences } from "./replacement-ref-seeds";
 import { makeInterpretationReferences } from "./interpretation-seeds";
+import { makeMyPickReferences } from "./my-pick-seeds";
 import { makePaintedPoseReferences } from "./painted-pose-seeds";
 import { makeRareArchiveReferences } from "./rare-archive-seeds";
 import { makeShowpieceReferences } from "./showpiece-seeds";
@@ -891,7 +892,7 @@ const paletteMap = palettes as Record<string, string[]>;
 const dimMap = dims as Record<string, number[]>;
 
 export function seedRows() {
-  const rows = [...SEED_REFS, ...makeExtendedReferences(), ...makeMastersReferences(), ...makeDiverseReferences(), ...makeReplacementReferences(), ...makeInterpretationReferences(), ...makeRareArchiveReferences(), ...makePaintedPoseReferences(), ...makeShowpieceReferences(), ...makeWorldFaceReferences(), ...makeTurnaroundReferences()].map((r, i) => ({
+  const rows = [...SEED_REFS, ...makeExtendedReferences(), ...makeMastersReferences(), ...makeDiverseReferences(), ...makeReplacementReferences(), ...makeInterpretationReferences(), ...makeRareArchiveReferences(), ...makePaintedPoseReferences(), ...makeShowpieceReferences(), ...makeWorldFaceReferences(), ...makeTurnaroundReferences(), ...makeMyPickReferences()].map((r, i) => ({
     slug: r.slug,
     title: r.title,
     description: r.description,

@@ -13,6 +13,7 @@ import { rubricAverage } from "@/lib/rubric";
 import {
   ANGLES,
   CATEGORIES,
+  SITTER_CATEGORIES,
   CLASS_PHASES,
   CLASS_PRESETS,
   FIXED_INTERVALS,
@@ -33,7 +34,7 @@ import { ClassBuilder, NEW_CLASS, type ClassDraft } from "./studio/ClassBuilder"
 import PracticePlayer, { type DrawnPose, type QueueItem } from "./studio/PracticePlayer";
 import { RubricInput } from "./studio/Rubric";
 
-const ALL_CATEGORIES = CATEGORIES.map((c) => c.value);
+const ALL_CATEGORIES = SITTER_CATEGORIES.map((c) => c.value);
 const customId = (id: string) => (id.startsWith("custom-") ? Number(id.slice(7)) : undefined);
 
 function shuffle<T>(arr: T[]): T[] {

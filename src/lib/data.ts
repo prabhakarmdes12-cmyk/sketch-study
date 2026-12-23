@@ -183,7 +183,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
 
 export async function getDailyChallenge() {
   await ensureReady();
-  const pool = (await db.select().from(refs).where(eq(refs.source, "seed")).orderBy(asc(refs.sortOrder))).filter(hasImageFile);
+  const pool = (await db.select().from(refs).where(and(eq(refs.source, "seed"), ne(refs.category, "setting"))).orderBy(asc(refs.sortOrder))).filter(hasImageFile);
   const day = dayNumber();
   const ref = pool.length ? pool[(day * 5 + 3) % pool.length] : undefined;
   return { ref, prompt: promptForDay(day) };
