@@ -1,5 +1,6 @@
 import dims from "./ref-dims.json";
 import { pickedStars } from "./art-director-seeds";
+import { indianModels, indianStars, lightModels } from "./muse-seeds";
 import { defaultNotes } from "./taxonomy";
 import { uncommonModels } from "./uncommon-model-seeds";
 import { uncommonStars } from "./uncommon-star-seeds";
@@ -647,7 +648,8 @@ export function makeWorldFaceReferences() {
   const drafts = [
     ...stars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
     ...pickedStars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
-    ...models.map((d) => ({ ...d, shared: ["world-face", "model"] })),
+    ...indianStars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
+    ...[...models, ...indianModels, ...lightModels].map((d) => ({ ...d, shared: ["world-face", "model"] })),
     ...uncommonModels.map((d) => ({ ...d, shared: ["uncommon-face", "model"] })),
     ...uncommonStars.map((d) => ({ ...d, shared: ["uncommon-face", "likeness"] })),
   ];

@@ -239,14 +239,14 @@ export const stars: FaceDraft[] = [
   {
     ...commons("deepika-padukone", "Deepika Padukone promoting RACE 2 on NACH BALIYE 5.jpg", "Bollywood Hungama, 2013 · CC BY 3.0"), title: "Deepika Padukone, 2013", featured: true,
     description: "The Indian actress and former model smiles in an embroidered outfit with green drop earrings.",
-    view: ["head-shoulders", "front", "soft-studio", "beginner"], tags: ["actress", "india", "bollywood", "2010s", "smile", "earrings", "dimples"],
+    view: ["head-shoulders", "front", "soft-studio", "beginner"], tags: ["india-portrait", "actress", "india", "bollywood", "2010s", "smile", "earrings", "dimples"],
     focus: "Flat front light hides the form, so use colour. Warm the cheeks and cool the sides of the face a little.",
     landmarks: ["Creases mark both ends of the smile", "The earrings hang below the jaw corner", "The hair is swept back off the forehead"],
   },
   {
     ...commons("aishwarya-rai", "Aishwarya Rai Cannes 2014.jpg", "Georges Biard, 2014 · CC BY-SA 3.0"), title: "Aishwarya Rai, Cannes, 2014", adult: true, featured: true,
     description: "The Indian actress and former Miss World looks up into the sun with pale eyes and coral-red lips.",
-    view: ["close-up", "three-quarter", "hard-sun", "intermediate"], tags: ["actress", "india", "bollywood", "2010s", "looking-up", "light-eyes", "red-lips"],
+    view: ["close-up", "three-quarter", "hard-sun", "intermediate"], tags: ["india-portrait", "actress", "india", "bollywood", "2010s", "looking-up", "light-eyes", "red-lips"],
     focus: "The eyes and lips are the only strong colours. Keep the skin pale and warm so they ring out.",
     landmarks: ["The head tilts back and to one side", "The lit cheek is almost white", "Curls make a dark frame"],
   },

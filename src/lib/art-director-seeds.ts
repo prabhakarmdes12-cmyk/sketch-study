@@ -90,14 +90,14 @@ export const pickedStars: FaceDraft[] = picked([
   {
     ...commons("deepika-padukone-cannes", "Deepika Padukone Cannes 2018.jpg", "Georges Biard, 2018 · CC BY-SA 3.0"), title: "Deepika Padukone, Cannes, 2018", adult: true, featured: true,
     description: "She smiles in bright daylight, with long side-swept waves, a square earring and white lace.",
-    view: ["half-body", "three-quarter", "window", "intermediate"], tags: ["actress", "india", "2010s", "long-hair", "waves", "smile", "white-lace"],
+    view: ["half-body", "three-quarter", "window", "intermediate"], tags: ["india-portrait", "actress", "india", "2010s", "long-hair", "waves", "smile", "white-lace"],
     focus: "A smile lifts the cheeks and narrows the eyes. Draw the cheek shapes first, then fit the eyes above them.",
     landmarks: ["Hair falls forward on one side and is tucked back on the other", "The earring hangs level with the mouth", "The lace holds its own pattern even where it turns into shade"],
   },
   {
     ...commons("aishwarya-rai-cannes", "Aishwarya Rai Cannes 2017.jpg", "Georges Biard, 2017 · CC BY-SA 3.0"), title: "Aishwarya Rai in Pale Blue, Cannes, 2017", adult: true, featured: true,
     description: "One hand rests at her neck above an ice-blue, off-shoulder gown on the red carpet.",
-    view: ["half-body", "front", "hard-sun", "advanced"], tags: ["actress", "india", "2010s", "blue", "gown", "long-hair", "hand-at-neck"],
+    view: ["half-body", "front", "hard-sun", "advanced"], tags: ["india-portrait", "actress", "india", "2010s", "blue", "gown", "long-hair", "hand-at-neck"],
     focus: "The bent arm crosses in front of the body. Draw the forearm as a tube that comes towards you, and keep the elbow the nearest point.",
     landmarks: ["Raised hand, chin and far shoulder make a triangle", "The hair is one dark mass behind both cheeks", "Cool blue cloth reflects up under the arm"],
   },

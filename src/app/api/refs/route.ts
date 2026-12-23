@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { saveInBrowser, saveUpload } from "@/lib/browser-response";
 import { deleteUploadRef, parseDataUrl } from "@/lib/data";
 import { prepareStudyImage } from "@/lib/image-import";
+import { isShared } from "@/lib/store";
 import {
   AGE_GROUPS,
   ANGLES,
@@ -11,6 +12,7 @@ import {
   GENDERS,
   LIGHTINGS,
   MEDIUMS,
+  PRIVATE_SOURCE,
   SHOTS,
   SOURCE_TYPES,
   defaultNotes,
@@ -50,6 +52,7 @@ function sourceCredit(sourceType: string, creator: string, licenseLabel: string)
     case "midjourney": return `Midjourney · created by ${creator || "the uploader"}`;
     case "leonardo": return `Leonardo AI · created by ${creator || "the uploader"}`;
     case "open-license": return `${creator} · ${licenseLabel}`;
+    case PRIVATE_SOURCE.value: return `${creator} · private study copy`;
     case "permission": return `${creator || "Rights holder"} · used with permission`;
     default: return creator ? `Photo by ${creator}` : "Your photograph";
   }
@@ -69,7 +72,11 @@ export async function POST(req: Request) {
   const pick = (opts: typeof CATEGORIES, v: unknown, fallback: string) => isOption(opts, v) ? v : fallback;
   const category = pick(CATEGORIES, body.category, "face");
   const lighting = pick(LIGHTINGS, body.lighting, "soft-studio");
-  const sourceType = pick(SOURCE_TYPES, body.sourceType, "own-photo");
+  const isPrivate = body.sourceType === PRIVATE_SOURCE.value;
+  if (isPrivate && isShared()) {
+    return Response.json({ error: "Everyone can see uploads on this site, so it can’t keep a private copy of someone else’s picture." }, { status: 400 });
+  }
+  const sourceType = isPrivate ? PRIVATE_SOURCE.value : pick(SOURCE_TYPES, body.sourceType, "own-photo");
   const creator = typeof body.creator === "string" ? body.creator.trim().slice(0, 100) : "";
   const licenseLabel = typeof body.licenseLabel === "string" ? body.licenseLabel.trim().slice(0, 80) : "";
   const defaults = defaultNotes(lighting, category);
@@ -85,6 +92,9 @@ export async function POST(req: Request) {
     const creditUrl = sourceType === "own-photo" ? null : safeSourceUrl(body.sourceUrl);
     if (sourceType === "open-license" && (!creator || !licenseLabel || !creditUrl)) {
       return Response.json({ error: "Open-licensed images need the creator, license name and source page URL." }, { status: 400 });
+    }
+    if (isPrivate && !creator) {
+      return Response.json({ error: "Name the photographer or artist, so you can find the original again." }, { status: 400 });
     }
     if (sourceType === "permission" && !creator) {
       return Response.json({ error: "Name the photographer or rights holder who gave permission." }, { status: 400 });

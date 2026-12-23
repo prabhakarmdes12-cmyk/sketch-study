@@ -11,6 +11,7 @@ const SETS: string[][] = [
   ["star-aishwarya-rai", "star-aishwarya-rai-cannes"],
   ["star-deepika-padukone", "star-deepika-padukone-cannes"],
   ["star-lupita-nyongo", "star-lupita-nyongo-2026"],
+  ["world-gold-nath-teal", "india-pearl-nath-dark-leaves"],
   ["star-penelope-cruz", "star-penelope-cruz-venice"],
 ];
 

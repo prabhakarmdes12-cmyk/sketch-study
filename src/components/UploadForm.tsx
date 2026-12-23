@@ -2,8 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
-import { Camera, CircleAlert, ImagePlus, Loader2, Sparkles } from "lucide-react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
+import { Camera, CircleAlert, Crop, ImagePlus, Loader2, Sparkles } from "lucide-react";
 import { kmeansPalette } from "@/lib/colors";
 import {
   AGE_GROUPS,
@@ -13,12 +13,14 @@ import {
   GENDERS,
   LIGHTINGS,
   MEDIUMS,
+  PRIVATE_SOURCE,
   SHOTS,
   SOURCE_TYPES,
   type Option,
 } from "@/lib/taxonomy";
 import { errorPulse } from "@/lib/feedback";
-import { fileToJpeg, readPixels } from "./client-bits";
+import { CropTool, WHOLE, type CropArea } from "./CropTool";
+import { cropToJpeg, fileToJpeg, readPixels } from "./client-bits";
 import { saveRequest } from "@/lib/browser-store";
 
 type Prepared = { dataUrl: string; width: number; height: number; palette: string[] };
@@ -40,6 +42,8 @@ function Select({ label, value, onChange, options }: { label: string; value: str
 
 const UPLOAD_FAILED = "We couldn’t add this image because the server did not respond. Your details are still here. Check your connection and try again.";
 
+const PRIVATE_FIRST = [PRIVATE_SOURCE, ...SOURCE_TYPES];
+
 const lines = (s: string) =>
   s
     .split("\n")
@@ -48,7 +52,12 @@ const lines = (s: string) =>
 
 export default function UploadForm({ shared }: { shared: boolean }) {
   const router = useRouter();
+  const sources = shared ? SOURCE_TYPES : PRIVATE_FIRST;
   const [img, setImg] = useState<Prepared | null>(null);
+  // The picture before cropping. It stays on this device.
+  const [whole, setWhole] = useState<{ dataUrl: string; width: number; height: number } | null>(null);
+  const [area, setArea] = useState<CropArea>(WHOLE);
+  const [cropping, setCropping] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [title, setTitle] = useState("");
@@ -75,14 +84,46 @@ export default function UploadForm({ shared }: { shared: boolean }) {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("source");
-    if (!requested || !SOURCE_TYPES.some((o) => o.value === requested)) return;
+    if (!requested || !sources.some((o) => o.value === requested)) return;
     const timer = window.setTimeout(() => setSourceType(requested), 0);
     return () => window.clearTimeout(timer);
+  }, [sources]);
+
+  const paste = useEffectEvent((e: ClipboardEvent) => {
+    const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+    if (!file) return;
+    e.preventDefault();
+    void prepare(file);
+  });
+  useEffect(() => {
+    const listen = (e: ClipboardEvent) => paste(e);
+    window.addEventListener("paste", listen);
+    return () => window.removeEventListener("paste", listen);
   }, []);
 
   function fail(text: string) {
     setError(text);
     errorPulse();
+  }
+
+  /** Makes the picture that will be saved from the chosen part of the original. */
+  async function take(original: { dataUrl: string; width: number; height: number }, part: CropArea) {
+    const cut = await cropToJpeg(original.dataUrl, part);
+    const px = await readPixels(cut.dataUrl, 200);
+    setImg({ ...cut, palette: kmeansPalette(px.data, 7, 1) });
+    setWhole(original);
+    setArea(part);
+    return cut;
+  }
+
+  async function crop(part: CropArea) {
+    if (!whole) return;
+    try {
+      await take(whole, part);
+      setCropping(false);
+    } catch {
+      fail("We couldn’t crop this picture. Choose the file again and retry.");
+    }
   }
 
   async function prepare(file: File | undefined) {
@@ -94,9 +135,9 @@ export default function UploadForm({ shared }: { shared: boolean }) {
     setError(null);
     setPreparing(true);
     try {
-      const j = await fileToJpeg(file, 1800, 0.88);
-      const px = await readPixels(j.dataUrl, 200);
-      setImg({ ...j, palette: kmeansPalette(px.data, 7, 1) });
+      const original = await fileToJpeg(file, 3000, 0.92);
+      const j = await take(original, WHOLE);
+      setCropping(false);
       if (!title) setTitle(file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 80));
       const ratio = j.width / j.height;
       if (ratio > 0.95 && ratio < 1.05) setShot("sheet");
@@ -153,12 +194,15 @@ export default function UploadForm({ shared }: { shared: boolean }) {
     }
   }
 
+  const needsCreator = sourceType === "open-license" || sourceType === "permission" || sourceType === PRIVATE_SOURCE.value;
   const lightingInfo = LIGHTINGS.find((l) => l.value === lighting);
 
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
       <div className="space-y-3">
+        {cropping && whole && <CropTool src={whole.dataUrl} width={whole.width} height={whole.height} start={area} onDone={(part) => void crop(part)} onCancel={() => setCropping(false)} />}
         <label
+          hidden={cropping}
           onDragOver={(e) => {
             e.preventDefault();
             setDragOver(true);
@@ -181,12 +225,17 @@ export default function UploadForm({ shared }: { shared: boolean }) {
             <>
               <ImagePlus className="h-10 w-10 text-brand-ink" />
               <p className="mt-3 font-display text-xl">Add a reference image</p>
-              <p className="mt-1 text-sm text-muted">Drop a file here or choose one from your photos. JPEG, PNG or WebP, resized to 1800 px in your browser.</p>
+              <p className="mt-1 text-sm text-muted">Drop a file here, paste a copied picture, or choose one from your photos. You can crop it next. JPEG, PNG or WebP, resized to 1800 px in your browser.</p>
             </>
           )}
           <input type="file" accept="image/*" aria-label="Choose a reference image" className="sr-only" onChange={(e) => void prepare(e.target.files?.[0])} />
         </label>
         <div className="flex flex-wrap gap-2">
+          {img && !cropping && (
+            <button type="button" className="btn-primary w-full" onClick={() => setCropping(true)}>
+              <Crop className="h-4 w-4" /> Crop the picture
+            </button>
+          )}
           <label className="btn-outline flex-1 cursor-pointer">
             <Camera className="h-4 w-4" /> Use camera
             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void prepare(e.target.files?.[0])} />
@@ -212,7 +261,11 @@ export default function UploadForm({ shared }: { shared: boolean }) {
           </div>
         )}
         <p className="text-xs leading-relaxed text-muted">
-          Upload only an image you made, generated yourself under its service terms, or have the right to {shared ? <b>republish</b> : "use"}. {shared ? "Every visitor can see it." : "It is saved in this browser, where only you can see it."} Public AI galleries and search results are not automatically royalty-free.
+          {shared ? (
+            <>Upload only an image you made, generated yourself under its service terms, or have the right to <b>republish</b>. Every visitor can see it. Public AI galleries and search results are not automatically royalty-free.</>
+          ) : (
+            <>It is saved in this browser, where only you can see it. That makes this the place for pictures you saved from Instagram, Pinterest or DeviantArt to practise from. Pick “{PRIVATE_SOURCE.label}” as the source and name the artist.</>
+          )}
         </p>
       </div>
 
@@ -257,14 +310,14 @@ export default function UploadForm({ shared }: { shared: boolean }) {
 
         <div className="space-y-3 border-t border-fg/10 pt-4">
           <div className="flex items-end justify-between gap-2">
-            <div><p className="font-display text-lg">Source &amp; credit</p><p className="text-xs text-muted">People can see these details beside your study reference.</p></div>
+            <div><p className="font-display text-lg">Source &amp; credit</p><p className="text-xs text-muted">{shared ? "People can see these details beside your study reference." : "Shown beside your study reference, so you can find the original again."}</p></div>
             <a href="/sources" className="shrink-0 text-xs font-semibold text-brand-ink underline">Source guide</a>
           </div>
-          <Select label="Where did this image come from?" value={sourceType} onChange={setSourceType} options={SOURCE_TYPES} />
+          <Select label="Where did this image come from?" value={sourceType} onChange={setSourceType} options={sources} />
           <div className="grid gap-3 sm:grid-cols-2">
             <label>
-              <span className="label">Creator {sourceType === "open-license" || sourceType === "permission" ? "*" : "(optional)"}</span>
-              <input className="field" value={creator} onChange={(e) => setCreator(e.target.value)} maxLength={100} placeholder={sourceType === "own-photo" ? "Your name or artist credit" : "Photographer / creator name"} required={sourceType === "open-license" || sourceType === "permission"} />
+              <span className="label">Creator {needsCreator ? "*" : "(optional)"}</span>
+              <input className="field" value={creator} onChange={(e) => setCreator(e.target.value)} maxLength={100} placeholder={sourceType === "own-photo" ? "Your name or artist credit" : "Photographer / creator name"} required={needsCreator} />
             </label>
             {sourceType === "open-license" && (
               <label>
@@ -306,14 +359,18 @@ export default function UploadForm({ shared }: { shared: boolean }) {
 
         <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs leading-relaxed text-muted">
           <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} className="mt-0.5" required />
-          <span>I created this image or have the rights and permissions needed to {shared ? "share it in a public study library" : "use it for my studies"}. I will not upload someone else&apos;s public-gallery image without permission or imply a sitter endorses this site.</span>
+          <span>
+            {sourceType === PRIVATE_SOURCE.value
+              ? "This is someone else’s picture. I am keeping it in this browser for my own practice, and I won’t publish or sell the picture or a copy of it without the artist’s permission."
+              : <>I created this image or have the rights and permissions needed to {shared ? "share it in a public study library" : "use it for my studies"}. I will not upload someone else&apos;s public-gallery image without permission or imply a sitter endorses this site.</>}
+          </span>
         </label>
         {error && (
           <p role="alert" className="notice-error">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {error}
           </p>
         )}
-        <button type="submit" className="btn-primary min-h-14 w-full text-base" disabled={saving || preparing || !img || !rightsConfirmed}>
+        <button type="submit" className="btn-primary min-h-14 w-full text-base" disabled={saving || preparing || cropping || !img || !rightsConfirmed}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
           {saving ? "Uploading…" : "Add to library & open study"}
         </button>
