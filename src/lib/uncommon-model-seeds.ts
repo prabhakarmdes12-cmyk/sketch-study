@@ -561,14 +561,14 @@ export const uncommonModels: FaceDraft[] = [
   {
     ...commons("shrishti-munka", "Actress Shrishti Munka.jpg", "Cenudiwedi007 · CC BY-SA 4.0"), title: "Shrishti Munka",
     description: "The Indian actress smiles over her shoulder in a beige wrap, with long black hair on a black ground.",
-    view: ["half-body", "three-quarter", "soft-studio", "beginner"], tags: ["india", "actress", "long-hair", "over-shoulder", "black-background", "likeness"],
+    view: ["half-body", "three-quarter", "soft-studio", "beginner"], tags: ["india-portrait", "india", "actress", "long-hair", "over-shoulder", "black-background", "likeness"],
     focus: "Black hair on black: a thin line of light at the crown is enough to separate them.",
     landmarks: ["The chin lifts towards the light", "The hair falls straight down the back", "The bow ends the line of the wrap"],
   },
   {
     ...commons("arundati", "MUA-Sunita-Kamble-Model-Arundati-1-DCE (48938450573).jpg", "Rebeloma Official · CC BY 2.0"), title: "Arundati in Bridal Red", featured: true,
     description: "The model Arundati in a red and gold sari, with a forehead jewel, nath and stacked bangles.",
-    view: ["half-body", "front", "window", "advanced"], tags: ["india", "sari", "bride", "nath", "jewelry", "likeness"],
+    view: ["half-body", "front", "window", "advanced"], tags: ["india-portrait", "india", "sari", "bride", "nath", "jewelry", "likeness"],
     focus: "Place each piece of jewellery on the centre line first. The pattern can wait.",
     landmarks: ["The forehead jewel, nose and necklace line up", "The hands fold at the waist", "The sleeve border circles the arm"],
   },

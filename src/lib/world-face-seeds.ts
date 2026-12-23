@@ -1,11 +1,13 @@
 import dims from "./ref-dims.json";
+import { pickedStars } from "./art-director-seeds";
+import { indianModels, indianStars, lightModels } from "./muse-seeds";
 import { defaultNotes } from "./taxonomy";
 import { uncommonModels } from "./uncommon-model-seeds";
 import { uncommonStars } from "./uncommon-star-seeds";
 import { stars } from "./world-star-seeds";
 
 /**
- * World faces: one portrait each of more than 100 different women, from 1910s stage stars
+ * World faces: portraits of more than 100 different women, from 1910s stage stars
  * to models today. Every picture is free to use: public domain, Creative Commons or the
  * Pexels License. Creative Commons credits name the author and licence, and creditUrl opens
  * the page that states it. The files here are resized copies.
@@ -645,7 +647,9 @@ function licenceTags(credit: string) {
 export function makeWorldFaceReferences() {
   const drafts = [
     ...stars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
-    ...models.map((d) => ({ ...d, shared: ["world-face", "model"] })),
+    ...pickedStars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
+    ...indianStars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
+    ...[...models, ...indianModels, ...lightModels].map((d) => ({ ...d, shared: ["world-face", "model"] })),
     ...uncommonModels.map((d) => ({ ...d, shared: ["uncommon-face", "model"] })),
     ...uncommonStars.map((d) => ({ ...d, shared: ["uncommon-face", "likeness"] })),
   ];

@@ -423,6 +423,20 @@ export async function fileToJpeg(file: File, maxDim = 1600, quality = 0.86) {
   }
 }
 
+/** Cuts part of a picture out (the area is in percent) as a JPEG data URL no larger than `maxDim`. */
+export async function cropToJpeg(src: string, area: { x: number; y: number; w: number; h: number }, maxDim = 1800, quality = 0.88) {
+  const img = await loadImg(src);
+  const [w, h] = [(img.naturalWidth * area.w) / 100, (img.naturalHeight * area.h) / 100];
+  const scale = Math.min(1, maxDim / Math.max(w, h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas unavailable");
+  ctx.drawImage(img, (img.naturalWidth * area.x) / 100, (img.naturalHeight * area.y) / 100, w, h, 0, 0, canvas.width, canvas.height);
+  return { dataUrl: canvas.toDataURL("image/jpeg", quality), width: canvas.width, height: canvas.height };
+}
+
 /** Draw an image (same-origin URL) into a canvas and return its pixels. */
 export async function readPixels(src: string, maxDim = 420) {
   const img = await loadImg(src);

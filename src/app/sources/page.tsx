@@ -52,7 +52,7 @@ export default function SourcesPage() {
             <p className="eyebrow">01 · Free galleries</p>
             <h2 className="mt-1 font-display text-3xl">Sixteen free galleries, one search box</h2>
             <p className="mt-2 max-w-3xl text-sm text-muted">
-              Say what you want to draw, then open the same search on any site. Three have no search link and open at their start page. Download a picture you like and <Link href="/upload" className="font-semibold text-brand-ink underline">add it here</Link> to study it with every tool. Check the licence on the picture&apos;s own page, because it can differ from the site&apos;s.
+              Say what you want to draw, then open the same search on any site. Three have no search link and open at their start page. Download a picture you like and <Link href="/upload" className="font-semibold text-brand-ink underline">add it here</Link> to crop it and study it with every tool. Check the licence on the picture&apos;s own page, because it can differ from the site&apos;s.
             </p>
           </div>
           <GalleryFinder />

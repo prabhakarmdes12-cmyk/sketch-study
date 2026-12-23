@@ -76,6 +76,9 @@ export const SOURCE_TYPES: Option[] = [
   { value: "permission", label: "Used with permission", description: "Written permission from the photographer or rights holder." },
 ];
 
+/** Someone else's picture. Offered only where uploads stay in the visitor's own browser, never on a shared site. */
+export const PRIVATE_SOURCE: Option = { value: "private-study", label: "Someone else’s picture, for my private study", description: "Kept in this browser only." };
+
 export const STUDY_MEDIUMS: Option[] = [
   { value: "pencil", label: "Pencil" },
   { value: "watercolor", label: "Watercolor" },
