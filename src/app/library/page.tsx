@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Reference library" };
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 const COLLECTIONS: [string, string][] = [
+  ["Uncommon faces", "uncommon-face"],
   ["World faces", "world-face"],
   ["Showpieces", "showpiece"],
   ["Rare archive", "rare-archive"],
@@ -103,6 +104,11 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
           </div>
         )}
 
+        {values.q === "uncommon-face" && (
+          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Uncommon faces:</b> portfolio-style portraits of women from smaller free galleries, and lesser-known performers and royals from the 1890s to the 1940s. Each credit links to the page that states the licence. Some old photos are public domain only in certain countries, so check that page before you publish or sell a study. These are real people, so don&apos;t use their likeness to advertise anything.
+          </div>
+        )}
         {values.q === "world-face" && (
           <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
             <b className="text-fg">World faces:</b> portraits of actresses and models from many countries, from the 1910s to today. Each picture is public domain, Creative Commons or under the Pexels License, and its credit links to the source. Pictures are resized. If you share a study of a Creative Commons photo, name the photographer and the licence. These are real people, so don&apos;t use their likeness to advertise anything.

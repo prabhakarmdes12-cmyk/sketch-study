@@ -14,6 +14,10 @@ export const metadata: Metadata = {
 
 const externalGalleries = [
   { name: "Pexels", tag: "Free stock photography", href: "https://www.pexels.com/search/portrait/", note: "Check the Pexels License. Credit the photographer when possible; do not present a public collection as a competing stock-photo service." },
+  { name: "Pixabay", tag: "Free stock photography", href: "https://pixabay.com/photos/search/woman%20portrait/", note: "Free to use and change under the Content License, no credit needed. Do not resell or share the untouched photo, and do not use a recognisable person in a misleading way." },
+  { name: "Nappy", tag: "CC0 photos of Black and Brown people", href: "https://nappy.co/", note: "A smaller gallery with strong portraits and a wide range of deep skin tones to study. Photos are CC0." },
+  { name: "PxHere", tag: "CC0 photography", href: "https://pxhere.com/en/photos?q=portrait", note: "Large CC0 collection, uploaded by its users. Check that the photo page looks genuine before you publish a study." },
+  { name: "Burst", tag: "Licences vary by photo", href: "https://www.shopify.com/stock-photos", note: "Shopify's free gallery. Each photo page says whether it is CC0 or under the Burst License, which does not allow resale." },
   { name: "Unsplash", tag: "Free photography", href: "https://unsplash.com/s/photos/portrait-reference", note: "Free use under the Unsplash License, but not for compiling a competing photo service. Find individual images to study and credit their makers." },
   { name: "The Met Open Access", tag: "CC0 art collection", href: "https://www.metmuseum.org/hubs/open-access", note: "Look for the Open Access icon. Public-domain artwork images are available as CC0, with portraits across centuries." },
   { name: "Openverse", tag: "CC-licensed media from many sites", href: "https://openverse.org/search/image?q=portrait", note: "Openverse aggregates openly licensed images and supplies creator and license metadata. Its terms require independent verification; this app uses it without endorsement." },

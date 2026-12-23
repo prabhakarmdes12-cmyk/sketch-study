@@ -1,5 +1,7 @@
 import dims from "./ref-dims.json";
 import { defaultNotes } from "./taxonomy";
+import { uncommonModels } from "./uncommon-model-seeds";
+import { uncommonStars } from "./uncommon-star-seeds";
 import { stars } from "./world-star-seeds";
 
 /**
@@ -633,15 +635,24 @@ const models: FaceDraft[] = [
 
 const dimMap = dims as Record<string, number[]>;
 
+/** Stock-site licences (Pexels, Pixabay, Burst) are not open licences, so they get no tag. */
+function licenceTags(credit: string) {
+  if (credit.includes("CC BY")) return ["creative-commons"];
+  if (credit.includes("CC0")) return ["public-domain", "cc0"];
+  return /Pexels|Pixabay|Burst License/.test(credit) ? [] : ["public-domain"];
+}
+
 export function makeWorldFaceReferences() {
   const drafts = [
     ...stars.map((d) => ({ ...d, shared: ["world-face", "likeness"] })),
     ...models.map((d) => ({ ...d, shared: ["world-face", "model"] })),
+    ...uncommonModels.map((d) => ({ ...d, shared: ["uncommon-face", "model"] })),
+    ...uncommonStars.map((d) => ({ ...d, shared: ["uncommon-face", "likeness"] })),
   ];
   return drafts.map(({ view: [shot, angle, lighting, difficulty], category = "face", adult, mono, shared, tags, focus, landmarks, ...ref }) => {
     const { pencil, watercolor } = defaultNotes(lighting, category);
     const [width, height] = dimMap[ref.file] ?? [500, 750];
-    const licence = ref.credit.includes("CC BY") ? ["creative-commons"] : ref.credit.includes("Pexels") ? [] : ["public-domain"];
+    const licence = licenceTags(ref.credit);
     return {
       ...ref,
       width,
