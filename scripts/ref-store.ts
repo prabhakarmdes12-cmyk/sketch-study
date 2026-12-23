@@ -1,11 +1,25 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import sharp from "sharp";
 import { prepareStudyImage } from "../src/lib/image-import";
 
 const root = join(import.meta.dirname, "..");
 const dimsPath = join(root, "src/lib/ref-dims.json");
 const palettesPath = join(root, "src/lib/palettes.json");
 export const refFolder = join(root, "public/refs");
+
+/** True when both files show the same picture with the same framing, at any size. */
+export async function sameFraming(a: Buffer, b: Buffer) {
+  const [one, two] = await Promise.all(
+    [a, b].map(async (input) => {
+      const upright = await sharp(input).rotate().flatten({ background: "#f7f2e8" }).toBuffer({ resolveWithObject: true });
+      const grey = await sharp(upright.data).resize(24, 24, { fit: "fill" }).greyscale().raw().toBuffer();
+      return { ratio: upright.info.width / upright.info.height, grey };
+    }),
+  );
+  const difference = one.grey.reduce((sum, value, i) => sum + Math.abs(value - two.grey[i]), 0) / one.grey.length;
+  return Math.abs(one.ratio / two.ratio - 1) < 0.02 && difference < 7;
+}
 
 /** Writes images to public/refs, and their size and palette to the files the seeds read. */
 export function openRefStore() {
