@@ -4,6 +4,7 @@ export type DiagramKey =
   | "three-quarter"
   | "figure-8"
   | "contrapposto"
+  | "hand-blocks"
   | "value-scale"
   | "form-sphere"
   | "lighting-patterns"
@@ -519,6 +520,80 @@ export const GUIDES: Guide[] = [
       { label: "Thoughtful Gaze (fair skin)", href: "/library/hand-on-cheek" },
       { label: "Wrapped Braids (deep skin)", href: "/library/braids-side-light" },
       { label: "Kundan Bride (warm skin)", href: "/library/kundan-bride" },
+    ],
+  },
+  {
+    slug: "drawing-hands",
+    title: "Drawing Hands: Block, Wedge, Mitten",
+    summary: "Build any hand from three simple shapes, then divide the fingers. Measurements, foreshortening, grips and older hands.",
+    topic: "Figure",
+    minutes: 9,
+    sections: [
+      {
+        heading: "Three shapes before any finger",
+        body: [
+          "A hand looks hard because it has so many parts. Start with only three: a flat block for the palm, a wedge for the base of the thumb, and one mitten shape for all four fingers together.",
+          "Get the tilt and size of those three right and the hand already reads. Fingers drawn one by one from the start nearly always drift.",
+        ],
+        diagram: "hand-blocks",
+      },
+      {
+        heading: "Measurements worth remembering",
+        bullets: [
+          "An open hand is about as long as the face from chin to hairline. Most beginners draw hands too small",
+          "Seen from the back, the middle finger is about half the length of the hand",
+          "Seen from the palm the fingers look shorter, because the webbing between them starts higher up",
+          "Each section of a finger is shorter than the one before it",
+          "The tip of the thumb reaches about the middle of the index finger's first section",
+        ],
+        tip: "Hold your own hand over your face, heel on the chin. It is the fastest way to check the size.",
+      },
+      {
+        heading: "Everything runs on arcs",
+        bullets: [
+          "The knuckles lie on a curve, and so do the joints and the fingertips",
+          "Draw those arcs across the mitten before you divide it. The joints then line up by themselves",
+          "In a relaxed hand each finger bends a little differently. Four parallel fingers look stiff",
+          "The thumb turns sideways to the fingers: when you see the nails of the fingers, you see the thumbnail from the side",
+        ],
+      },
+      {
+        heading: "Foreshortening",
+        body: [
+          "A finger that points at you is a stack of short overlapping rings. Draw the nearest section first and complete, then let it cover part of the next one.",
+        ],
+        bullets: [
+          "Measure the shape you see, not the finger you know",
+          "Overlaps show depth better than shading does",
+          "Check the empty shapes between the fingers: they are easier to judge than the fingers",
+        ],
+      },
+      {
+        heading: "Hands that hold something",
+        bullets: [
+          "Draw the object first, complete, as if the hand were made of glass",
+          "Wrap the fingers round it, following its curve",
+          "Put your darkest accent where skin meets object. That contact is what makes a grip look firm",
+          "A light grip touches with the fingertips; a strong one closes the palm",
+        ],
+      },
+      {
+        heading: "Light, age and skin",
+        bullets: [
+          "Shade the hand as blocks first: top planes light, side planes dark",
+          "Veins and tendons are soft ridges with a light side and a dark side, never outlines",
+          "Wrinkles gather at the joints and curve round the finger",
+          "On deep skin, look for the highlights on knuckles and nails and lift them out",
+          "In colour, the knuckles and fingertips are usually a little redder than the back of the hand",
+        ],
+        tip: "Leave out most of what you see on an old hand. Three well-placed wrinkles say more than thirty.",
+      },
+    ],
+    practice: [
+      { label: "Drill: Hand Blocks", href: "/practice?drill=hand-blocks" },
+      { label: "All hand references", href: "/library?category=hands" },
+      { label: "Open Palm, Fingers Spread", href: "/library/hand-open-palm-spread" },
+      { label: "Two Hands Round a Green Mug", href: "/library/hand-green-mug" },
     ],
   },
   {
