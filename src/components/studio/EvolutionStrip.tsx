@@ -8,7 +8,7 @@ import { STUDY_MEDIUMS, formatDuration, labelFor } from "@/lib/taxonomy";
 const fmtDate = (d: Date) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "2-digit" }).format(d);
 
 /** Drawings in order, oldest on the left, optionally led by the reference itself. */
-export function EvolutionStrip({ studies, reference }: { studies: JournalStudy[]; reference?: { src: string; title: string; slug: string } }) {
+export function EvolutionStrip({ studies, reference, imageSrc }: { studies: JournalStudy[]; imageSrc: (id: number) => string; reference?: { src: string; title: string; slug: string } }) {
   return (
     <ol className="mt-4 flex snap-x gap-3 overflow-x-auto pb-3" aria-label="Drawings, oldest to newest" data-testid="evolution">
       {reference && (
@@ -24,8 +24,8 @@ export function EvolutionStrip({ studies, reference }: { studies: JournalStudy[]
         return (
           <li key={s.id} className="w-36 shrink-0 snap-start sm:w-44">
             {s.imageId ? (
-              <a href={`/api/images/${s.imageId}`} target="_blank" rel="noreferrer">
-                <img src={`/api/images/${s.imageId}`} alt={`Drawing ${i + 1}, ${s.refTitle ?? "removed reference"}`} className="aspect-[4/5] w-full rounded-xl bg-surface-2 object-cover" loading="lazy" />
+              <a href={imageSrc(s.imageId)} target="_blank" rel="noreferrer">
+                <img src={imageSrc(s.imageId)} alt={`Drawing ${i + 1}, ${s.refTitle ?? "removed reference"}`} className="aspect-[4/5] w-full rounded-xl bg-surface-2 object-cover" loading="lazy" />
               </a>
             ) : (
               <div className="flex aspect-[4/5] items-center justify-center rounded-xl bg-surface-2 p-3 text-center text-xs text-muted">No photo attached</div>

@@ -1,201 +1,21 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { Lightbulb, Plus } from "lucide-react";
-import { LibraryFilters, type FilterValues } from "@/components/client-bits";
-import { EmptyState, PageHeader, RefCard } from "@/components/ui";
-import { getFavoriteIds, listRefs } from "@/lib/data";
-import { hasImageFile } from "@/lib/ref-files";
-import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
+import type { BrowserSnapshot } from "@/lib/browser-data";
+import { LibraryView } from "@/views/library";
+import { renderSaved, studioPage } from "@/views/studio-page";
+import type { ViewInput } from "@/views/types";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Reference library" };
 
-type SP = Promise<Record<string, string | string[] | undefined>>;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const COLLECTIONS: [string, string][] = [
-  ["My picks", "my-pick"],
-  ["Model turnarounds", "model-turnaround"],
-  ["Uncommon faces", "uncommon-face"],
-  ["World faces", "world-face"],
-  ["Showpieces", "showpiece"],
-  ["Rare archive", "rare-archive"],
-  ["Painted poses", "painted-pose"],
-  ["Pencil & wash editions", "interpreted-ai-study"],
-  ["Soft-light atelier", "soft-light-atelier"],
-  ["Body types", "body-type"],
-  ["Face types", "face-type"],
-  ["Fashion poses", "fashion-portfolio"],
-  ["Screen icons", "screen-icon"],
-  ["Expressions", "expression"],
-  ["Two people", "two-people"],
-  ["Action poses", "action-pose"],
-  ["Turned away", "turned-away"],
-  ["Older figures", "older-figure"],
-  ["Natural light", "natural-light-study"],
-  ["Travel portraits", "travel-portrait"],
-  ["Russian masters", "russian-masters"],
-  ["Indian masters", "indian-masters"],
-  ["Public domain", "public-domain"],
-  ["Monochrome", "monochrome"],
-];
+async function render(input: ViewInput, snapshot: BrowserSnapshot) {
+  "use server";
+  return renderSaved(LibraryView, input, snapshot);
+}
 
-export default async function LibraryPage({ searchParams }: { searchParams: SP }) {
-  const sp = await searchParams;
-  const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const valid = (k: string, opts: Option[]) => (isOption(opts, get(k)) ? get(k) : "");
-
-  const values: FilterValues = {
-    category: valid("category", CATEGORIES),
-    angle: valid("angle", ANGLES),
-    lighting: valid("lighting", LIGHTINGS),
-    shot: valid("shot", SHOTS),
-    difficulty: valid("difficulty", DIFFICULTIES),
-    medium: valid("medium", MEDIUMS),
-    gender: valid("gender", GENDERS),
-    q: get("q").slice(0, 60),
-    favorites: get("favorites") === "1" ? "1" : "",
-    sort: ["newest", "difficulty"].includes(get("sort")) ? get("sort") : "",
-  };
-
-  const [rows, favIds] = await Promise.all([
-    listRefs({ ...values, favorites: values.favorites === "1" }),
-    getFavoriteIds(),
-  ]);
-  const favSet = new Set(favIds);
-  const lighting = LIGHTINGS.find((l) => l.value === values.lighting);
-  const angle = ANGLES.find((a) => a.value === values.angle);
-
-  return (
-    <>
-      <PageHeader
-        eyebrow="Reference library"
-        title={
-          <>
-            Faces &amp; figures <span className="text-brand-ink">to study</span>
-          </>
-        }
-        actions={
-          <Link href="/upload" className="btn-outline">
-            <Plus className="h-4 w-4" /> Add your own reference
-          </Link>
-        }
-      >
-        Portrait, figure and hand references tagged by angle, lighting pattern and difficulty. Each one opens in a study workspace with value filters, proportion guides and watercolor mixes.
-      </PageHeader>
-
-      <div className="mx-auto max-w-shell px-4 py-8 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="label me-1 mb-0">Collections</span>
-          {COLLECTIONS.map(([label, q]) => (
-            <Link
-              key={q}
-              href={values.q === q ? "/library" : `/library?q=${q}`}
-              aria-current={values.q === q ? "true" : undefined}
-              className={`chip px-3 py-1 text-sm pointer-coarse:min-h-11 ${values.q === q ? "border-brand bg-brand text-white" : "hover:border-brand-ink hover:text-brand-ink"}`}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-        <LibraryFilters values={values} total={rows.length} />
-
-        {values.q === "soft-light-atelier" && (
-          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Soft-light atelier:</b> twelve portraits and seated figures in window light and warm shadow. Eleven are Pexels photographs, each linked to its original page. One, seen through a teal curtain, is AI-generated and labelled.
-          </div>
-        )}
-        {values.q === "interpreted-ai-study" && (
-          <div className="mt-5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Pencil &amp; wash editions:</b> eight digitally rendered tonal interpretations of earlier AI-generated Graphite &amp; Wash references. Each edition links to its original so you can compare value, colour and edges.
-          </div>
-        )}
-
-        {values.q === "my-pick" && (
-          <div className="mt-5 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">My picks:</b> pictures added by the owner of this library. All are AI-generated, and each credit names the tool. AI pictures can get hands, jewellery and folds slightly wrong, so check them against a real one before you copy the detail.
-          </div>
-        )}
-        {values.q === "model-turnaround" && (
-          <div className="mt-5 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Model turnarounds:</b> original AI-generated sheets in the style of the plain photos model agencies ask for: fitted clothes, a relaxed stance and even light, from front to back. They do not show real people. Small details can still change between views, so trust the big shapes first.
-          </div>
-        )}
-        {values.q === "uncommon-face" && (
-          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Uncommon faces:</b> portfolio-style portraits of women from smaller free galleries, and lesser-known performers and royals from the 1890s to the 1940s. Each credit links to the page that states the licence. Some old photos are public domain only in certain countries, so check that page before you publish or sell a study. These are real people, so don&apos;t use their likeness to advertise anything.
-          </div>
-        )}
-        {values.q === "world-face" && (
-          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">World faces:</b> portraits of actresses and models from many countries, from the 1910s to today. Each picture is public domain, Creative Commons or under the Pexels License, and its credit links to the source. Pictures are resized. If you share a study of a Creative Commons photo, name the photographer and the licence. These are real people, so don&apos;t use their likeness to advertise anything.
-          </div>
-        )}
-        {values.q === "rare-archive" && (
-          <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Rare archive:</b> photographs from the 1860s to the 1910s, held by libraries and museums and listed as public domain or without known restrictions. Each one links to a source record. Some surviving scans are small, so they suit gesture and value studies better than fine detail.
-          </div>
-        )}
-        {values.q === "showpiece" && (
-          <div className="mt-5 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Showpieces:</b> original AI-generated references with bold light and a strong silhouette, for drawings you want to finish and share. They do not show real people. If you post your work, say that the reference was AI-generated.
-          </div>
-        )}
-        {values.q === "painted-pose" && (
-          <div className="mt-5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Painted poses:</b> original AI-generated portraits that borrow a pose, light or palette from painting. They do not show real people. Check costume and instrument details against real sources before you copy them.
-          </div>
-        )}
-
-        {(lighting || angle) && (
-          <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber/30 bg-amber/10 p-4 text-sm">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
-            <div className="space-y-1 text-muted">
-              {lighting && (
-                <p>
-                  <b className="text-fg">{lighting.label} lighting:</b> {lighting.description}
-                </p>
-              )}
-              {angle && (
-                <p>
-                  <b className="text-fg">{angle.label}:</b> {angle.description}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {rows.length > 0 ? (
-          [true, false].map((ready) => {
-            // Masonry fills one column at a time, so references without a picture need their own block to stay last.
-            const group = rows.filter((r) => hasImageFile(r) === ready);
-            return group.length > 0 ? (
-              <section key={String(ready)} className={ready ? "mt-8" : "mt-12 border-t border-fg/10 pt-8"}>
-                {!ready && (
-                  <>
-                    <h2 className="font-display text-2xl font-semibold">Waiting for pictures</h2>
-                    <p className="mt-1 text-muted">Study notes are ready for these {group.length}. Open one to follow the link to its original photo.</p>
-                  </>
-                )}
-                <div className={ready ? "columns-2 gap-5 md:columns-3 xl:columns-4" : "mt-6 columns-2 gap-5 md:columns-3 xl:columns-4"}>
-                  {group.map((r) => (
-                    <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
-                  ))}
-                </div>
-              </section>
-            ) : null;
-          })
-        ) : (
-          <div className="mt-12">
-            <EmptyState title="No references match these filters">
-              Try removing a filter, or{" "}
-              <Link href="/upload" className="font-semibold text-brand-ink underline">
-                upload your own reference
-              </Link>
-              .
-            </EmptyState>
-          </div>
-        )}
-      </div>
-    </>
-  );
+export default async function LibraryPage({ searchParams }: Props) {
+  const query = await searchParams;
+  // "Favorites only" is empty until the saved favorites are in.
+  return studioPage(LibraryView, { query }, render, query.favorites === "1");
 }

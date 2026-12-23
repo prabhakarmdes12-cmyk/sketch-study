@@ -1,5 +1,6 @@
 import { userMessage } from "@/lib/user-error";
-import { createUploadRef, parseDataUrl } from "@/lib/data";
+import { saveUpload } from "@/lib/browser-response";
+import { parseDataUrl } from "@/lib/data";
 import { downloadPerchanceUrl, prepareStudyImage } from "@/lib/image-import";
 import { ANGLES, CATEGORIES, LIGHTINGS, SHOTS, defaultNotes, isOption } from "@/lib/taxonomy";
 
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 250) : "";
     const service = provider === "pollinations" ? "Pollinations AI (classic free API)" : "Perchance AI";
     const notes = defaultNotes(lighting, category);
-    const slug = await createUploadRef({
+    return await saveUpload({
       title,
       description: prompt ? `User-created with ${service}. Prompt: ${prompt}` : `User-created with ${service}. A study reference generated in the browser.`,
       category,
@@ -59,7 +60,6 @@ export async function POST(req: Request) {
       credit: provider === "pollinations" ? "Pollinations AI · user-created image (classic free API; provider logo retained)" : "Perchance AI · user-created image",
       creditUrl: originalUrl ?? (provider === "pollinations" ? "https://pollinations.ai/" : "https://perchance.org/perchance-ai-api"),
     });
-    return Response.json({ slug });
   } catch (error) {
     const message = userMessage(error, "We couldn’t save this image. Wait a moment and try again.");
     console.error("Perchance save failed:", error);

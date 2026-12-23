@@ -1,5 +1,7 @@
 import { userMessage } from "@/lib/user-error";
-import { createUploadRef, deleteUploadRef, parseDataUrl } from "@/lib/data";
+import { db } from "@/db";
+import { saveInBrowser, saveUpload } from "@/lib/browser-response";
+import { deleteUploadRef, parseDataUrl } from "@/lib/data";
 import { prepareStudyImage } from "@/lib/image-import";
 import {
   AGE_GROUPS,
@@ -88,7 +90,7 @@ export async function POST(req: Request) {
       return Response.json({ error: "Name the photographer or rights holder who gave permission." }, { status: 400 });
     }
     const prepared = await prepareStudyImage(Buffer.from(image.base64, "base64"));
-    const slug = await createUploadRef({
+    return await saveUpload({
       title,
       description: typeof body.description === "string" ? body.description.trim().slice(0, 600) : "",
       category,
@@ -113,7 +115,6 @@ export async function POST(req: Request) {
       credit: sourceCredit(sourceType, creator, licenseLabel),
       creditUrl,
     });
-    return Response.json({ slug });
   } catch (err) {
     console.error("upload failed", err);
     // Only our own validation messages are shown; database and image library errors stay in the server log.
@@ -121,13 +122,14 @@ export async function POST(req: Request) {
     if (message) return Response.json({ error: message }, { status: 400 });
     return err instanceof Error && /^(Input |Vips|pngload|jpegload|webpload)/.test(err.message)
       ? Response.json({ error: "We couldn’t read this image file. Save it again as a JPEG, PNG or WebP and try again." }, { status: 400 })
-      : Response.json({ error: "We couldn’t add this image because the database did not respond. Wait a moment and try again." }, { status: 500 });
+      : Response.json({ error: "We couldn’t add this image because the studio did not respond. Wait a moment and try again." }, { status: 500 });
   }
 }
 
 export async function DELETE(req: Request) {
   const id = Number(new URL(req.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
+  if (!db) return saveInBrowser({ type: "delete-ref", id });
   const ok = await deleteUploadRef(id);
   return ok ? Response.json({ ok: true }) : Response.json({ error: "Only your own uploads can be deleted." }, { status: 404 });
 }

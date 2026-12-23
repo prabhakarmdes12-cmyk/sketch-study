@@ -7,11 +7,12 @@ import { pool } from "./index";
 const MIGRATION_LOCK = 7_240_071;
 
 /**
- * Applies every pending SQL file in /drizzle. Safe to call from several processes at once.
+ * Applies every pending SQL file in /drizzle, or does nothing without a database. Safe to call from several processes at once.
  * The lock belongs to a transaction, not the session: hosted poolers (Neon, Supabase) can move a
  * session between connections, which would leave a session lock held for good.
  */
 export async function runMigrations(): Promise<void> {
+  if (!pool) return;
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

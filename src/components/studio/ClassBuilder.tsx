@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Coffee, Plus, Trash2 } from "lucide-react";
 import { CLASS_PHASES, formatDuration, presetTotalSeconds, type ClassPreset, type Segment } from "@/lib/taxonomy";
+import { saveRequest } from "@/lib/browser-store";
 
 type Row = Segment & { key: number };
 export type ClassDraft = { id?: number; label: string; description: string; segments: Segment[] };
@@ -20,7 +21,7 @@ export const NEW_CLASS: ClassDraft = {
   ],
 };
 
-/** Builds a warm-up → main study → cool-down class and saves it to the database. */
+/** Builds a warm-up → main study → cool-down class and saves it. */
 export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; onSaved: (preset: ClassPreset) => void; onCancel: () => void }) {
   const [label, setLabel] = useState(draft.label);
   const [description, setDescription] = useState(draft.description);
@@ -41,7 +42,7 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/presets", {
+      const res = await saveRequest("/api/presets", {
         method: draft.id ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: draft.id, label, description, segments: rows.map(({ key: _key, ...s }) => s) }),

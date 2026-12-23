@@ -1,9 +1,8 @@
 import { userMessage } from "@/lib/user-error";
-import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { refs } from "@/db/schema";
 import { resolveCommonsImage, downloadCommonsImage } from "@/lib/commons";
-import { createUploadRef, ensureReady } from "@/lib/data";
+import { saveUpload } from "@/lib/browser-response";
+import { findUploadByCreditUrl } from "@/lib/data";
 import { prepareStudyImage } from "@/lib/image-import";
 import { AGE_GROUPS, ANGLES, CATEGORIES, GENDERS, LIGHTINGS, SHOTS, defaultNotes, isOption } from "@/lib/taxonomy";
 
@@ -19,20 +18,16 @@ export async function POST(req: Request) {
   const lighting = pick(LIGHTINGS, body.lighting, "soft-studio");
   try {
     const item = await resolveCommonsImage(body.fileTitle);
-    await ensureReady();
-    const existing = await db
-      .select({ slug: refs.slug })
-      .from(refs)
-      .where(and(eq(refs.creditUrl, item.pageUrl), eq(refs.source, "upload")))
-      .limit(1);
-    if (existing[0]) return Response.json({ slug: existing[0].slug, existing: true });
+    // Without a database the browser makes this check when it stores the image.
+    const existing = db ? await findUploadByCreditUrl(item.pageUrl) : undefined;
+    if (existing) return Response.json({ slug: existing, existing: true });
 
     const bytes = await downloadCommonsImage(item);
     const prepared = await prepareStudyImage(bytes);
     const customTitle = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
     const title = customTitle || item.name.slice(0, 120);
     const notes = defaultNotes(lighting, category);
-    const slug = await createUploadRef({
+    return await saveUpload({
       title,
       description: `Wikimedia Commons · ${item.license}. ${item.description || `A freely licensed image by ${item.artist}.`}`.slice(0, 600),
       category,
@@ -52,7 +47,6 @@ export async function POST(req: Request) {
       credit: `${item.artist} · Wikimedia Commons (${item.license})`,
       creditUrl: item.pageUrl,
     });
-    return Response.json({ slug });
   } catch (error) {
     const message = userMessage(error, "We couldn’t import this image. Wait a moment and try again.");
     console.error("Commons import failed:", error);

@@ -58,6 +58,7 @@ import { STUDY_SHORTCUTS, ShortcutsDialog, isTypingTarget } from "./studio/Short
 import { TerminatorOverlay } from "./studio/TerminatorOverlay";
 import { useIsolated } from "./studio/useIsolated";
 import { useSize } from "./studio/useSize";
+import { saveRequest } from "@/lib/browser-store";
 import { frameToImage, imageToFrame, useStageGestures } from "./studio/useStageGestures";
 import { useStudyTimer } from "./studio/useStudyTimer";
 
@@ -542,7 +543,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
     setMessage(null);
     try {
       const j = drawing && attach ? await fileToJpeg(drawing.file, 1400, 0.85) : undefined;
-      const res = await fetch("/api/studies", {
+      const res = await saveRequest("/api/studies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

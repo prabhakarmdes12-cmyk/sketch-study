@@ -19,6 +19,7 @@ import {
 } from "@/lib/taxonomy";
 import { errorPulse } from "@/lib/feedback";
 import { fileToJpeg, readPixels } from "./client-bits";
+import { saveRequest } from "@/lib/browser-store";
 
 type Prepared = { dataUrl: string; width: number; height: number; palette: string[] };
 
@@ -115,7 +116,7 @@ export default function UploadForm() {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/refs", {
+      const res = await saveRequest("/api/refs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

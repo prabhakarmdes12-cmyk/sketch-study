@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { CircleAlert, ExternalLink, Image as ImageIcon, Loader2, Search, ShieldCheck } from "lucide-react";
 import type { GalleryProvider, MuseumItem } from "@/lib/open-access";
 import { ANGLES, AGE_GROUPS, CATEGORIES, GENDERS, LIGHTINGS, SHOTS, type Option } from "@/lib/taxonomy";
+import { saveRequest } from "@/lib/browser-store";
 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Option[] }) {
   return <label><span className="label">{label}</span><select className="field" value={value} onChange={(e) => onChange(e.target.value)}>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>;
@@ -68,7 +69,7 @@ export default function OpenAccessGallery() {
     setImporting(true);
     setError("");
     try {
-      const res = await fetch("/api/gallery/museums/import", {
+      const res = await saveRequest("/api/gallery/museums/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ provider, id: selected.id, title, category, shot, angle, lighting, gender, ageGroup, rightsConfirmed: true }),

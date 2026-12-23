@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { CircleAlert, ArrowRight, ExternalLink, Image as ImageIcon, Loader2, Search, ShieldCheck } from "lucide-react";
 import type { CommonsItem } from "@/lib/commons";
 import { ANGLES, CATEGORIES, LIGHTINGS, SHOTS, GENDERS, AGE_GROUPS, type Option } from "@/lib/taxonomy";
+import { saveRequest } from "@/lib/browser-store";
 
 const PRESETS = ["portrait photograph", "vintage studio portrait", "figure drawing model", "hands photograph", "Rembrandt portrait", "Indian portrait"];
 
@@ -74,7 +75,7 @@ export default function CommonsBrowser() {
     setImporting(true);
     setError("");
     try {
-      const res = await fetch("/api/gallery/import", {
+      const res = await saveRequest("/api/gallery/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileTitle: selected.title, title, category, shot, angle, lighting, gender, ageGroup, rightsConfirmed: true }),
