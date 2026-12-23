@@ -8819,5 +8819,41 @@
   "#51342c",
   "#2e1b16",
   "#170a0a"
+ ],
+ "edition-naina-charcoal.jpg": [
+  "#f1ebdb",
+  "#e3ddcd",
+  "#d1cabb",
+  "#bab4a6",
+  "#9c968a",
+  "#615c54",
+  "#24221e"
+ ],
+ "edition-padma-watercolour.jpg": [
+  "#ebe0db",
+  "#e2beb3",
+  "#bbc4cd",
+  "#a9a68b",
+  "#b79a61",
+  "#838260",
+  "#3d3231"
+ ],
+ "muse-naina.jpg": [
+  "#a7a7a6",
+  "#747473",
+  "#575756",
+  "#40403f",
+  "#2c2c2c",
+  "#1c1c1c",
+  "#070707"
+ ],
+ "muse-padma.jpg": [
+  "#e1c5c2",
+  "#c4a68c",
+  "#aaa5bf",
+  "#9d8168",
+  "#756245",
+  "#4c4a2c",
+  "#1e1e13"
  ]
 }

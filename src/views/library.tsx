@@ -90,7 +90,7 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
         )}
         {values.q === "interpreted-ai-study" && (
           <div className="mt-5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
-            <b className="text-fg">Pencil &amp; wash editions:</b> eight digitally rendered tonal interpretations of earlier AI-generated Graphite &amp; Wash references. Each edition links to its original so you can compare value, colour and edges.
+            <b className="text-fg">Pencil &amp; wash editions:</b> drawn and painted versions of our own AI-generated references. All of them are digital, not made by hand. Each edition links to its original so you can compare value, colour and edges.
           </div>
         )}
 

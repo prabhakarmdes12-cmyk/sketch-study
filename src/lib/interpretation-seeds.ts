@@ -2,8 +2,9 @@ import dims from "./ref-dims.json";
 import { defaultNotes } from "./taxonomy";
 
 /**
- * Digitally re-rendered editions of eight existing AI-generated Graphite & Wash references.
- * These are not fresh AI image-generation outputs. The source slug links back to the base image.
+ * Drawn and painted editions of AI-generated Graphite & Wash references. The first eight are digital
+ * re-renderings of the base image. Those marked `redrawn` were made again by an image generator from
+ * it. The source slug links back to the base image.
  */
 type InterpretationDraft = {
   slug: string;
@@ -12,10 +13,11 @@ type InterpretationDraft = {
   file: string;
   originalSlug: string;
   originalTitle: string;
+  redrawn?: boolean;
   category: "face" | "figure" | "hands";
-  shot: "close-up" | "head-shoulders" | "full-body" | "sheet";
+  shot: "close-up" | "head-shoulders" | "half-body" | "full-body" | "sheet";
   angle: "front" | "three-quarter" | "multi";
-  lighting: "warm-ambient" | "butterfly" | "soft-studio" | "hard-sun" | "rembrandt" | "golden-hour";
+  lighting: "warm-ambient" | "butterfly" | "soft-studio" | "hard-sun" | "rembrandt" | "golden-hour" | "dramatic";
   gender: "woman" | "man";
   ageGroup: "young-adult" | "adult" | "senior";
   difficulty: "beginner" | "intermediate" | "advanced";
@@ -124,12 +126,42 @@ const drafts: InterpretationDraft[] = [
     pencil: ["Draw each palm as a wedge before adding fingers", "Check the thumb's low origin and its two visible segments", "Use the gaps between fingers for the strongest darks"],
     watercolor: ["Warm knuckles and fingertips: touch of Quinacridone Rose in the first wash", "Shadow the underside of each finger after the base dries", "Keep palm highlights as white paper"],
   },
+  {
+    slug: "charcoal-edition-naina",
+    title: "Naina · Charcoal Drawing",
+    description: "The Charcoal Light portrait as a finished charcoal drawing on warm paper: rubbed midtones, black hair and a shawl that opens into loose strokes.",
+    file: "edition-naina-charcoal.jpg", originalSlug: "muse-naina", originalTitle: "Naina: Charcoal Light", redrawn: true,
+    category: "face", shot: "half-body", angle: "three-quarter", lighting: "dramatic", gender: "woman", ageGroup: "adult", difficulty: "intermediate", medium: "graphite",
+    tags: ["charcoal", "india", "shawl", "hands", "drapery", "lost-edges"],
+    focus: "Compare it with the photograph and list what was left out. The wall became a few rubbed strokes and the shawl five or six folds, yet the likeness holds.",
+    landmarks: ["The strongest darks are kept for the hair, the neck shadow and the wall shadow", "The brightest skin is bare paper", "The lines get longer and looser toward the bottom"],
+    pencil: ["Rub a light grey over the background and face first, then lift out the forehead, nose and cheek with a kneaded eraser", "Place the hair and neck shadow as one black shape with compressed charcoal or 6B", "Finish the eyes, nose shadow and hand, and stop while the shawl is still open"],
+    watercolor: ["One mix only: Burnt Umber + French Ultramarine", "Leave dry paper for the lit side of the face and shawl", "Drop the darkest mix into the damp hair so it runs into the wall shadow"],
+  },
+  {
+    slug: "wash-edition-padma",
+    title: "Padma · Lotus Pond Watercolour",
+    description: "The Lotus Pond figure as a transparent watercolour: a wet pink and turquoise sky, simple lotus leaves and a sari made mostly of white paper.",
+    file: "edition-padma-watercolour.jpg", originalSlug: "muse-padma", originalTitle: "Padma: Lotus Pond at Dusk", redrawn: true,
+    category: "figure", shot: "full-body", angle: "three-quarter", lighting: "golden-hour", gender: "woman", ageGroup: "adult", difficulty: "advanced", medium: "watercolor",
+    tags: ["india", "sari", "seated", "lotus", "jewelry", "landscape", "white-paper"],
+    focus: "Look at how little paint is on the sari. Pale lavender and ochre shadows describe every fold, and the paper does the rest.",
+    landmarks: ["Skin and hair are the darkest warm shapes, so the eye goes there first", "The leaves lose detail as they go back", "The gold border is one mid tone with small white gaps"],
+    pencil: ["Draw the big triangle of the pose lightly in HB", "Mark only the edges of the fold shadows, not every fold", "Keep the pond to a few flat ovals that get thinner with distance"],
+    watercolor: ["Sky: wet the paper, then touch in Quinacridone Rose, a little Naples Yellow and Cobalt Teal, and leave it alone", "Skin: Burnt Sienna + Quinacridone Gold, with Ultramarine Violet in the second wash", "Sari: weak Ultramarine Violet for cool folds and Yellow Ochre for warm ones, on dry white paper"],
+  },
 ];
 
 const sizeMap = dims as Record<string, number[]>;
 
+/** A reference and its drawn or painted edition, base image first. Empty when there is only one. */
+export function editionsOf(slug: string): string[] {
+  const draft = drafts.find((d) => d.slug === slug || d.originalSlug === slug);
+  return draft ? [draft.originalSlug, draft.slug] : [];
+}
+
 export function makeInterpretationReferences() {
-  return drafts.map(({ focus, landmarks, pencil, watercolor, originalSlug, originalTitle, medium, ...ref }) => {
+  return drafts.map(({ focus, landmarks, pencil, watercolor, originalSlug, originalTitle, medium, redrawn, ...ref }) => {
     const [width, height] = sizeMap[ref.file] ?? [900, 1200];
     const defaults = defaultNotes(ref.lighting, ref.category);
     return {
@@ -138,8 +170,10 @@ export function makeInterpretationReferences() {
       height,
       mediums: ["pencil", "watercolor"],
       featured: true,
-      tags: ["interpreted-ai-study", "ai-derived", medium === "graphite" ? "graphite-edition" : "wash-edition", ...ref.tags],
-      credit: `Graphite & Wash · digitally re-rendered from original AI reference “${originalTitle}”`,
+      tags: ["interpreted-ai-study", redrawn ? "ai-generated" : "ai-derived", medium === "graphite" ? "graphite-edition" : "wash-edition", ...ref.tags],
+      credit: redrawn
+        ? `Graphite & Wash · AI-generated ${medium === "graphite" ? "drawing" : "painting"} made from our own AI portrait “${originalTitle}”`
+        : `Graphite & Wash · digitally re-rendered from original AI reference “${originalTitle}”`,
       creditUrl: `/library/${originalSlug}`,
       notes: { focus, landmarks, pencil: pencil ?? defaults.pencil, watercolor: watercolor ?? defaults.watercolor },
     };

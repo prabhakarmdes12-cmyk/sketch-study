@@ -276,4 +276,18 @@ export const muses: StudyDraft[] = tagged("painterly-light", [
     focus: "Age shows in a few soft planes, not in lines. Shade under the eyes and beside the mouth with the side of the pencil.",
     landmarks: ["The silver streak starts at the parting", "The two hands mirror each other at the collarbones", "The face is about a third longer than it is wide"],
   },
+  {
+    ...muse("naina"), title: "Naina: Charcoal Light", who: ["woman", "adult"], mono: true,
+    description: "One hard lamp, a scratched dark wall and a heavy shawl held closed at the collarbones, in black and white.",
+    view: ["half-body", "three-quarter", "dramatic", "intermediate"], tags: ["india", "long-hair", "shawl", "hands", "direct-gaze", "cast-shadow", "drapery"],
+    focus: "Squint until you see three shapes: light face and shawl, black hair, dark wall. Block those in before any feature.",
+    landmarks: ["The hair and the shadow on the wall join into one dark shape", "The hand sits almost straight below the chin", "The far side of the face turns dark at the cheekbone"],
+  },
+  {
+    ...muse("padma"), title: "Padma: Lotus Pond at Dusk", who: ["woman", "adult"], category: "figure",
+    description: "Seated on the grass by a lotus pond, she leans on one straight arm and looks up into the last light, in a cream and gold sari.",
+    view: ["full-body", "three-quarter", "golden-hour", "advanced"], tags: ["india", "kerala", "sari", "seated", "lotus", "jewelry", "flowers-in-hair", "looking-away", "drapery"],
+    focus: "The pose is a triangle: the head at the top, the hand on the grass at one corner and the knees at the other. Draw it first.",
+    landmarks: ["The straight arm carries the weight, so that shoulder rises", "The gold border runs from the shoulder across the body and shows its turn", "The folds fan out from one point near the hip"],
+  },
 ]);
