@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Reference library" };
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 const COLLECTIONS: [string, string][] = [
+  ["Model turnarounds", "model-turnaround"],
   ["Uncommon faces", "uncommon-face"],
   ["World faces", "world-face"],
   ["Showpieces", "showpiece"],
@@ -104,6 +105,11 @@ export default async function LibraryPage({ searchParams }: { searchParams: SP }
           </div>
         )}
 
+        {values.q === "model-turnaround" && (
+          <div className="mt-5 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-muted">
+            <b className="text-fg">Model turnarounds:</b> original AI-generated sheets in the style of the plain photos model agencies ask for: fitted clothes, a relaxed stance and even light, from front to back. They do not show real people. Small details can still change between views, so trust the big shapes first.
+          </div>
+        )}
         {values.q === "uncommon-face" && (
           <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
             <b className="text-fg">Uncommon faces:</b> portfolio-style portraits of women from smaller free galleries, and lesser-known performers and royals from the 1890s to the 1940s. Each credit links to the page that states the licence. Some old photos are public domain only in certain countries, so check that page before you publish or sell a study. These are real people, so don&apos;t use their likeness to advertise anything.
