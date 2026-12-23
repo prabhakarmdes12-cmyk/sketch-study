@@ -18,6 +18,7 @@ import {
 import { RefCard, RefImage } from "@/components/ui";
 import { GUIDES } from "@/lib/guides";
 import { CATEGORIES, CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
+import { archiveSearch, archiveSize } from "@/lib/archive";
 import type { Store } from "@/lib/store";
 
 const TOOLS = [
@@ -29,6 +30,13 @@ const TOOLS = [
   { icon: FlipHorizontal2, title: "Mirror check", text: "Flip the reference to catch asymmetry, an old atelier trick." },
   { icon: Columns2, title: "Compare your drawing", text: "Put a photo of your drawing side by side with, or over, the reference." },
   { icon: NotebookPen, title: "Study journal", text: "Log time, medium, rating and photos. Watch the streaks and hours add up." },
+];
+
+const MASTER_ANGLES = [
+  { angle: "front", label: "Facing you" },
+  { angle: "three-quarter", label: "Three-quarter" },
+  { angle: "profile", label: "Profile" },
+  { angle: "lost-profile", label: "Turned away" },
 ];
 
 export async function HomeView(store: Store) {
@@ -64,8 +72,8 @@ export async function HomeView(store: Store) {
               <Link href="/practice" className="btn-outline min-h-12 px-6 text-base">
                 <Timer className="h-4 w-4" /> Start timed practice
               </Link>
-              <Link href="/sources" className="btn-ghost min-h-12 text-base">
-                Find free images →
+              <Link href="/archive" className="btn-ghost min-h-12 text-base">
+                Search the museum archive →
               </Link>
             </div>
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-fg/10 pt-6">
@@ -78,8 +86,8 @@ export async function HomeView(store: Store) {
                 <dd className="font-display text-3xl">{GUIDES.length}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Class presets</dt>
-                <dd className="font-display text-3xl">{CLASS_PRESETS.length}</dd>
+                <dt className="text-xs text-muted">Museum works</dt>
+                <dd className="font-display text-3xl">{archiveSize().toLocaleString("en")}</dd>
               </div>
             </dl>
           </div>
@@ -162,6 +170,36 @@ export async function HomeView(store: Store) {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Museum archive */}
+      <section className="mx-auto mt-24 max-w-shell px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Museum archive</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl">Pick a head angle, then see how the masters drew it</h2>
+            <p className="mt-3 text-muted">{archiveSize().toLocaleString("en")} open access works from the National Gallery of Art. Every one opens in the study workspace and can be dealt into a timed session.</p>
+          </div>
+          <Link href="/archive" className="text-sm font-semibold text-brand-ink hover:underline">
+            Open the archive →
+          </Link>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {MASTER_ANGLES.map(({ angle, label }) => {
+            const works = archiveSearch({ angle, shot: "head-shoulders" });
+            const cover = works.find((r) => r.tags.includes("painting"));
+            return (
+              <Link key={angle} href={`/archive?angle=${angle}&shot=head-shoulders`} className="group relative overflow-hidden rounded-xl bg-surface-3">
+                {cover && <RefImage src={cover.src} alt={cover.title} width={cover.width} height={cover.height} className="aspect-[4/5] h-auto w-full object-cover transition duration-300 group-hover:scale-105" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                  <p className="font-display text-xl">{label}</p>
+                  <p className="text-xs text-white/80">{works.length.toLocaleString("en")} heads</p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

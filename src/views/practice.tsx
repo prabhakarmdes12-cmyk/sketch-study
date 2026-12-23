@@ -1,5 +1,6 @@
 import PracticeSession from "@/components/PracticeSession";
 import { PageHeader } from "@/components/ui";
+import { archivePool, archiveQuery, describeArchive } from "@/lib/archive";
 import { toLite } from "@/lib/data";
 import { getDrill, matchesDrill } from "@/lib/drills";
 import { hasImageFile } from "@/lib/ref-files";
@@ -24,6 +25,8 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
   const hasView = get("view") === "1";
   const requestedDrill = getDrill(get("drill"));
   const drill = requestedDrill?.segments ? requestedDrill : undefined;
+  const museumQuery = get("archive") === "1" && !drill && !refSlug ? archiveQuery(sp) : undefined;
+  const museum = museumQuery && archivePool(museumQuery);
   const [library, favs, profile, presets] = await Promise.all([store.listRefs(), store.getFavoriteIds(), store.getPracticeProfile(), store.listClassPresets()]);
   // A timed pose with no picture can't be drawn, so those references are left out.
   const rows = library.filter(hasImageFile);
@@ -87,8 +90,9 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
       </PageHeader>
       <PracticeSession
         // Remount when a link changes the plan, so its filters and drill take effect.
-        key={[drill?.id, preset, refSlug, requestedCategory, get("angle"), get("lighting"), get("focus")].join("|")}
-        refs={(drill ? rows.filter((r) => matchesDrill(drill, r)) : rows).map(toLite)}
+        key={[drill?.id, preset, refSlug, requestedCategory, get("angle"), get("lighting"), get("focus"), museumQuery?.toString()].join("|")}
+        refs={(museum ? museum.rows : drill ? rows.filter((r) => matchesDrill(drill, r)) : rows).map(toLite)}
+        archive={museum && { total: museum.total, label: describeArchive(museumQuery), query: museumQuery.toString() }}
         favoriteIds={favs}
         profile={profile}
         savedPresets={presets.map((p) => ({ id: `custom-${p.id}`, label: p.label, description: p.description, segments: p.segments }))}

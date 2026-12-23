@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
+import { previewSrc } from "@/lib/archive-types";
 
 type Props = { src: string; alt: string; width: number; height: number; sizes: string; className?: string; priority?: boolean; unoptimized?: boolean };
 
@@ -20,6 +21,7 @@ export function SafeImage({ className = "", ...props }: Props) {
   return (
     <Image
       {...props}
+      src={previewSrc(props.src)}
       alt={props.alt}
       className={className}
       onError={() => setFailed(props.src)}
@@ -45,7 +47,7 @@ export function SafeThumb({ src, alt, className = "", compact = false }: { src: 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={previewSrc(src)}
       alt={alt}
       className={className}
       loading="lazy"

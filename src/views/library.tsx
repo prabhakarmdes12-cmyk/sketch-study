@@ -6,6 +6,7 @@ import { GalleryChips } from "@/components/GalleryLinks";
 import { EmptyState, PageHeader, RefCard } from "@/components/ui";
 import { hasImageFile } from "@/lib/ref-files";
 import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
+import { archiveSize } from "@/lib/archive";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
@@ -96,6 +97,13 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
             </Link>
           ))}
         </div>
+        <p className="mb-5 text-sm text-muted">
+          Need more faces? The{" "}
+          <Link href={`/archive${values.angle && values.angle !== "multi" ? `?angle=${values.angle}` : ""}`} className="font-semibold text-brand-ink hover:underline">
+            museum archive
+          </Link>{" "}
+          has {archiveSize().toLocaleString("en")} open access paintings, drawings, prints and photographs.
+        </p>
         <LibraryFilters values={values} total={rows.length} noAi={noAi} />
 
         {values.q === "soft-light-atelier" && (

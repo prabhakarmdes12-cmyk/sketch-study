@@ -108,6 +108,7 @@ export default function PracticeSession({
   profile,
   savedPresets,
   drill,
+  archive,
   noAi,
   initialPreset,
   initialCategory,
@@ -123,6 +124,8 @@ export default function PracticeSession({
   savedPresets: ClassPreset[];
   /** A timed curriculum drill. `refs` already contains only references that suit it. */
   drill?: Drill;
+  /** Set when `refs` was dealt from the museum archive instead of the library. */
+  archive?: { total: number; label: string; query: string };
   noAi: boolean;
   initialPreset?: string;
   initialCategory?: string;
@@ -166,7 +169,7 @@ export default function PracticeSession({
 
   const pool = useMemo(
     () =>
-      drill
+      drill || archive
         ? refs
         : refs.filter(
             (r) =>
@@ -177,7 +180,7 @@ export default function PracticeSession({
               (!gender || r.gender === gender) &&
               (!onlyFav || favSet.has(r.id)),
           ),
-    [refs, drill, cats, angle, lighting, gender, onlyFav, favSet, pinnedRef],
+    [refs, drill, archive, cats, angle, lighting, gender, onlyFav, favSet, pinnedRef],
   );
   const spots = useMemo(() => weakSpots(profile, pool), [profile, pool]);
 
@@ -370,6 +373,19 @@ export default function PracticeSession({
               <Link href="/practice" className="mt-3 inline-block text-xs font-semibold text-brand-ink underline">
                 Leave the drill and set up your own session
               </Link>
+            </div>
+          ) : archive ? (
+            <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 p-4">
+              <p className="text-xs font-semibold tracking-wide text-brand-ink uppercase">Museum archive</p>
+              <h3 className="mt-1 font-display text-xl">{archive.label}</h3>
+              <p className="mt-1 text-sm text-muted">
+                {archive.total.toLocaleString("en")} work{archive.total === 1 ? "" : "s"} match{archive.total === 1 ? "es" : ""}.
+                {archive.total > refs.length && ` Today’s set is ${refs.length} of them, and it changes tomorrow.`}
+              </p>
+              <p className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-brand-ink underline">
+                <Link href={`/archive${archive.query ? `?${archive.query}` : ""}`}>Change the filters</Link>
+                <Link href="/practice">Draw from the library instead</Link>
+              </p>
             </div>
           ) : pinnedRef ? (
             <div className="mt-4 flex items-center gap-4 rounded-xl border border-brand/25 bg-brand/5 p-3">

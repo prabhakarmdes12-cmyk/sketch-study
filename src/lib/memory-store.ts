@@ -1,5 +1,6 @@
 import type { RefRow } from "@/db/schema";
 import { EMPTY_SNAPSHOT, FIRST_BROWSER_ID, type BrowserSnapshot } from "./browser-data";
+import { archiveByIds, archiveBySlug, archiveRelated, isArchiveSlug } from "./archive";
 import type { JournalFilter, JournalStudy, LibraryFilters } from "./data";
 import { buildProfile } from "./insights";
 import { rubricTrends, summarizeDays } from "./journal-math";
@@ -19,7 +20,8 @@ function slugId(slug: string, taken: Set<number>): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < slug.length; i++) h = Math.imul(h ^ slug.charCodeAt(i), 0x01000193);
   let id = ((h >>> 0) % (FIRST_BROWSER_ID - 1)) + 1;
-  while (taken.has(id)) id = (id % (FIRST_BROWSER_ID - 1)) + 1;
+  // Museum works share the upper part of this range.
+  while (taken.has(id) || archiveByIds([id]).length) id = (id % (FIRST_BROWSER_ID - 1)) + 1;
   taken.add(id);
   return id;
 }
@@ -47,10 +49,12 @@ function tally<T extends string>(values: T[]): { value: T; n: number }[] {
 /** The store without a database: built-in references plus whatever the visitor's browser sent. */
 export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
   const refs: RefRow[] = [...seedRefs(), ...snapshot.refs.map((r) => ({ ...r, createdAt: new Date(r.createdAt) }))];
-  const refById = new Map(refs.map((r) => [r.id, r]));
   const studies = snapshot.studies.map((s) => ({ ...s, createdAt: new Date(s.createdAt) })).sort(byDate);
   const sessions = snapshot.sessions.map((s) => ({ ...s, createdAt: new Date(s.createdAt) })).sort(byDate);
   const favorites = [...snapshot.favorites].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  // Museum works live in their own index. Only those with saved work are looked up here.
+  const museum = archiveByIds([...studies.map((s) => s.refId), ...favorites.map((f) => f.refId), ...sessions.flatMap((s) => s.refIds)]);
+  const refById = new Map([...refs, ...museum].map((r) => [r.id, r]));
   const favoriteIds = favorites.map((f) => f.refId).filter((id) => refById.has(id));
 
   const joined = (f: JournalFilter): JournalStudy[] =>
@@ -67,7 +71,7 @@ export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
     async listRefs(f: LibraryFilters = {}) {
       const q = f.q?.trim().toLowerCase();
       const favs = new Set(favoriteIds);
-      const rows = refs.filter(
+      const rows = (f.favorites ? [...refs, ...museum] : refs).filter(
         (r) =>
           (!f.category || r.category === f.category) &&
           (!f.angle || r.angle === f.angle) &&
@@ -97,10 +101,11 @@ export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
     },
 
     async getRefBySlug(slug) {
-      return refs.find((r) => r.slug === slug);
+      return isArchiveSlug(slug) ? archiveBySlug(slug) : refs.find((r) => r.slug === slug);
     },
 
     async getRelated(ref, limit = 4) {
+      if (ref.source === "archive") return archiveRelated(ref, limit);
       const distance = (r: RefRow) => (r.lighting === ref.lighting || r.angle === ref.angle ? 0 : 1);
       const rows = refs
         .filter((r) => r.category === ref.category && r.id !== ref.id)

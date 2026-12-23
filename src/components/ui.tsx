@@ -87,7 +87,7 @@ export function RefCard({ r, favorite = false }: { r: CardRef; favorite?: boolea
       <PaletteStrip colors={r.palette} className="mt-2" />
       <h3 className="mt-2 font-display text-lg leading-snug text-fg group-hover:text-brand-ink">{r.title}</h3>
       <p className="text-xs text-muted">
-        {labelFor(ANGLES, r.angle)} · {labelFor(LIGHTINGS, r.lighting)}
+        {r.source === "archive" ? r.credit.split(" · ")[0] : `${labelFor(ANGLES, r.angle)} · ${labelFor(LIGHTINGS, r.lighting)}`}
       </p>
     </Link>
   );
