@@ -11148,5 +11148,85 @@
   "#585f6a",
   "#3d3e41",
   "#1e1d1f"
+ ],
+ "muse-elodie-okapi.jpg": [
+  "#baac9f",
+  "#7e7061",
+  "#504c3b",
+  "#313523",
+  "#1d2414",
+  "#10170a",
+  "#060a03"
+ ],
+ "muse-elodie-quetzal.jpg": [
+  "#cde5dc",
+  "#a5baa9",
+  "#879276",
+  "#5c704e",
+  "#3a5530",
+  "#293317",
+  "#10180b"
+ ],
+ "muse-haruka-crane.jpg": [
+  "#eff1f5",
+  "#eceef3",
+  "#dbdee2",
+  "#c4c7ce",
+  "#969396",
+  "#22252c"
+ ],
+ "muse-juno-pigeon.jpg": [
+  "#e9dfd6",
+  "#d9cabc",
+  "#bab1a6",
+  "#ad9c8f",
+  "#787172",
+  "#3e4451",
+  "#1c151a"
+ ],
+ "muse-suhani-bustard.jpg": [
+  "#f5f2ec",
+  "#e5e4df",
+  "#dcd6c6",
+  "#e1ab55",
+  "#aa7d49",
+  "#694f34",
+  "#39281d"
+ ],
+ "muse-tarini-sarus.jpg": [
+  "#f7ede3",
+  "#eee4db",
+  "#e7d5c7",
+  "#d0bca9",
+  "#a69586",
+  "#72625f",
+  "#483732"
+ ],
+ "muse-vesna-leopard.jpg": [
+  "#edeff4",
+  "#d7e1ed",
+  "#c6d1e0",
+  "#a8acb4",
+  "#878c93",
+  "#65696e",
+  "#413e41"
+ ],
+ "muse-vesna-vulture.jpg": [
+  "#f6f6f4",
+  "#dae2e9",
+  "#c0c3c9",
+  "#878083",
+  "#705c50",
+  "#4d4039",
+  "#321812"
+ ],
+ "muse-wanjiru-shoebill.jpg": [
+  "#efecec",
+  "#d1e3f3",
+  "#b6cce1",
+  "#94aec7",
+  "#6d869b",
+  "#304c65",
+  "#0f2334"
  ]
 }

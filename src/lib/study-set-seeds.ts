@@ -6,6 +6,7 @@ import { myths } from "./myth-seeds";
 import { rajasthan } from "./rajasthan-seeds";
 import { elodie } from "./elodie-seeds";
 import { juno } from "./juno-seeds";
+import { rareAnimals } from "./rare-animal-seeds";
 import { tribes } from "./tribe-seeds";
 import { vesna } from "./vesna-seeds";
 import { expressions, generated, hands, pairs, pexels, places, type StudyDraft } from "./study-set-drafts";
@@ -352,6 +353,7 @@ export function makeStudySetReferences() {
     { drafts: juno, tag: "juno", category: "face" },
     { drafts: elodie, tag: "elodie", category: "face" },
     { drafts: myths, tag: "myth", category: "figure" },
+    { drafts: rareAnimals, tag: "rare-animal", category: "figure" },
     { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
     { drafts: tribes, tag: "world-tribes", category: "face" },
   ];
