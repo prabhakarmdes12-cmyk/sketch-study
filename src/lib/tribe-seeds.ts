@@ -100,6 +100,27 @@ const africa: StudyDraft[] = [
     focus: "Follow the thread. It joins the two hands, so place both hands before you draw the cape.",
     landmarks: ["The spindle and the thread make a wide V", "The two brooches sit level, below the collarbones", "The blue door is one plain dark upright"],
   },
+  {
+    ...muse("nomvula"), title: "Nomvula: The Red Hat", featured: true, who: ["woman", "adult"],
+    description: "A married Zulu woman of KwaZulu-Natal looks out over the hills in a tall red isicholo hat and a wide beaded collar.",
+    view: ["half-body", "three-quarter", "golden-hour", "beginner"], tags: ["zulu", "south-africa", "africa", "hat", "beadwork", "collar", "smile", "looking-away", "hills", "deep-skin-tone", "red-and-green", "bold-colour"],
+    focus: "The hat is a cone that opens upwards and leans back. Find its two ellipses, the wide top and the small base, and join them.",
+    landmarks: ["The hat leans back in line with the jaw", "The white band follows the hairline and wraps round the skull", "The black cloth is one plain shape, so the collar shines"],
+  },
+  {
+    ...muse("esther"), title: "Esther: Painting the House", featured: true, who: ["woman", "senior"], category: "figure",
+    description: "A Southern Ndebele grandmother paints flat bright shapes with black outlines on her white wall, wrapped in a striped blanket.",
+    view: ["half-body", "profile", "soft-studio", "intermediate"], tags: ["ndebele", "south-africa", "africa", "elder", "painting", "mural", "geometric", "blanket", "stripes", "neck-rings", "hands", "standing", "working-life", "deep-skin-tone", "bold-colour"],
+    focus: "The wall is flat and the woman is round. Paint the shapes with even colour, and let the stripes bend over her shoulder.",
+    landmarks: ["The painting arm slopes up from the blanket to the brush", "The stripes fall from the shoulder and spread at the hem", "Clean white wall in front of the face makes the profile clear"],
+  },
+  {
+    ...muse("ghali"), title: "Ghali: The Indigo Veil", featured: true, who: ["man", "adult"],
+    description: "A Tuareg man of the Aïr Mountains in Niger meets our eyes over an indigo tagelmust, the turban and veil in one cloth.",
+    view: ["half-body", "front", "golden-hour", "intermediate"], tags: ["tuareg", "niger", "sahara", "africa", "turban", "veil", "eyes", "direct-gaze", "drapery", "folds", "amulet", "desert", "blue-and-orange", "bold-colour"],
+    focus: "Only the eyes show, so the cloth must tell you where the head is. Draw the whole egg shape first, then wrap the folds round it.",
+    landmarks: ["The ridge in the veil shows where the nose is", "The folds of the turban curve like bands on a ball", "The gap for the eyes is about a third as tall as it is wide"],
+  },
 ];
 
 const asia: StudyDraft[] = [
@@ -180,6 +201,55 @@ const asia: StudyDraft[] = [
     focus: "Two kinds of fur. Leave the puppy as paper with a few blue shadows, and use short broken strokes for the coat.",
     landmarks: ["The hood makes a ring round the face", "Laughing cheeks push the eyes into curves", "The puppy's nose points at his chin"],
   },
+  {
+    ...muse("yamyang"), title: "Yamyang: Lines of Ziro", featured: true, who: ["woman", "senior"],
+    description: "An Apatani elder of the Ziro valley in Arunachal Pradesh turns to the window. She has the face tattoo and nose plugs of her generation.",
+    view: ["head-shoulders", "three-quarter", "window", "advanced"], tags: ["apatani", "arunachal-pradesh", "india", "asia", "elder", "face-tattoo", "nose-plug", "wrinkles", "white-hair", "topknot", "looking-away", "shawl", "dark-background", "low-key"],
+    focus: "The tattooed line is a ready-made centre line. See how it bends over the brow, dips at the bridge and runs down the nose.",
+    landmarks: ["The far cheek ends just past the eye", "Fine wrinkles fan out from the corner of the near eye", "The hair is pulled up, so the skull shape is clear"],
+  },
+  {
+    ...muse("ramon"), title: "Ramon: Above the Terraces", featured: true, who: ["man", "senior"], category: "figure",
+    description: "An Ifugao farmer rests on a stone wall at sunrise and looks across flooded rice terraces in the Philippine Cordillera.",
+    view: ["full-body", "three-quarter", "golden-hour", "advanced"], tags: ["ifugao", "philippines", "asia", "elder", "rice-terraces", "seated", "walking-stick", "hands", "barefoot", "hat", "looking-away", "mist", "landscape", "morning", "working-life"],
+    focus: "Work from far to near: pale hills, soft mist, clear terraces, then the man. Each step gets darker and sharper.",
+    landmarks: ["The hands meet on the stick, just above the knees", "The stripes of the wrap bend over the knees and show their form", "His gaze runs level across the empty valley"],
+  },
+  {
+    ...muse("agnes"), title: "Agnes: Hornbill Dance", featured: true, who: ["woman", "young-adult"], category: "figure",
+    description: "A Kenyah Dayak woman of Borneo dances slowly on a longhouse veranda with a fan of hornbill feathers in each hand.",
+    view: ["full-body", "front", "window", "intermediate"], tags: ["dayak", "kenyah", "borneo", "asia", "dance", "movement", "feather", "headdress", "beadwork", "barefoot", "arms-open", "long-hair", "looking-down", "smile", "full-figure", "black-and-yellow"],
+    focus: "Draw one long curve from head to feet first, then one line through both arms. The pose is finished before any beads.",
+    landmarks: ["The two arms make one slope, low on the left and high on the right", "The black dress is one shape from chest to hem", "The painted tree spreads out from behind her head and shoulders"],
+  },
+  {
+    ...muse("buya"), title: "Buya: Silver Cap", featured: true, who: ["woman", "senior"],
+    description: "An Akha woman of the northern Thai hills smiles towards the window under a cap of silver studs and hanging beads.",
+    view: ["head-shoulders", "three-quarter", "window", "intermediate"], tags: ["akha", "thailand", "asia", "headdress", "silver", "beadwork", "smile", "looking-away", "embroidery", "laugh-lines", "bamboo", "dark-background", "low-key"],
+    focus: "Don't draw every stud. Follow three or four rows round the cap, then put sharp lights only on the side near the window.",
+    landmarks: ["The rows of studs curve with the skull", "The bead strings hang straight down, so they show how far the head tips back", "The lifted chin makes one clean line from jaw to neck"],
+  },
+  {
+    ...muse("meifam"), title: "Mei Fam: Red Thread", featured: true, who: ["woman", "adult"], category: "figure",
+    description: "A Red Dao woman near Sa Pa in northern Vietnam sews in her doorway, with rice terraces fading into mist beyond.",
+    view: ["half-body", "three-quarter", "window", "intermediate"], tags: ["red-dao", "vietnam", "asia", "sewing", "embroidery", "hands", "headdress", "tassels", "seated", "looking-down", "rice-terraces", "mist", "working-life", "red-and-blue", "bold-colour"],
+    focus: "The red cloth, the hands and the red thread carry the story. Keep every other colour a little greyer so the eye finds those three.",
+    landmarks: ["Her gaze falls straight to the needle", "The door frame splits the picture into a dark half and a pale half", "The thumbs and first fingers of both hands meet the thread"],
+  },
+  {
+    ...muse("altan"), title: "Altan and the Chestnut Horse", featured: true, who: ["woman", "adult"], category: "figure",
+    description: "A Mongolian herder in a green silk deel rests a hand on her horse's neck and looks across the autumn steppe.",
+    view: ["full-body", "three-quarter", "golden-hour", "advanced"], tags: ["mongolian", "mongolia", "nomad", "asia", "horse", "animal", "standing", "full-figure", "deel", "hat", "braid", "looking-away", "steppe", "ger", "landscape", "green-and-orange"],
+    focus: "Draw the woman and the horse as one big shape first. The arm and the rein join them at the top and bottom.",
+    landmarks: ["Her head is only a little higher than the horse's ears", "The orange sash marks the waist and the middle of the group", "Both cast their shadows to the right on the grass"],
+  },
+  {
+    ...muse("ekashi"), title: "Ekashi: Snow and Beard", featured: true, who: ["man", "senior"],
+    description: "An Ainu elder of Hokkaido looks into falling snow in an embroidered bark-cloth robe and a crown of wood shavings. Ekashi means elder.",
+    view: ["half-body", "three-quarter", "soft-studio", "advanced"], tags: ["ainu", "hokkaido", "japan", "asia", "elder", "white-beard", "white-hair", "crown", "robe", "embroidery", "snow", "winter", "looking-away", "high-key", "brown-and-blue"],
+    focus: "Leave the beard as bare paper and shade the robe behind it. The dark robe draws the beard for you.",
+    landmarks: ["The beard is longer than the whole face", "Its strands fall from the cheek in long waves", "The white curls on the robe repeat the waves of the beard"],
+  },
 ];
 
 const americas: StudyDraft[] = [
@@ -253,6 +323,20 @@ const americas: StudyDraft[] = [
     focus: "Keep the cloak as one flat dark. Then the face, the brooch and the chest plate read as three light steps going down.",
     landmarks: ["Brooch and pendant hang on the centre line", "The coins follow the curve of the forehead", "The braids frame the silver on both sides"],
   },
+  {
+    ...muse("concepcion"), title: "Concepción: The Backstrap Loom", featured: true, who: ["woman", "adult"], category: "figure",
+    description: "A Tz'utujil Maya weaver by Lake Atitlán in Guatemala kneels at her loom in a wound red headdress and an embroidered blouse.",
+    view: ["full-body", "three-quarter", "window", "advanced"], tags: ["maya", "tzutujil", "guatemala", "central-america", "weaving", "loom", "hands", "kneeling", "embroidery", "headdress", "looking-down", "smile", "volcano", "lake", "working-life", "red-and-purple", "bold-colour"],
+    focus: "Start with the big triangle of the kneeling body, then run the loom out from it as one long flat shape.",
+    landmarks: ["The knees, hips and head make a steady triangle", "Both hands rest on the same wooden rod", "The volcano stands between her face and the post"],
+  },
+  {
+    ...muse("raimundo"), title: "Raimundo: White Feathers", featured: true, who: ["man", "adult"],
+    description: "A Yawanawá man of Acre in the Brazilian rainforest lifts his chin under a crown of white, blue and yellow feathers.",
+    view: ["head-shoulders", "three-quarter", "dramatic", "intermediate"], tags: ["yawanawa", "amazon", "brazil", "south-america", "feather", "headdress", "face-paint", "beadwork", "collar", "long-hair", "looking-away", "rainforest", "strong-planes", "blue-and-white", "bold-colour"],
+    focus: "Every feather points back to one spot inside the head. Mark that spot, then draw the feathers out from it like spokes.",
+    landmarks: ["The red lines bend where the cheek turns to the side of the face", "The band crosses the brow and runs back above the ear", "The black hair joins the dark forest behind"],
+  },
 ];
 
 const europeAndOceania: StudyDraft[] = [
@@ -283,6 +367,13 @@ const europeAndOceania: StudyDraft[] = [
     view: ["head-shoulders", "three-quarter", "golden-hour", "intermediate"], tags: ["aboriginal-australian", "australia", "kimberley", "oceania", "elder", "hat", "white-beard", "looking-away", "rim-light", "neckerchief", "strong-planes", "deep-skin-tone", "red-and-blue"],
     focus: "White beard, dark skin and a hat shadow: three clear values. Name them before you touch the paper.",
     landmarks: ["The brim's shadow ends just under the eyes", "The bright edge runs down cheek and beard", "The brim is about twice as wide as the face"],
+  },
+  {
+    ...muse("philip"), title: "Philip: Huli Wig", featured: true, who: ["man", "adult"],
+    description: "A Huli man of the Papua New Guinea highlands looks straight at us in yellow face paint and a great crescent wig edged with daisies.",
+    view: ["head-shoulders", "front", "soft-studio", "intermediate"], tags: ["huli", "papua-new-guinea", "oceania", "wig", "face-paint", "feather", "flowers", "beard", "necklace", "direct-gaze", "serious", "mist", "deep-skin-tone", "yellow-and-red", "bold-colour"],
+    focus: "Four big flat shapes make this: dark crescent, yellow face, black beard, green behind. Cut them out cleanly before any detail.",
+    landmarks: ["The wig's two points hang level with the mouth", "The row of daisies is one smooth arch", "The red stripe marks the centre line down to the tip of the nose"],
   },
   {
     ...photo("11507166", "Jeffry Surianto"), title: "Painted Spirals, Papua", featured: true, who: ["man", "young-adult"], category: "figure",
