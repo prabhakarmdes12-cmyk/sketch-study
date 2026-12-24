@@ -672,4 +672,18 @@ export const everyAge: StudyDraft[] = [
     focus: "The beard is a big form with a light side and a shadow side. Shade it as a solid shape before you draw a single hair.",
     landmarks: ["The turban folds meet in a point above the forehead", "The turban and beard frame the face like a diamond", "The moustache hides the upper lip and sweeps out to both sides"],
   },
+  {
+    ...muse("paloma"), title: "Paloma: Black Lace, Red Rose", featured: true, who: ["woman", "young-adult"],
+    description: "A Spanish woman looks straight at us from under a black lace mantilla, with one red rose at her ear.",
+    view: ["head-shoulders", "front", "soft-studio", "advanced"], tags: ["spain", "mantilla", "lace", "rose", "flower", "earrings", "long-hair", "direct-gaze", "serious", "dark-background", "low-key", "painterly-light", "bold-colour"],
+    focus: "Paint the mantilla as a dark see-through shape first. Add the lace pattern only where it crosses the light, near the face.",
+    landmarks: ["The comb lifts the lace well above the skull", "The face is the one large light shape", "The rose sits level with the eyes"],
+  },
+  {
+    ...muse("helene"), title: "Hélène: Copper and Silver", featured: true, who: ["woman", "adult"],
+    description: "A freckled woman of forty-nine, her copper hair turning silver at the front, looks past us in autumn shade.",
+    view: ["head-shoulders", "three-quarter", "soft-studio", "intermediate"], tags: ["france", "red-hair", "grey-hair", "freckles", "green-eyes", "wavy-hair", "scarf", "coat", "autumn", "leaves", "looking-away", "slight-smile", "middle-aged", "outdoor", "painterly-light", "bold-colour"],
+    focus: "The silver streaks show how the hair grows. Follow them back from the hairline before you paint any copper.",
+    landmarks: ["The far eye sits close to the edge of the cheek", "The freckles are strongest over the cheekbone", "The scarf wraps the neck in two big folds"],
+  },
 ];
