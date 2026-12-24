@@ -146,4 +146,32 @@ export const juno: StudyDraft[] = [
     focus: "Silver has no color of its own. Paint only what it mirrors: pink on one side, turquoise on the other, with hard edges between.",
     landmarks: ["The belt marks the waist", "The legs stand wide like an open pair of scissors", "The reflections run straight down below each light"],
   },
+  {
+    ...pose("crouch"), title: "Juno: Low Crouch on a Black Cube",
+    description: "Folded small on top of a glossy black cube, she looks back at us in a cobalt bodysuit, black tights and heels.",
+    view: ["full-body", "three-quarter", "hard-sun", "intermediate"], tags: [...HER, "dance-study", "studio", "crouching", "balance", "bodysuit", "cobalt", "tights", "fitted", "heels", "cube", "silhouette", "negative-space", "direct-gaze", "hands"],
+    focus: "Three flat shapes make this picture: blue body, black legs, black cube. Cut them out in your mind before adding any detail.",
+    landmarks: ["The back and the braids are two lines side by side", "The arm is one straight slope to the knee", "The shoes stand in the middle of the cube"],
+  },
+  {
+    ...pose("pointe"), title: "Juno: White Dancer, Red Brushstroke",
+    description: "All in white on the tips of her toes, she stretches one arm out before a huge orange-red brushstroke on a pink wall.",
+    view: ["full-body", "three-quarter", "soft-studio", "intermediate"], tags: [...HER, "dance-study", "dance", "dancer", "ballet", "standing", "on-pointe", "leotard", "white", "tights", "fitted", "ponytail", "orange", "pink", "hands", "feet", "looking-down", "flat-color", "negative-space"],
+    focus: "Leave the figure as white paper and paint the red round her. The edge of the red draws the body for you.",
+    landmarks: ["The long arm is nearly level", "The legs cross like a narrow X", "The dark hair is the only black shape"],
+  },
+  {
+    ...pose("wall"), title: "Juno: Leaning on a Coral Wall",
+    description: "Barefoot on one leg, she leans her back on a coral-red wall with her wrists crossed above her head.",
+    view: ["full-body", "three-quarter", "window", "advanced"], tags: [...HER, "dance-study", "dance", "dancer", "indoor", "leaning", "arms-raised", "one-leg", "leotard", "gray", "tights", "fitted", "barefoot", "feet", "hands", "looking-down", "red", "cast-shadow"],
+    focus: "Draw the shadow on the wall as part of the pose. It shows how far each part of her stands away from it.",
+    landmarks: ["Shoulders touch the wall, hips stand away from it", "The lifted thigh is almost level", "The toes of the lifted foot touch the other leg below the knee"],
+  },
+  {
+    ...pose("reach"), title: "Juno: Reaching Before a Yellow Disk",
+    description: "In a long barefoot step she reaches straight up, and a circle of yellow light glows on the wall behind her.",
+    view: ["full-body", "profile", "dramatic", "intermediate"], tags: [...HER, "dance-study", "dance", "dancer", "studio", "standing", "arms-raised", "practice-wear", "black", "yellow", "fitted", "barefoot", "anatomy", "muscles", "hands", "feet", "eyes-closed", "chin-up", "circle", "cast-shadow"],
+    focus: "Place the circle first, then see where the body crosses its edge. Those crossing points keep your proportions right.",
+    landmarks: ["The raised arm breaks out through the top of the circle", "The braids hang free of the back and show how far she bends", "The front heel is lifted and carries the weight"],
+  },
 ];

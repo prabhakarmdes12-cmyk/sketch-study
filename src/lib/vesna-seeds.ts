@@ -151,4 +151,25 @@ export const vesna: StudyDraft[] = [
     focus: "Two lights, two colors. Paint a pale orange glow round the lantern first, then bring the deep blues up to it while it is damp.",
     landmarks: ["The lantern hangs at the height of her chest", "Only the side of the face near the lantern is warm", "The body is one tall dark shape with a clear edge"],
   },
+  {
+    ...pose("pointe"), title: "Vesna: On Her Toes in Green Velvet", category: "figure",
+    description: "On the tips of her pointe shoes, she lifts one arm toward the light while her long red braids swing the other way.",
+    view: ["full-body", "three-quarter", "dramatic", "advanced"], tags: [...HER, "dance-study", "dance", "dancer", "ballet", "standing", "on-pointe", "leotard", "velvet", "green", "embroidery", "fitted", "movement", "hands", "feet", "looking-down", "warm-palette", "painterly"],
+    focus: "Both arms make one long slope from top right to bottom left. Draw it in a single stroke, then add the braids against it.",
+    landmarks: ["The high hand is about level with the top of the head", "The head tips toward the low arm", "The legs cross just above the knees"],
+  },
+  {
+    ...pose("wall"), title: "Vesna: Leaning on a Blue Wall", category: "figure",
+    description: "By a window she stands on one pointe shoe, back to an old blue wall, with crossed wrists above her head.",
+    view: ["full-body", "front", "window", "advanced"], tags: [...HER, "dance-study", "dance", "dancer", "ballet", "indoor", "leaning", "arms-raised", "one-leg", "on-pointe", "leotard", "gray", "leg-warmers", "fitted", "hands", "feet", "looking-down", "blue", "cast-shadow"],
+    focus: "Look at the empty shapes: the window between the arms, and the triangle inside the bent leg. Draw those holes first.",
+    landmarks: ["The elbows frame the head at different heights", "The standing foot lies straight under the hip", "The bent knee points out to the side, just below hip height"],
+  },
+  {
+    ...pose("reach"), title: "Vesna: Reaching Up, Rust and Blue", category: "figure",
+    description: "In a long open step she stretches one arm up with closed eyes, her braids falling straight down behind her.",
+    view: ["full-body", "profile", "dramatic", "intermediate"], tags: [...HER, "dance-study", "dance", "dancer", "ballet", "standing", "arms-raised", "practice-wear", "rust", "fitted", "anatomy", "muscles", "hands", "feet", "eyes-closed", "chin-up", "blue", "complementary-colors"],
+    focus: "The braids fall like a plumb line. Measure how far the back bends away from them before you shade anything.",
+    landmarks: ["The raised hand is almost straight above the front hip", "The front leg slopes from hip to toe in one line", "The back heel is lifted and the foot bends at the toes"],
+  },
 ];

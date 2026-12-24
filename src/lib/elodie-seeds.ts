@@ -139,4 +139,25 @@ export const elodie: StudyDraft[] = [
     focus: "Paint the forest wet-in-wet in blue-gray. When it is dry, put in the red coat, and spatter white paint for the last flakes.",
     landmarks: ["The body is seen from the side and only the head turns", "The gloves sit directly under the chin", "The pink of nose and cheeks makes one soft band"],
   },
+  {
+    ...pose("crouch"), title: "Elodie: Low Crouch, Blue Bodysuit", category: "figure",
+    description: "Balanced low on a black block in heels, she turns her face to us over a bare shoulder, in a navy bodysuit.",
+    view: ["full-body", "three-quarter", "soft-studio", "advanced"], tags: [...HER, "dance-study", "studio", "crouching", "balance", "bodysuit", "navy", "fitted", "off-shoulder", "heels", "anatomy", "foreshortening", "hands", "direct-gaze", "gray-background"],
+    focus: "The folded leg is two long wedges pressed together. Draw the thigh, then the shin, and check that the weight sits over the shoes.",
+    landmarks: ["Knee, hip and heel make a flat triangle", "The near shoulder sits right under the chin", "The hands hang in front of the shin, clear of the knee"],
+  },
+  {
+    ...pose("pointe"), title: "Elodie: On Her Toes, Ivory and Gold", category: "figure",
+    description: "On the tips of her pointe shoes she crosses her legs and stretches one arm out, before a brushed teal backdrop.",
+    view: ["full-body", "three-quarter", "soft-studio", "advanced"], tags: [...HER, "dance-study", "dance", "dancer", "ballet", "standing", "on-pointe", "leotard", "ivory", "gold", "satin", "embroidery", "fitted", "bun", "hands", "feet", "looking-down", "teal", "painterly"],
+    focus: "Draw one light line from the raised hand through the shoulders to the low hand. The whole pose hangs from that line.",
+    landmarks: ["The legs cross just above the knees", "The front foot lands almost under the head", "The face turns away from the long arm"],
+  },
+  {
+    ...pose("reach"), title: "Elodie: Reaching Up in Side Light", category: "figure",
+    description: "In a long open step she reaches for the ceiling with closed eyes, in a mauve practice set against dark gray.",
+    view: ["full-body", "profile", "dramatic", "intermediate"], tags: [...HER, "dance-study", "dance", "dancer", "ballet", "standing", "arms-raised", "practice-wear", "mauve", "fitted", "bun", "anatomy", "muscles", "hands", "feet", "eyes-closed", "chin-up", "low-key"],
+    focus: "Side light shows the muscles by itself. Shade only where the form turns away: ribs, outer thigh, calf.",
+    landmarks: ["One curve runs from the raised hand to the front foot", "The legs open like a tall letter A", "The back arm slopes down, a little below the shoulder"],
+  },
 ];
