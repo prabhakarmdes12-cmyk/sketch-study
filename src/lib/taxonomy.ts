@@ -1,4 +1,6 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
+import type { CharcoalStyle } from "./charcoal";
+import type { PaintStage } from "./paint-kit";
 import type { WashStyle } from "./watercolor";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "./planar-head";
 import type { HeadFit } from "./head-fit";
@@ -283,6 +285,10 @@ export type ViewerPreset = {
   media: MediaMode;
   /** How loosely the watercolour view is painted. */
   wash: WashStyle;
+  /** How the charcoal view is handled. */
+  coal: CharcoalStyle;
+  /** How far the drawing or painting has got: 1 is the first marks, 4 is finished. */
+  stage: PaintStage;
   gridKind: string;
   gridDark: boolean;
   paperId: string;
@@ -308,6 +314,8 @@ export const DEFAULT_VIEWER_PRESET: ViewerPreset = {
   blur: 0,
   media: "none",
   wash: "balanced",
+  coal: "soft",
+  stage: 4,
   gridKind: "none",
   gridDark: false,
   paperId: "none",

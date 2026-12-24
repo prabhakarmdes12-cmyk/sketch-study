@@ -4,8 +4,8 @@
 import { memo, useState, type ReactNode, type Ref } from "react";
 import { ImageOff } from "lucide-react";
 import type { Matrix } from "@/lib/align";
-import type { WashStyle } from "@/lib/watercolor";
-import { WatercolorLayer } from "./WatercolorLayer";
+import type { MediaView } from "@/lib/media-view";
+import { PaintedLayer } from "./PaintedLayer";
 
 export type Blend = "normal" | "difference" | "multiply";
 
@@ -33,7 +33,7 @@ export function ReferenceImage({
   width,
   height,
   filter,
-  wash,
+  painted,
   x,
   y,
   zoom,
@@ -47,8 +47,8 @@ export function ReferenceImage({
   width: number;
   height: number;
   filter?: string;
-  /** Paints the picture as a watercolour in this style. */
-  wash?: WashStyle;
+  /** Shows the picture as a charcoal drawing or a watercolour. */
+  painted?: MediaView;
   /** Pan in pixels. */
   x: number;
   y: number;
@@ -70,7 +70,7 @@ export function ReferenceImage({
       }}
     >
       <FilteredImage src={src} alt={alt} filter={filter} />
-      {wash && <WatercolorLayer src={src} style={wash} filter={filter} />}
+      {painted && <PaintedLayer src={src} filter={filter} {...painted} />}
       {children}
     </div>
   );

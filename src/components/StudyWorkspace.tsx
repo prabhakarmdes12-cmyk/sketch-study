@@ -48,6 +48,9 @@ import { rubricAverage } from "@/lib/rubric";
 import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
 import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
+import { CHARCOAL_STYLES, type CharcoalStyle } from "@/lib/charcoal";
+import { MEDIA_STEPS, mediaView } from "@/lib/media-view";
+import { PAINT_STAGES, type PaintStage } from "@/lib/paint-kit";
 import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
 import { ColorPanel } from "./studio/ColorPanel";
 import { DrawingStage, type Drawing, type PinPair } from "./studio/DrawingStage";
@@ -135,6 +138,9 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const [gridDark, setGridDark] = useState(false);
   const [media, setMedia] = useState<MediaMode>("none");
   const [wash, setWash] = useState<WashStyle>("balanced");
+  const [coal, setCoal] = useState<CharcoalStyle>("soft");
+  const [step, setStep] = useState<PaintStage>(4);
+  const painted = mediaView(media, wash, coal, step);
   const [paperId, setPaperId] = useState("none");
   const [landscape, setLandscape] = useState(false);
   const [terminator, setTerminator] = useState(setup?.terminator ?? false);
@@ -551,6 +557,8 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       heads: String(heads),
       media,
       wash,
+      coal,
+      stage: String(step),
       grid: gridKind,
       gridDark: flag(gridDark),
       paper: paperId,
@@ -625,7 +633,6 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const filter =
     [
       levels ? "url(#gw-values)" : gray || difference ? "grayscale(1)" : "",
-      media === "charcoal" ? "url(#gw-charcoal)" : "",
       filterBlur ? `blur(${filterBlur}px)` : "",
     ]
       .filter(Boolean)
@@ -696,7 +703,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                     width={geometry.imageW}
                     height={geometry.imageH}
                     filter={filter}
-                    wash={media === "watercolor" ? wash : undefined}
+                    painted={painted}
                     x={view.x * viewportW}
                     y={view.y * viewportH}
                     zoom={view.zoom}
@@ -836,10 +843,10 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                 <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)} title="Terminator & core shadow (T)">
                   <SunMoon className="h-3.5 w-3.5" /> Terminator
                 </button>
-                <button type="button" className={toolBtn(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="Charcoal filter">
+                <button type="button" className={toolBtn(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="See it as a charcoal drawing">
                   <Brush className="h-3.5 w-3.5" /> Charcoal
                 </button>
-                <button type="button" className={toolBtn(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="Watercolor filter">
+                <button type="button" className={toolBtn(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
                   <Paintbrush className="h-3.5 w-3.5" /> Watercolor
                 </button>
                 <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title="Eyedropper (P)">
@@ -906,17 +913,39 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                   )}
                 </section>
                 <section>
-                  <p className="label">Watercolour painting</p>
+                  <p className="label">See it drawn or painted</p>
                   <Segmented
-                    value={media === "watercolor" ? wash : "off"}
-                    onChange={(v) => {
-                      if (v === "off") return setMedia("none");
-                      setWash(v);
-                      setMedia("watercolor");
-                    }}
-                    options={[{ value: "off" as WashStyle | "off", label: "Off" }, ...WASH_STYLES]}
+                    value={media}
+                    onChange={setMedia}
+                    options={[
+                      { value: "none", label: "Photo" },
+                      { value: "charcoal", label: "Charcoal" },
+                      { value: "watercolor", label: "Watercolor" },
+                    ]}
                   />
-                  {media === "watercolor" && <p className="mt-2 text-xs text-muted">{WASH_STYLES.find((w) => w.value === wash)?.hint}. Add 3 values to see where each wash goes.</p>}
+                  {painted && (
+                    <div className="mt-3 space-y-3">
+                      <div>
+                        {media === "charcoal" ? <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} /> : <Segmented value={wash} onChange={setWash} options={WASH_STYLES} />}
+                        <p className="mt-1.5 text-xs text-muted">{(media === "charcoal" ? CHARCOAL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.</p>
+                      </div>
+                      <div>
+                        <p className="label">Build it up in four steps</p>
+                        <ol className="grid grid-cols-2 gap-1.5">
+                          {PAINT_STAGES.map((s) => (
+                            <li key={s}>
+                              <button type="button" className={`${toolBtn(step === s)} h-full w-full justify-start text-start`} aria-pressed={step === s} onClick={() => setStep(s)}>
+                                <span className="tabular-nums">{s}.</span> {MEDIA_STEPS[painted.medium][s].label}
+                              </button>
+                            </li>
+                          ))}
+                        </ol>
+                        <p className="mt-1.5 text-sm" aria-live="polite">
+                          {MEDIA_STEPS[painted.medium][step].hint}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </section>
                 <section>
                   <label className="label" htmlFor="gw-blur">
