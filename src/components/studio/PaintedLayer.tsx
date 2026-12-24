@@ -4,45 +4,69 @@
 import { memo, useEffect, useRef, useState } from "react";
 import type { MediaView } from "@/lib/media-view";
 import { PAINT_SIZE } from "@/lib/paint-kit";
+import { tuneText } from "@/lib/paint-tune";
 import { analyzePixels, getPixels } from "@/lib/pixels";
 
 /** The last few finished pictures, so stepping back and forth between stages is instant. */
 const finished = new Map<string, ImageData>();
-const KEEP = 8;
+const KEEP = 12;
 
-async function paint(src: string, view: MediaView): Promise<ImageData> {
-  const key = `${view.medium}:${view.style}:${view.stage}:${src}`;
-  const ready = finished.get(key);
-  if (ready) return ready;
-  const px = await getPixels(src, PAINT_SIZE, true);
-  const size = { data: px.data, width: px.width, height: px.height, stage: view.stage };
-  const pixels = await (view.medium === "watercolor" ? analyzePixels({ kind: "watercolor", style: view.style, ...size }) : analyzePixels({ kind: "charcoal", style: view.style, ...size }));
-  const image = new ImageData(pixels, px.width, px.height);
-  finished.set(key, image);
-  if (finished.size > KEEP) finished.delete(finished.keys().next().value as string);
-  return image;
+/** A quick small version, shown while the full one is being made. */
+const SKETCH_SIZE = 420;
+
+const jobKey = (src: string, view: MediaView, size: number) => `${size}:${view.medium}:${view.style}:${view.stage}:${tuneText(view.tune)}:${src}`;
+
+let line: Promise<unknown> = Promise.resolve();
+/** One picture at a time. A slider asks for many, and those already out of date are skipped. */
+function paint(src: string, view: MediaView, size: number, wanted: () => boolean): Promise<ImageData | null> {
+  const key = jobKey(src, view, size);
+  const turn = line.then(async () => {
+    const ready = finished.get(key);
+    if (ready || !wanted()) return ready ?? null;
+    const px = await getPixels(src, size, true);
+    const job = { data: px.data, width: px.width, height: px.height, stage: view.stage, tune: view.tune };
+    const pixels = await (view.medium === "watercolor" ? analyzePixels({ kind: "watercolor", style: view.style, ...job }) : analyzePixels({ kind: "charcoal", style: view.style, ...job }));
+    const image = new ImageData(pixels, px.width, px.height);
+    finished.set(key, image);
+    if (finished.size > KEEP) finished.delete(finished.keys().next().value as string);
+    return image;
+  });
+  line = turn.catch(() => undefined);
+  return turn;
 }
 
 /**
  * The reference drawn in charcoal or painted in watercolour, laid exactly over the photo.
- * It is made once off the main thread, so panning and zooming stay smooth.
+ * It is made once off the main thread, so panning and zooming stay smooth. `quick` stops at the small version.
  */
-export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, stage, filter }: { src: string; filter?: string } & MediaView) {
+export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, stage, tune, filter, quick }: { src: string; filter?: string; quick?: boolean } & MediaView) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const job = `${medium}:${style}:${stage}:${src}`;
+  const job = jobKey(src, { medium, style, stage, tune } as MediaView, quick ? SKETCH_SIZE : PAINT_SIZE);
   const [done, setDone] = useState<{ job: string; ok: boolean } | null>(null);
+  const [shownSrc, setShownSrc] = useState("");
 
   useEffect(() => {
     let stale = false;
+    const view = { medium, style, stage, tune } as MediaView;
+    const show = (image: ImageData | null) => {
+      const canvas = canvasRef.current;
+      if (stale || !canvas || !image) return false;
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.getContext("2d")?.putImageData(image, 0, 0);
+      return true;
+    };
     (async () => {
       try {
-        const image = await paint(src, { medium, style, stage } as MediaView);
-        const canvas = canvasRef.current;
-        if (stale || !canvas) return;
-        canvas.width = image.width;
-        canvas.height = image.height;
-        canvas.getContext("2d")?.putImageData(image, 0, 0);
-        setDone({ job, ok: true });
+        if (!quick && !finished.has(job) && show(await paint(src, view, SKETCH_SIZE, () => !stale))) {
+          setShownSrc(src);
+          // While a slider is still moving, the small version is enough.
+          await new Promise((next) => window.setTimeout(next, 250));
+        }
+        if (!stale && show(await paint(src, view, quick ? SKETCH_SIZE : PAINT_SIZE, () => !stale))) {
+          setShownSrc(src);
+          setDone({ job, ok: true });
+        }
       } catch {
         if (!stale) setDone({ job, ok: false });
       }
@@ -50,7 +74,7 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
     return () => {
       stale = true;
     };
-  }, [src, medium, style, stage, job]);
+  }, [src, medium, style, stage, tune, job, quick]);
 
   const status = done?.job !== job ? "working" : done.ok ? "ready" : "failed";
   // Pictures the browser won't let us read still get the simpler built-in filter.
@@ -59,8 +83,8 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
   }
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden data-testid="painted" data-status={status} className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 motion-reduce:transition-none ${done?.ok ? "opacity-100" : "opacity-0"}`} style={{ filter }} />
-      {status === "working" && (
+      <canvas ref={canvasRef} aria-hidden data-testid="painted" data-status={status} className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 motion-reduce:transition-none ${shownSrc === src ? "opacity-100" : "opacity-0"}`} style={{ filter }} />
+      {status === "working" && !quick && (
         <span role="status" className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-3 py-1 text-xs font-semibold whitespace-nowrap text-white">
           {medium === "watercolor" ? "Painting…" : "Drawing…"}
         </span>

@@ -4,6 +4,7 @@ import { lightAndPose } from "./light-seeds";
 import { everyAge, muses } from "./muse-seeds";
 import { rajasthan } from "./rajasthan-seeds";
 import { tribes } from "./tribe-seeds";
+import { vesna } from "./vesna-seeds";
 import { expressions, generated, hands, pairs, pexels, places, type StudyDraft } from "./study-set-drafts";
 import { onePerson, ordinaryFaces } from "./ordinary-face-drafts";
 import { defaultNotes } from "./taxonomy";
@@ -344,6 +345,7 @@ export function makeStudySetReferences() {
     { drafts: muses, tag: "muse", category: "face" },
     { drafts: everyAge, tag: "every-age", category: "face" },
     { drafts: lightAndPose, tag: "light-and-pose", category: "face" },
+    { drafts: vesna, tag: "vesna", category: "face" },
     { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
     { drafts: tribes, tag: "world-tribes", category: "face" },
   ];

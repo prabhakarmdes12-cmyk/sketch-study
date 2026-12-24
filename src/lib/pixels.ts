@@ -2,7 +2,7 @@ import { runPixelJob, type PixelJob, type PixelResult } from "./pixel-jobs";
 
 /** Working size for all analysis. Enough for shadow shapes, small enough for a tablet. */
 const ANALYSIS_SIZE = 640;
-const CACHE_LIMIT = 4;
+const CACHE_LIMIT = 5;
 
 const cache = new Map<string, Promise<ImageData>>();
 

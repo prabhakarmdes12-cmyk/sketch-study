@@ -42,6 +42,7 @@ import { alignPins, type Pt } from "@/lib/align";
 import { rgbToHex, sortByLightness } from "@/lib/colors";
 import type { Drill } from "@/lib/drills";
 import { analyzePixels, getPixels } from "@/lib/pixels";
+import { DEFAULT_TUNE, tuneText, type PaintTune } from "@/lib/paint-tune";
 import { startingHead, type HeadFit } from "@/lib/head-fit";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "@/lib/planar-head";
 import { rubricAverage } from "@/lib/rubric";
@@ -56,6 +57,8 @@ import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
 import { ColorPanel } from "./studio/ColorPanel";
 import { DrawingStage, type Drawing, type PinPair } from "./studio/DrawingStage";
 import { DrillBanner } from "./studio/DrillBanner";
+import { PaintedLayer } from "./studio/PaintedLayer";
+import { PaintMixer } from "./studio/PaintMixer";
 import { GuideSliders } from "./studio/GuideSliders";
 import { HeadGuide, defaultGuideBox, type GuideBox } from "./studio/HeadGuide";
 import { boxInFrame, dragGuide, tiltLimit } from "./studio/guide-drag";
@@ -125,7 +128,8 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const [wash, setWash] = useState<WashStyle>("balanced");
   const [coal, setCoal] = useState<CharcoalStyle>("soft");
   const [step, setStep] = useState<PaintStage>(4);
-  const painted = mediaView(media, wash, coal, step);
+  const [tune, setTune] = useState<PaintTune>(DEFAULT_TUNE);
+  const painted = mediaView(media, wash, coal, step, tune);
   const [paperId, setPaperId] = useState("none");
   const [landscape, setLandscape] = useState(false);
   const [terminator, setTerminator] = useState(setup?.terminator ?? false);
@@ -524,6 +528,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       wash,
       coal,
       stage: String(step),
+      mix: tuneText(tune),
       grid: gridKind,
       gridDark: flag(gridDark),
       paper: paperId,
@@ -891,9 +896,27 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                   {painted && (
                     <div className="mt-3 space-y-3">
                       <div>
-                        {media === "charcoal" ? <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} /> : <Segmented value={wash} onChange={setWash} options={WASH_STYLES} />}
+                        {media === "charcoal" ? (
+                          <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} />
+                        ) : (
+                          <div role="group" aria-label="Watercolor style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                            {WASH_STYLES.map((o) => (
+                              <button key={o.value} type="button" className={`${toolBtn(wash === o.value)} w-full justify-center`} aria-pressed={wash === o.value} onClick={() => setWash(o.value)}>
+                                {o.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         <p className="mt-1.5 text-xs text-muted">{(media === "charcoal" ? CHARCOAL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.</p>
                       </div>
+                      {/* Below the large layout the picture scrolls away, so a small copy stays in sight of the sliders. */}
+                      <div className="sticky top-16 z-10 -mx-1 flex justify-center rounded-xl bg-stage p-2 lg:hidden" aria-hidden>
+                        <div className="relative h-44 max-w-full overflow-hidden" style={{ aspectRatio: `${geometry.imageW} / ${geometry.imageH}` }}>
+                          <img src={refData.src} alt="" className="h-full w-full" />
+                          <PaintedLayer src={refData.src} quick {...painted} />
+                        </div>
+                      </div>
+                      <PaintMixer medium={painted.medium} tune={tune} onChange={setTune} />
                       <div>
                         <p className="label">Build it up in four steps</p>
                         <ol className="grid grid-cols-2 gap-1.5">
