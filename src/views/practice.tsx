@@ -77,7 +77,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
         w: num("guideW", 0, 0, 100),
         h: num("guideH", 0, 0, 100),
       },
-      guideRotation: num("guideRot", 0, -60, 60),
+      guideRotation: num("guideRot", 0, -180, 180),
       heads: [7, 7.5, 8].includes(Number(get("heads"))) ? Number(get("heads")) : 8,
     };
   }

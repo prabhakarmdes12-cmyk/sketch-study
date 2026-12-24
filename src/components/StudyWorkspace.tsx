@@ -56,7 +56,9 @@ import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
 import { ColorPanel } from "./studio/ColorPanel";
 import { DrawingStage, type Drawing, type PinPair } from "./studio/DrawingStage";
 import { DrillBanner } from "./studio/DrillBanner";
-import { HeadGuide, defaultGuideBox, resizeRotated, type GuideBox } from "./studio/HeadGuide";
+import { GuideSliders } from "./studio/GuideSliders";
+import { HeadGuide, defaultGuideBox, type GuideBox } from "./studio/HeadGuide";
+import { boxInFrame, dragGuide, tiltLimit } from "./studio/guide-drag";
 import { MeasureOverlay, type Plumb } from "./studio/MeasureOverlay";
 import { AlignedDrawing, ReferenceImage, type Blend } from "./studio/ReferenceImage";
 import { RubricInput } from "./studio/Rubric";
@@ -241,13 +243,6 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const toImage = (p: Pt) => frameToImage(p, view, geometry, flip);
   const naturalZoom = fit > 0 ? 1 / fit : 1;
 
-  /** Guide box in frame pixels as currently shown (mirrored with the photo). */
-  function shownBox(b: GuideBox): GuideBox {
-    const p = toFrame({ x: b.x / 100, y: b.y / 100 });
-    const q = toFrame({ x: (b.x + b.w) / 100, y: (b.y + b.h) / 100 });
-    return { x: Math.min(p.x, q.x), y: p.y, w: Math.abs(q.x - p.x), h: q.y - p.y };
-  }
-
   function moveHandle(id: string, s: Snapshot, from: Pt, to: Pt) {
     const [kind, part] = id.split(":");
     const a = toImage(from);
@@ -256,23 +251,10 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
     const dy = b.y - a.y;
     const shiftPt = (p: Pt): Pt => ({ x: clamp(p.x + dx, 0, 1), y: clamp(p.y + dy, 0, 1) });
     if (kind === "box") {
-      const shown = shownBox(s.box);
-      if (part === "move") {
-        setBox({ ...s.box, x: s.box.x + dx * 100, y: s.box.y + dy * 100 });
-      } else if (part === "resize") {
-        const r = resizeRotated(shown, flip ? -s.rot : s.rot, to.x - from.x, to.y - from.y, 24);
-        const p = toImage({ x: r.x, y: r.y });
-        const q = toImage({ x: r.x + r.w, y: r.y + r.h });
-        setBox({ x: Math.min(p.x, q.x) * 100, y: p.y * 100, w: Math.abs(q.x - p.x) * 100, h: (q.y - p.y) * 100 });
-      } else if (part === "turn") {
-        // Half a turn takes about the width of the head, so a small drag gives a small change.
-        const degrees = 120 / Math.max(120, shown.w);
-        const yaw = s.pose.yaw + (to.x - from.x) * degrees * (flip ? -1 : 1);
-        setPose({ ...s.pose, yaw: Math.round(clamp(yaw, -110, 110)), pitch: Math.round(clamp(s.pose.pitch + (to.y - from.y) * degrees, -35, 35)) });
-      } else {
-        const turned = (Math.atan2(to.x - (shown.x + shown.w / 2), shown.y + shown.h / 2 - to.y) * 180) / Math.PI;
-        setRot(Math.round(clamp(flip ? -turned : turned, -60, 60)));
-      }
+      const next = dragGuide(part, s, from, to, { view, geometry, flip, limit: tiltLimit(refData) });
+      setBox(next.box);
+      setRot(next.rot);
+      setPose(next.pose);
     } else if (kind === "plumb") {
       setPlumbs(s.plumbs.map((p) => (p.id === Number(part) ? { ...p, ...shiftPt(p) } : p)));
     } else if (kind === "angle") {
@@ -325,7 +307,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       setBox(defaultGuideBox("figure", W, H));
       setRot(0);
       setPlanes(false);
-    } else if (next !== "none" && guide === "figure") placeHead();
+    } else if (next !== "figure" && guide === "figure") placeHead();
     setGuide(next);
   }
 
@@ -621,7 +603,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       .filter(Boolean)
       .join(" ") || undefined;
   const guideShown = guide !== "none" || planes;
-  const guideRect = shownBox(box);
+  const guideRect = boxInFrame(box, view, geometry, flip);
   const shownPose = useMemo(() => (flip ? { ...pose, yaw: -pose.yaw, lightAngle: -pose.lightAngle } : pose), [flip, pose]);
   const hud = [
     levels ? `${levels} values` : gray ? "Grayscale" : "",
@@ -1069,26 +1051,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                           </label>
                         </div>
                       )}
-                      <label className="block">
-                        Tilt · {rot}°
-                        <input type="range" min={-60} max={60} step={1} value={rot} onChange={(e) => setRot(Number(e.target.value))} className="w-full" />
-                      </label>
-                      {(planes || guide === "loomis") && (
-                        <>
-                          <label className="block">
-                            Turn · {pose.yaw}°
-                            <input type="range" min={-110} max={110} step={1} value={pose.yaw} onChange={(e) => setPose({ ...pose, yaw: Number(e.target.value) })} className="w-full" />
-                          </label>
-                          <label className="block">
-                            Look up / down · {pose.pitch}°
-                            <input type="range" min={-35} max={35} step={1} value={pose.pitch} onChange={(e) => setPose({ ...pose, pitch: Number(e.target.value) })} className="w-full" />
-                          </label>
-                          {planes && <label className="block">
-                            Light from {pose.lightAngle === 0 ? "the front" : `${Math.abs(pose.lightAngle)}° ${pose.lightAngle < 0 ? "left" : "right"}`}
-                            <input type="range" min={-150} max={150} step={5} value={pose.lightAngle} onChange={(e) => setPose({ ...pose, lightAngle: Number(e.target.value) })} className="w-full" />
-                          </label>}
-                        </>
-                      )}
+                      <GuideSliders rot={rot} pose={pose} limit={tiltLimit(refData)} turns={planes || guide === "loomis"} light={planes} mirrored={flip} onRot={setRot} onPose={setPose} />
                       {guide === "figure" && (
                         <Segmented
                           value={heads}

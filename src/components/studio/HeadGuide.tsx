@@ -29,20 +29,6 @@ export function defaultGuideBox(kind: "head" | "figure", W: number, H: number): 
   return { x: 50 - w / 2, y: kind === "figure" ? 6 : 12, w, h };
 }
 
-/** Resizes a rotated box from its bottom-right corner. dx/dy and the box are in the same pixels. */
-export function resizeRotated(box: GuideBox, degrees: number, dx: number, dy: number, min: number): GuideBox {
-  const r = (degrees * Math.PI) / 180;
-  const c = Math.cos(r);
-  const s = Math.sin(r);
-  const w = Math.max(min, box.w + dx * c + dy * s);
-  const h = Math.max(min, box.h - dx * s + dy * c);
-  const hw = (w - box.w) / 2;
-  const hh = (h - box.h) / 2;
-  const cx = box.x + box.w / 2 + hw * c - hh * s;
-  const cy = box.y + box.h / 2 + hw * s + hh * c;
-  return { x: cx - w / 2, y: cy - h / 2, w, h };
-}
-
 function Planes({ pose }: { pose: HeadPose }) {
   const planes = useMemo(() => projectHead(pose), [pose]);
   return (
