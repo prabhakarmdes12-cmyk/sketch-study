@@ -10470,5 +10470,95 @@
   "#4f4b32",
   "#33351f",
   "#0f1713"
+ ],
+ "muse-juno-gallery.jpg": [
+  "#e2e0df",
+  "#dbd4d3",
+  "#e2bbbc",
+  "#aca29b",
+  "#e46b2c",
+  "#776e6d",
+  "#0f2559"
+ ],
+ "muse-juno-stairs.jpg": [
+  "#f9f8f2",
+  "#c8c8c6",
+  "#9fa09b",
+  "#86857f",
+  "#6b6b64",
+  "#4f4f48",
+  "#292a27"
+ ],
+ "muse-vesna-birch.jpg": [
+  "#dfe1e3",
+  "#c1bfba",
+  "#c8a86e",
+  "#a59f96",
+  "#9a8056",
+  "#6a5241",
+  "#3a1b23"
+ ],
+ "muse-vesna-braiding.jpg": [
+  "#ceb19b",
+  "#93725c",
+  "#63352a",
+  "#2b4a50",
+  "#153e46",
+  "#0b3038",
+  "#14181a"
+ ],
+ "muse-vesna-dock.jpg": [
+  "#f3ebea",
+  "#dccecf",
+  "#c7bcc1",
+  "#b0a7ad",
+  "#898994",
+  "#686366",
+  "#493f3f"
+ ],
+ "muse-vesna-floor.jpg": [
+  "#ddd9d4",
+  "#aba196",
+  "#606153",
+  "#375242",
+  "#253d2e",
+  "#3c3029",
+  "#152317"
+ ],
+ "muse-vesna-statue.jpg": [
+  "#e1e1de",
+  "#b3afaa",
+  "#9c9289",
+  "#84776d",
+  "#6a6058",
+  "#564b43",
+  "#362821"
+ ],
+ "muse-vesna-steps.jpg": [
+  "#c5b5a5",
+  "#e0a043",
+  "#8d8070",
+  "#7b5d3e",
+  "#4d4030",
+  "#252319",
+  "#070d06"
+ ],
+ "muse-vesna-twist.jpg": [
+  "#efeae4",
+  "#e8e2dc",
+  "#ded5cd",
+  "#d2c3b9",
+  "#ab9b8f",
+  "#7d6257",
+  "#382d2c"
+ ],
+ "muse-vesna-window.jpg": [
+  "#fbfbfb",
+  "#cbcbcb",
+  "#909090",
+  "#5e5e5e",
+  "#393939",
+  "#232323",
+  "#101010"
  ]
 }

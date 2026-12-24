@@ -7,6 +7,8 @@ import type { StudyDraft } from "./study-set-drafts";
  */
 const pose = (name: string) => ({ ...muse(`vesna-${name}`), who: ["woman", "adult"] as ["woman", "adult"] });
 const HER = ["red-hair", "braids", "fringe", "freckles"];
+/** Plain cloth without pattern, worn so that the figure and the folds carry the picture. */
+const DRAPE = ["plain-drape", "drapery", "linen", "minimal-dress"];
 
 export const vesna: StudyDraft[] = [
   {
@@ -78,5 +80,61 @@ export const vesna: StudyDraft[] = [
     view: ["full-body", "front", "golden-hour", "intermediate"], tags: [...HER, "outdoor", "standing", "walking", "river", "water", "reflection", "red", "rim-light", "looking-down", "hands", "barefoot", "stones"],
     focus: "The red skirt and its broken reflection carry the picture. Paint the reflection a little darker and with wavy edges.",
     landmarks: ["The head hangs forward, so the face looks short", "Both hands sit at the same height beside the hips", "The feet are hidden, so the water line shows where she stands"],
+  },
+  {
+    ...pose("statue"), title: "Vesna: Like a Greek Statue", category: "figure",
+    description: "She stands on the model stand in one length of plain cream cloth pinned at the shoulder, with her hand resting on a white plinth.",
+    view: ["full-body", "three-quarter", "window", "beginner"], tags: [...HER, ...DRAPE, "studio", "standing", "contrapposto", "cream", "barefoot", "feet", "hands", "looking-down", "plinth"],
+    focus: "Draw the body first as a simple standing figure, then hang the cloth on it. Folds start at the shoulder pin and at the belt.",
+    landmarks: ["The belt shows the waist and its small tilt", "The straight plinth is a ruler for checking her lean", "Below the belt the folds fall almost straight down"],
+  },
+  {
+    ...pose("floor"), title: "Vesna: Rays on Green", category: "figure",
+    description: "Seen from above, she lies on a dark green cloth in a plain linen drape, her red braids spread round her head like the rays of a sun.",
+    view: ["full-body", "front", "window", "intermediate"], tags: [...HER, ...DRAPE, "studio", "lying", "from-above", "green", "cream", "barefoot", "feet", "hands", "direct-gaze", "pattern"],
+    focus: "Red against green, light against dark. Block in the cream shape of the dress first and leave it as white paper.",
+    landmarks: ["The face is the center of the fan of braids", "The bent arm makes a triangle beside the head", "The raised knees pull the cloth into a dome above the feet"],
+  },
+  {
+    ...pose("twist"), title: "Vesna: The Spiral", category: "figure",
+    description: "Seated on a white cube in a charcoal draped dress, she turns her shoulders one way and her knees the other.",
+    view: ["full-body", "three-quarter", "hard-sun", "advanced"], tags: [...HER, ...DRAPE, "studio", "seated", "twist", "gray", "gesture", "barefoot", "feet", "hands", "cube", "cast-shadow"],
+    focus: "Draw one line through the shoulders and one through the hips. They point in different directions, and that is the whole pose.",
+    landmarks: ["The folds wind round the waist like a rope", "The straight arm behind her carries the weight", "The nearer foot stands on its toes"],
+  },
+  {
+    ...pose("braiding"), title: "Vesna: Tying Up Her Braids", category: "figure",
+    description: "Kneeling on a red cushion in a plain sand-colored drape, she lifts both arms and ties her braids into a knot.",
+    view: ["full-body", "front", "soft-studio", "intermediate"], tags: [...HER, ...DRAPE, "studio", "kneeling", "arms-up", "sand", "teal", "red", "hands", "eyes-closed", "symmetry", "calm"],
+    focus: "The arms make a wide diamond round the head. Draw the blue-green shapes inside the diamond before you draw the arms.",
+    landmarks: ["The elbows are the widest points and sit about level with the eyes", "The cord pulls the cloth in at the waist", "Two round knees rest close together on the cushion"],
+  },
+  {
+    ...pose("window"), title: "Vesna: Quiet at the Window", category: "figure", mono: true,
+    description: "In black and white, she sits sideways on a deep window sill in a long pale dress and looks out into the bright day.",
+    view: ["full-body", "profile", "window", "intermediate"], tags: [...HER, ...DRAPE, "studio", "seated", "window-sill", "looking-away", "silhouette", "barefoot", "feet", "hands", "interior", "calm"],
+    focus: "Only three values are needed: white window, gray dress, dark wall. Set them down before any fold.",
+    landmarks: ["The profile is a clear edge against the bright glass", "The raised knee is almost as high as the elbow", "The cloth hangs below the sill in one long curve"],
+  },
+  {
+    ...pose("steps"), title: "Vesna: Ochre on Stone Steps", category: "figure",
+    description: "In hard midday sun she sits on old garden steps in a plain ochre dress, her chin on her hand, with leaf shadows across her skirt.",
+    view: ["full-body", "three-quarter", "hard-sun", "intermediate"], tags: [...HER, ...DRAPE, "outdoor", "seated", "stairs", "ochre", "garden", "chin-in-hand", "sandals", "feet", "hands", "cast-shadow", "dappled-light"],
+    focus: "Paint the whole dress in one warm yellow wash and let it dry. Then lay the leaf shadows on top with a single darker brown.",
+    landmarks: ["The steps are level lines that show how much she leans", "The elbow, knee and chin stack into one support", "The hanging arm is straight and relaxed"],
+  },
+  {
+    ...pose("birch"), title: "Vesna: Plum Cloth, White Birches", category: "figure",
+    description: "Wrapped in one big plum-colored cloth, she leans against a birch trunk among yellow autumn leaves.",
+    view: ["full-body", "three-quarter", "soft-studio", "beginner"], tags: [...HER, ...DRAPE, "outdoor", "standing", "leaning", "forest", "birch", "autumn", "plum", "yellow", "boots", "mist"],
+    focus: "She is one tall leaning shape. Get its slope against the upright trunk right, and the pose will feel relaxed.",
+    landmarks: ["Only the shoulders and one foot touch the tree", "The folded arms bring all the folds to one point", "The trunks get paler and thinner with distance"],
+  },
+  {
+    ...pose("dock"), title: "Vesna: Gray Cloth at Dawn", category: "figure",
+    description: "At the end of a jetty on a misty pink lake she holds a long pale cloth round her shoulders, and it trails behind her on the planks.",
+    view: ["full-body", "profile", "soft-studio", "intermediate"], tags: [...HER, ...DRAPE, "outdoor", "standing", "lake", "mist", "dawn", "pastel", "from-behind", "looking-away", "barefoot", "landscape", "negative-space"],
+    focus: "Almost everything is pale, so the braids are the only strong dark. Keep them for last and use them once.",
+    landmarks: ["The cloth makes one long line from the shoulder to the ground", "The far bank crosses behind her head and shoulders", "More than half of the picture is empty water and sky"],
   },
 ];
