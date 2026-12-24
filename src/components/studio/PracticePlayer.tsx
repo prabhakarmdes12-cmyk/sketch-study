@@ -230,7 +230,7 @@ export default function PracticePlayer({
   }, []);
 
   const filter =
-    [levels ? "url(#gw-practice-values)" : gray ? "grayscale(1)" : "", media !== "none" ? `url(#gw-${media})` : "", blur ? `blur(${blur}px)` : ""].filter(Boolean).join(" ") || undefined;
+    [levels ? "url(#gw-practice-values)" : gray ? "grayscale(1)" : "", media === "charcoal" ? "url(#gw-charcoal)" : "", blur ? `blur(${blur}px)` : ""].filter(Boolean).join(" ") || undefined;
   const ctl = (on: boolean) =>
     `inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium transition pointer-coarse:min-h-11 ${on ? "bg-white text-stage" : "bg-white/10 text-white/85 hover:bg-white/20"}`;
   const select = "max-w-32 shrink-0 rounded-lg border border-white/10 bg-stage-2 px-2 py-1.5 text-xs text-white pointer-coarse:min-h-11";
@@ -378,6 +378,7 @@ export default function PracticePlayer({
               width={geometry.imageW}
               height={geometry.imageH}
               filter={filter}
+              wash={media === "watercolor" ? (start.wash ?? "balanced") : undefined}
               x={view.x * viewportW}
               y={view.y * viewportH}
               zoom={view.zoom}

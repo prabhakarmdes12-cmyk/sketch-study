@@ -48,6 +48,7 @@ import { rubricAverage } from "@/lib/rubric";
 import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
 import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
+import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
 import { ColorPanel } from "./studio/ColorPanel";
 import { DrawingStage, type Drawing, type PinPair } from "./studio/DrawingStage";
 import { DrillBanner } from "./studio/DrillBanner";
@@ -133,6 +134,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const [gridKind, setGridKind] = useState<string>(setup?.gridKind ?? "none");
   const [gridDark, setGridDark] = useState(false);
   const [media, setMedia] = useState<MediaMode>("none");
+  const [wash, setWash] = useState<WashStyle>("balanced");
   const [paperId, setPaperId] = useState("none");
   const [landscape, setLandscape] = useState(false);
   const [terminator, setTerminator] = useState(setup?.terminator ?? false);
@@ -548,6 +550,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       guideRot: String(rot),
       heads: String(heads),
       media,
+      wash,
       grid: gridKind,
       gridDark: flag(gridDark),
       paper: paperId,
@@ -622,7 +625,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const filter =
     [
       levels ? "url(#gw-values)" : gray || difference ? "grayscale(1)" : "",
-      media !== "none" ? `url(#gw-${media})` : "",
+      media === "charcoal" ? "url(#gw-charcoal)" : "",
       filterBlur ? `blur(${filterBlur}px)` : "",
     ]
       .filter(Boolean)
@@ -693,6 +696,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                     width={geometry.imageW}
                     height={geometry.imageH}
                     filter={filter}
+                    wash={media === "watercolor" ? wash : undefined}
                     x={view.x * viewportW}
                     y={view.y * viewportH}
                     zoom={view.zoom}
@@ -900,6 +904,19 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                       <input type="range" min={-0.3} max={0.3} step={0.01} value={shift} onChange={(e) => setShift(Number(e.target.value))} className="w-full" />
                     </label>
                   )}
+                </section>
+                <section>
+                  <p className="label">Watercolour painting</p>
+                  <Segmented
+                    value={media === "watercolor" ? wash : "off"}
+                    onChange={(v) => {
+                      if (v === "off") return setMedia("none");
+                      setWash(v);
+                      setMedia("watercolor");
+                    }}
+                    options={[{ value: "off" as WashStyle | "off", label: "Off" }, ...WASH_STYLES]}
+                  />
+                  {media === "watercolor" && <p className="mt-2 text-xs text-muted">{WASH_STYLES.find((w) => w.value === wash)?.hint}. Add 3 values to see where each wash goes.</p>}
                 </section>
                 <section>
                   <label className="label" htmlFor="gw-blur">

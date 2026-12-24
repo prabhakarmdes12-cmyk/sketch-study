@@ -7,6 +7,7 @@ import {
   ANGLES,
   CATEGORIES,
   DIFFICULTIES,
+  AGE_GROUPS,
   GENDERS,
   LIGHTINGS,
   MEDIUMS,
@@ -134,6 +135,7 @@ const SELECTS: { key: string; label: string; options: Option[] }[] = [
   { key: "difficulty", label: "Level", options: DIFFICULTIES },
   { key: "medium", label: "Medium", options: MEDIUMS },
   { key: "gender", label: "Sitter", options: GENDERS },
+  { key: "ageGroup", label: "Age", options: AGE_GROUPS },
 ];
 
 /** The label a visitor sees for a filter value, not the stored key. */
@@ -215,7 +217,7 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
             className="field-sm ps-9"
           />
         </form>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
           {SELECTS.map((s) => (
             <select
               key={s.key}

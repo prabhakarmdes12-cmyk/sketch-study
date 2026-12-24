@@ -1,4 +1,5 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
+import type { WashStyle } from "./watercolor";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "./planar-head";
 import type { HeadFit } from "./head-fit";
 
@@ -61,10 +62,14 @@ export const GENDERS: Option[] = [
 ];
 
 export const AGE_GROUPS: Option[] = [
+  { value: "child", label: "Child or teen" },
   { value: "young-adult", label: "Young adult" },
   { value: "adult", label: "Adult" },
   { value: "senior", label: "Senior" },
 ];
+
+/** The picture generators make adults only. */
+export const ADULT_AGES: Option[] = AGE_GROUPS.filter((a) => a.value !== "child");
 
 export const SOURCE_TYPES: Option[] = [
   { value: "own-photo", label: "My photograph", description: "A photo you took and can share." },
@@ -276,6 +281,8 @@ export type ViewerPreset = {
   shift: number;
   blur: number;
   media: MediaMode;
+  /** How loosely the watercolour view is painted. */
+  wash: WashStyle;
   gridKind: string;
   gridDark: boolean;
   paperId: string;
@@ -300,6 +307,7 @@ export const DEFAULT_VIEWER_PRESET: ViewerPreset = {
   shift: 0,
   blur: 0,
   media: "none",
+  wash: "balanced",
   gridKind: "none",
   gridDark: false,
   paperId: "none",

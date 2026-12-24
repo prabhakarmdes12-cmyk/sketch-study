@@ -6,11 +6,11 @@ const CACHE_LIMIT = 4;
 
 const cache = new Map<string, Promise<ImageData>>();
 
-async function decode(src: string): Promise<ImageData> {
+async function decode(src: string, size: number): Promise<ImageData> {
   const img = new window.Image();
   img.src = src;
   await img.decode();
-  const scale = Math.min(1, ANALYSIS_SIZE / Math.max(img.naturalWidth, img.naturalHeight));
+  const scale = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
   canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -21,12 +21,13 @@ async function decode(src: string): Promise<ImageData> {
 }
 
 /** Downscaled pixels of a same-origin image, decoded once and shared by every tool. */
-export function getPixels(src: string): Promise<ImageData> {
-  const hit = cache.get(src);
+export function getPixels(src: string, size = ANALYSIS_SIZE): Promise<ImageData> {
+  const key = `${size}:${src}`;
+  const hit = cache.get(key);
   if (hit) return hit;
-  const pending = decode(src);
-  cache.set(src, pending);
-  pending.catch(() => cache.delete(src));
+  const pending = decode(src, size);
+  cache.set(key, pending);
+  pending.catch(() => cache.delete(key));
   if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
   return pending;
 }

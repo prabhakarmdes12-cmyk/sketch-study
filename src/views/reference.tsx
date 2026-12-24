@@ -22,6 +22,7 @@ import {
   labelFor,
 } from "@/lib/taxonomy";
 import { altFor } from "@/lib/seo";
+import { editionsOf } from "@/lib/interpretation-seeds";
 import { samePerson } from "@/lib/same-person";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
@@ -42,9 +43,12 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
   const notes = ref.notes;
   const museum = ref.source === "archive";
   const views = museum ? archiveViews(ref.slug) : [];
-  const person = (await Promise.all(samePerson(ref.slug).map((s) => store.getRefBySlug(s)))).filter((r) => r !== undefined && r !== null);
+  const find = async (slugs: string[]) => (await Promise.all(slugs.map((s) => store.getRefBySlug(s)))).filter((r) => r !== undefined && r !== null);
+  const [person, editions] = await Promise.all([find(samePerson(ref.slug)), find(editionsOf(ref.slug))]);
   const sides = museum
     ? { list: views, title: `The same sculpture, ${views.length} photographs`, text: "Draw it from one side, then turn it. These are the museum’s own photographs of one object, so its shape never changes between views." }
+    : editions.length > 1
+    ? { list: editions, title: "Reference and finished study", text: "The same picture twice: first as you would see it, then as a drawing or painting. Compare what was simplified, then try your own version from the first one." }
     : { list: person, title: `The same person, ${person.length} photographs`, text: "Draw one, then the next. The features stay the same and only the angle changes, so you can see what turning a head really does." };
   // Paintings, prints and photographs of a head at the same angle, for a face that has one.
   const twins = !museum && ref.category === "face" ? archiveSearch({ angle: ref.angle, shot: "head-shoulders", gender: ref.gender }) : [];
