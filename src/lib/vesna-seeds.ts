@@ -172,4 +172,25 @@ export const vesna: StudyDraft[] = [
     focus: "The braids fall like a plumb line. Measure how far the back bends away from them before you shade anything.",
     landmarks: ["The raised hand is almost straight above the front hip", "The front leg slopes from hip to toe in one line", "The back heel is lifted and the foot bends at the toes"],
   },
+  {
+    ...pose("shore"), title: "Vesna: Watching the Sea", category: "figure",
+    description: "On a rocky beach at low tide a fisherwoman carries a wicker basket and shades her eyes to look out to sea.",
+    view: ["full-body", "three-quarter", "hard-sun", "intermediate"], tags: [...HER, "outdoor", "standing", "sea", "beach", "rocks", "basket", "apron", "waistcoat", "blue", "linen", "wool", "boots", "hands", "looking-away", "historical", "working-life", "story", "landscape"],
+    focus: "Tell the story with the outline alone: raised arm, basket, heavy skirt. If the silhouette is clear, the details can stay loose.",
+    landmarks: ["The raised elbow is about level with the chin", "The basket pulls that side down, so the body leans a little", "The horizon runs just below the chin"],
+  },
+  {
+    ...pose("drape"), title: "Vesna: Cream Silk on Dark Blue",
+    description: "Seen from behind in warm light, she bows her head and lifts a fold of a cream silk gown with looped drapes.",
+    view: ["half-body", "profile", "rembrandt", "advanced"], tags: [...HER, "indoor", "standing", "from-behind", "gown", "silk", "cream", "drapery", "folds", "back", "shoulder-blades", "bun", "pearls", "hands", "looking-down", "low-key", "dark-background", "old-master-mood"],
+    focus: "Hanging folds have the shape of a smile. Draw each loop between its two holding points, wide at the bottom, tight at the ends.",
+    landmarks: ["The clasp marks the middle of the back", "The profile is a light edge on the dark blue", "The lifted fold makes a second slope beside the arm"],
+  },
+  {
+    ...pose("archway"), title: "Vesna: White Dress in the Archway",
+    description: "In an old stone archway she stands with her back to us and head bowed, in a long white dress with an open back.",
+    view: ["half-body", "profile", "window", "advanced"], tags: [...HER, "outdoor", "standing", "from-behind", "archway", "stone", "white", "silk", "drapery", "folds", "fitted", "back", "shoulder-blades", "spine", "anatomy", "bun", "looking-down", "high-key"],
+    focus: "The back has very soft shadows. Use only three close values, and keep the darkest one for the line of the spine.",
+    landmarks: ["The spine runs from the neck down to the silver clasp", "The folds open from the clasp like a fan", "The two straps show the slope of the shoulders"],
+  },
 ];

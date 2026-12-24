@@ -160,4 +160,25 @@ export const elodie: StudyDraft[] = [
     focus: "Side light shows the muscles by itself. Shade only where the form turns away: ribs, outer thigh, calf.",
     landmarks: ["One curve runs from the raised hand to the front foot", "The legs open like a tall letter A", "The back arm slopes down, a little below the shoulder"],
   },
+  {
+    ...pose("ballgown"), title: "Elodie: Rose Ball Gown", category: "figure",
+    description: "In a bright marble hall she stands in a wide dusty-rose gown with fabric flowers and looks away to the left.",
+    view: ["full-body", "three-quarter", "warm-ambient", "advanced"], tags: [...HER, "indoor", "standing", "gown", "ball-gown", "rose", "organza", "satin", "drapery", "folds", "train", "blossom", "marble", "hands", "looking-away", "architecture"],
+    focus: "Draw the skirt as one big bell first. Then place only five or six main folds, all starting from the waist.",
+    landmarks: ["The bodice is small: the skirt is more than twice as tall", "Every long fold points back to the waist", "The open hand is the end of the slope of the arm"],
+  },
+  {
+    ...pose("marsh"), title: "Elodie: Quiet Marsh",
+    description: "In an ivory cotton dress she stands in profile with bowed head, among golden reeds and still pools.",
+    view: ["half-body", "profile", "soft-studio", "intermediate"], tags: [...HER, "outdoor", "standing", "marsh", "reeds", "water", "landscape", "autumn", "cotton", "ivory", "fitted", "braid", "wind", "hands", "looking-down", "drapery", "calm", "earth-palette"],
+    focus: "Three bands make the picture: pale sky, gold reeds, dark earth. Get those three values right, and the light dress will glow.",
+    landmarks: ["The horizon passes just above the top of the shoulder", "Forehead, nose and chin lean forward over the chest", "The sleeve folds pack together at the elbow"],
+  },
+  {
+    ...pose("suit"), title: "Elodie: White Dance Suit",
+    description: "An art model stands sideways with lowered head and one hand round her wrist, in a plain off-white suit on charcoal gray.",
+    view: ["half-body", "profile", "soft-studio", "beginner"], tags: [...HER, "studio", "standing", "dance-suit", "white", "fitted", "dark-background", "anatomy", "simple-forms", "ponytail", "hands", "looking-down", "calm", "academic"],
+    focus: "A plain suit turns the body into simple forms. Draw an egg for the ribs, a box for the hips, and a soft bend between them.",
+    landmarks: ["The neck leans forward and the head hangs from it", "The side seam shows how the hip turns", "The near arm crosses the waist and covers it"],
+  },
 ];

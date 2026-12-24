@@ -174,4 +174,18 @@ export const juno: StudyDraft[] = [
     focus: "Place the circle first, then see where the body crosses its edge. Those crossing points keep your proportions right.",
     landmarks: ["The raised arm breaks out through the top of the circle", "The braids hang free of the back and show how far she bends", "The front heel is lifted and carries the weight"],
   },
+  {
+    ...pose("butterfly"), title: "Juno: Butterfly Gown",
+    description: "Smiling to the side, she turns in an old paneled room and opens her lilac tulle skirt like two wings.",
+    view: ["full-body", "three-quarter", "window", "advanced"], tags: [...HER, "indoor", "standing", "gown", "ball-gown", "lilac", "tulle", "transparent", "butterflies", "drapery", "movement", "smile", "teeth", "hands", "looking-away", "lamp", "warm-and-cool"],
+    focus: "Paint the room first and let it dry. Then lay one thin lilac wash over it for the tulle, so the wall still shows through.",
+    landmarks: ["Both hands are at about waist height and hold the wings", "The cloth is darker where two layers overlap", "The braids swing out and show which way she turns"],
+  },
+  {
+    ...pose("satin"), title: "Juno: Champagne Satin",
+    description: "In an off-shoulder satin gown she stands with her back to us, looks over her shoulder and gathers the skirt in one hand.",
+    view: ["full-body", "three-quarter", "window", "advanced"], tags: [...HER, "studio", "standing", "from-behind", "over-the-shoulder", "gown", "satin", "champagne", "fitted", "drapery", "folds", "train", "direct-gaze", "hands", "counterchange", "dark-background"],
+    focus: "Satin jumps from light to dark without much between. Leave the highlights as clean paper with sharp edges.",
+    landmarks: ["All the big folds start at the hand", "Her light side stands against dark, her dark hair against light", "The train ends far left and balances the turned head"],
+  },
 ];
