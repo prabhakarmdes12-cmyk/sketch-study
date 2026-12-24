@@ -12,7 +12,7 @@ function otherLanguage(pathname: string, hindi: string[]) {
   return { href: HINDI_HOME, lang: "hi", label: "हिन्दी", title: "हिन्दी गाइड पढ़िए" };
 }
 
-/** `hindi` lists the addresses that have a Hindi version. The label uses the device's font, so English pages don't download a Hindi one. */
+/** `hindi` lists the addresses that have a Hindi version. The label has a tiny font of its own, so English pages don't download the whole Hindi one. */
 export function LanguageLink({ hindi, className }: { hindi: string[]; className: string }) {
   const pathname = usePathname();
   const to = otherLanguage(pathname, hindi);
@@ -21,7 +21,7 @@ export function LanguageLink({ hindi, className }: { hindi: string[]; className:
     document.documentElement.lang = pathLang(pathname);
   }, [pathname]);
   return (
-    <Link href={to.href} lang={to.lang} hrefLang={to.lang} title={to.title} className={className} style={to.lang === "hi" ? { fontFamily: "system-ui, sans-serif" } : undefined}>
+    <Link href={to.href} lang={to.lang} hrefLang={to.lang} title={to.title} className={className} style={to.lang === "hi" ? { fontFamily: "var(--font-hindi-label), sans-serif" } : undefined}>
       {to.label}
     </Link>
   );

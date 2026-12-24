@@ -11,7 +11,7 @@ export function OtherLanguage({ path, lang }: { path: string; lang: Lang }) {
       Read in English
     </Link>
   ) : (
-    <Link href={paths.hi} lang="hi" hrefLang="hi" className="btn-outline" style={{ fontFamily: "system-ui, sans-serif" }}>
+    <Link href={paths.hi} lang="hi" hrefLang="hi" className="btn-outline" style={{ fontFamily: "var(--font-hindi-label), sans-serif" }}>
       हिन्दी में पढ़िए
     </Link>
   );

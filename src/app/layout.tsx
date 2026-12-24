@@ -24,6 +24,8 @@ const devanagari = localFont({
   adjustFontFallback: false,
   declarations: [{ prop: "unicode-range", value: "U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF" }],
 });
+// Only the letters of "हिन्दी में पढ़िए", so the language links on English pages don't fetch the whole font.
+const hindiLabel = localFont({ src: "./fonts/noto-sans-devanagari-label.woff2", weight: "100 900", variable: "--font-hindi-label", display: "swap", preload: false, adjustFontFallback: false });
 
 /** Applies a saved theme before the first paint, and names the language. Without a saved theme, CSS follows the device. */
 const THEME_SCRIPT = `try{var t=localStorage.getItem("gw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}if(/^\\/hi(\\/|$)/.test(location.pathname))document.documentElement.lang="hi"`;
@@ -65,7 +67,7 @@ function Logo() {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable} ${jetbrains.variable} ${devanagari.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${outfit.variable} ${inter.variable} ${jetbrains.variable} ${devanagari.variable} ${hindiLabel.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
