@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { previewSrc } from "@/lib/archive-types";
 
-type Props = { src: string; alt: string; width: number; height: number; sizes: string; className?: string; priority?: boolean; unoptimized?: boolean };
+type Props = { src: string; alt: string; width: number; height: number; sizes: string; className?: string; priority?: boolean; loading?: "eager" | "lazy"; unoptimized?: boolean };
 
 /** Shows a labelled tile of the same shape when an image file is missing, instead of a broken icon. */
 export function SafeImage({ className = "", ...props }: Props) {

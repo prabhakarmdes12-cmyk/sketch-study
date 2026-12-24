@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,9 +14,11 @@ import {
   ScanFace,
   Timer,
 } from "lucide-react";
+import { HeroSlides } from "@/components/HeroSlides";
 import { RefCard, RefImage } from "@/components/ui";
 import { BUSINESS_PATH } from "@/lib/business-guides";
 import { GUIDES } from "@/lib/guides";
+import { heroSlides } from "@/lib/hero";
 import { CATEGORIES, CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
 import { archiveSearch, archiveSize } from "@/lib/archive";
 import type { Store } from "@/lib/store";
@@ -45,6 +46,7 @@ export async function HomeView(store: Store) {
   const favSet = new Set(favIds);
   const featured = all.filter((r) => r.featured).slice(0, 8);
   const total = all.length;
+  const slides = heroSlides(all);
   // Every turnaround sheet is AI-generated, so with those hidden the backgrounds take that place.
   const subjects = counts.turnaround ? SITTER_CATEGORIES : CATEGORIES.filter((c) => c.value !== "turnaround");
   const tiles = subjects.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
@@ -56,7 +58,7 @@ export async function HomeView(store: Store) {
         <div className="wash top-10 -left-20 h-80 w-80 bg-brand/40" />
         <div className="wash top-40 right-0 h-96 w-96 bg-ochre/30" />
         <div className="wash -bottom-20 left-1/3 h-72 w-72 bg-brand/25" />
-        <div className="relative mx-auto grid max-w-shell items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-20">
+        <div className="relative mx-auto grid max-w-shell items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-16">
           <div className="animate-in">
             <p className="eyebrow">Portrait &amp; figure study</p>
             <h1 className="mt-4 font-display text-5xl leading-[1.05] sm:text-6xl">
@@ -92,25 +94,7 @@ export async function HomeView(store: Store) {
               </div>
             </dl>
           </div>
-          <div className="relative">
-            <div className="relative overflow-hidden rounded-xl shadow-2xl ring-1 ring-fg/10">
-              <Image src="/refs/px-36030736.jpg" alt="Portrait of a woman in a rust-red head wrap and white beads, lit by low warm sun" width={500} height={625} priority className="aspect-[4/3] h-auto w-full object-cover object-[50%_26%]" sizes="(max-width: 1024px) 100vw, 55vw" />
-              <a href="https://www.pexels.com/photo/36030736/" target="_blank" rel="noreferrer" className="absolute start-3 top-3 rounded-full bg-stage/85 px-2.5 py-1 text-xs font-semibold text-white hover:underline">Photograph via Pexels</a>
-            </div>
-            <div className="card absolute -bottom-6 -left-4 hidden w-60 p-3 sm:block">
-              <p className="label">Eyedropper · cheek shadow</p>
-              <div className="flex items-center gap-2">
-                <span className="h-9 w-9 rounded-lg" style={{ background: "#4f1d0e" }} />
-                <div className="text-xs">
-                  <p className="font-semibold">Deep skin, in shadow</p>
-                  <p className="text-muted">Burnt Umber + Burnt Sienna · Pencil 8B</p>
-                </div>
-              </div>
-            </div>
-            <div className="card absolute -top-4 right-4 hidden px-3 py-2 text-xs font-semibold sm:block">
-              <span className="text-brand-ink">●</span> 3-value notan · Loomis guide on
-            </div>
-          </div>
+          {slides.length > 0 && <HeroSlides slides={slides} />}
         </div>
       </section>
 

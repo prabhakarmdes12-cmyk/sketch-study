@@ -58,7 +58,7 @@ function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2">
       <LogoMark className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
-      <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl">
+      <span className="font-display text-base font-bold tracking-tight whitespace-nowrap min-[390px]:text-lg sm:text-xl">
         Graphite <span className="text-brand-ink">&amp;</span> Wash
       </span>
     </Link>
