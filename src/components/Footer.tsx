@@ -14,6 +14,7 @@ export function Footer({ logo }: { logo: ReactNode }) {
     ["/sources", t.find],
     ["/candidates", t.candidates],
     ["/practice", t.practice],
+    ["/camera", t.camera],
     ["/learn", t.guides],
     [lang === "hi" ? HINDI_HOME : "/learn/earn-from-art", t.earn],
   ];

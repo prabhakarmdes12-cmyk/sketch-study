@@ -48,6 +48,7 @@ import { rubricAverage } from "@/lib/rubric";
 import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
 import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
+import { Segmented } from "./Segmented";
 import { CHARCOAL_STYLES, type CharcoalStyle } from "@/lib/charcoal";
 import { MEDIA_STEPS, mediaView } from "@/lib/media-view";
 import { PAINT_STAGES, type PaintStage } from "@/lib/paint-kit";
@@ -85,24 +86,6 @@ const DEFAULT_PINS: PinPair = [
   { x: 0.4, y: 0.4 },
   { x: 0.6, y: 0.4 },
 ];
-
-function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition pointer-coarse:min-h-10 ${value === o.value ? "bg-raised text-fg shadow-sm" : "text-muted hover:text-fg"}`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile: (file: File | undefined) => void }) {
   const cls = compact

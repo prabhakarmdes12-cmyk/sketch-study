@@ -96,14 +96,14 @@ export function HeaderControls({ hindi }: { hindi: string[] }) {
     <div lang={lang} className="flex items-center gap-1">
       <nav aria-label={t.main} className="hidden items-center xl:flex">
         {items.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={n.here ? "page" : undefined} className={`btn-ghost ${n.here ? "bg-brand/10 text-brand-ink hover:text-brand-ink" : ""}`}>
+          <Link key={n.href} href={n.href} aria-current={n.here ? "page" : undefined} className={`btn-ghost px-2 whitespace-nowrap ${n.here ? "bg-brand/10 text-brand-ink hover:text-brand-ink" : ""}`}>
             {n.label}
           </Link>
         ))}
       </nav>
       <LanguageLink hindi={hindi} className="btn-ghost hidden sm:inline-flex" />
       <SettingsButtons t={t} />
-      <Link href="/upload" className="btn-primary ms-2 hidden px-4 xl:inline-flex">
+      <Link href="/upload" className="btn-primary ms-2 hidden px-3.5 whitespace-nowrap xl:inline-flex">
         <Plus className="h-4 w-4" /> {t.addReference}
       </Link>
       <MobileMenu items={items} words={t}>

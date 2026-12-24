@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Camera,
   ArrowRight,
   CalendarDays,
   Columns2,
@@ -155,6 +156,20 @@ export async function HomeView(store: Store) {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Painting from life */}
+      <section className="mx-auto mt-20 max-w-shell px-4 sm:px-6">
+        <div className="card grid items-center gap-6 p-6 md:grid-cols-[1fr_auto]">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Painting from life</p>
+            <h2 className="mt-2 font-display text-3xl">A camera made for painters</h2>
+            <p className="mt-2 text-muted">See your sitter or your view in the shape of your paper. Guides show where the head, the horizon and the shadows go, and the picture can shrink to three values while you look.</p>
+          </div>
+          <Link href="/camera" className="btn-primary min-h-12">
+            <Camera className="h-4 w-4" /> Open the camera
+          </Link>
         </div>
       </section>
 

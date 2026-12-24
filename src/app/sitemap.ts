@@ -13,7 +13,7 @@ const xml = (s: string) => s.replace(/&/g, "&amp;");
 /** No dates: the site doesn't record when a page last changed, and a made-up date is worse than none. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const refs = [...new Map(seedRows().filter(hasImageFile).map((r) => [r.slug, r])).values()];
-  const pages = ["/", "/library", "/archive", "/practice", "/learn", BUSINESS_PATH, "/masters", "/sources", "/candidates", ...GUIDES.map((g) => `/learn/${g.slug}`), ...DRILLS.map((d) => `/learn/drills/${d.id}`), ...landingPaths()];
+  const pages = ["/", "/library", "/archive", "/practice", "/camera", "/learn", BUSINESS_PATH, "/masters", "/sources", "/candidates", ...GUIDES.map((g) => `/learn/${g.slug}`), ...DRILLS.map((d) => `/learn/drills/${d.id}`), ...landingPaths()];
   const languages = (path: string) => {
     const paths = languagePaths(path);
     return paths && { alternates: { languages: Object.fromEntries(Object.entries(paths).map(([lang, p]) => [lang, absolute(p)])) } };

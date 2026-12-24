@@ -33,7 +33,7 @@ const en = {
   sounds: "Interface sounds",
   soundsOff: "Turn interface sounds off",
   soundsOn: "Turn interface sounds on",
-  nav: { "/library": "Library", "/archive": "Museum", "/sources": "Find images", "/candidates": "Candidates", "/practice": "Practice", "/learn": "Learn", "/masters": "Masters", "/journal": "Journal" } as Record<string, string>,
+  nav: { "/library": "Library", "/archive": "Museum", "/sources": "Find images", "/candidates": "Candidates", "/practice": "Practice", "/camera": "Camera", "/learn": "Learn", "/masters": "Masters", "/journal": "Journal" } as Record<string, string>,
   footer: {
     about: "Study faces and figures in pencil and watercolor. Look longer, measure better and paint fresher.",
     study: "Study",
@@ -42,6 +42,7 @@ const en = {
     find: "Find & create images",
     candidates: "Candidate discovery",
     practice: "Timed practice",
+    camera: "Painter’s camera",
     guides: "Study guides",
     earn: "Earn from your art",
     credits: "Credits",
@@ -93,7 +94,7 @@ const hi: Words = {
   sounds: "बटन की आवाज़",
   soundsOff: "बटन की आवाज़ बंद करें",
   soundsOn: "बटन की आवाज़ चालू करें",
-  nav: { "/library": "लाइब्रेरी", "/archive": "संग्रहालय", "/sources": "चित्र खोजें", "/candidates": "नए सुझाव", "/practice": "अभ्यास", "/learn": "सीखें", "/masters": "उस्ताद", "/journal": "डायरी" },
+  nav: { "/library": "लाइब्रेरी", "/archive": "संग्रहालय", "/sources": "चित्र खोजें", "/candidates": "नए सुझाव", "/practice": "अभ्यास", "/camera": "कैमरा", "/learn": "सीखें", "/masters": "उस्ताद", "/journal": "डायरी" },
   footer: {
     about: "पेंसिल और वॉटरकलर में चेहरे और शरीर बनाना सीखिए। देर तक देखिए, बेहतर नापिए, ताज़गी से रंगिए।",
     study: "अध्ययन",
@@ -102,6 +103,7 @@ const hi: Words = {
     find: "चित्र खोजें और बनाएँ",
     candidates: "नए सुझाव",
     practice: "समय बाँधकर अभ्यास",
+    camera: "कलाकार का कैमरा",
     guides: "चित्र बनाने की गाइड",
     earn: "कला से कमाई",
     credits: "आभार",
