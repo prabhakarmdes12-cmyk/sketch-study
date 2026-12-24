@@ -8,7 +8,7 @@ import type { ViewInput } from "@/views/types";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta({
   title: "Learn to draw faces: guides & drills",
-  description: "Twelve guides and nine timed drills for drawing portraits and figures: Loomis head proportions, turning the head, light and value, hands and watercolor skin.",
+  description: "Guides and timed drills for drawing portraits and figures: Loomis head proportions, turning the head, light and value, hands and watercolor skin.",
   path: "/learn",
 });
 

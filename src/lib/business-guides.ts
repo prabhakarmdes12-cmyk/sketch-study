@@ -861,7 +861,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     sections: [
       {
         heading: "The plan",
-        body: ["It needs about eight to ten hours a week. If you have less time, take two weeks for each step. Your ticks are saved on this device."],
+        body: ["It needs about eight to ten hours a week. If you have less time, take two more weeks for each step. Your ticks are saved on this device."],
         tool: "plan",
       },
       {

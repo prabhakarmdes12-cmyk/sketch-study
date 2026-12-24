@@ -3,15 +3,73 @@
 import { useId, useState } from "react";
 import { useSaved } from "@/components/useSaved";
 import { artPrice, earnedPerHour, FIRST_PRICE, type PriceInputs } from "@/lib/art-price";
+import type { Lang } from "@/lib/i18n";
 
-const FIELDS: { key: keyof PriceInputs; label: string; help: string; max: number }[] = [
-  { key: "materials", label: "Materials, ₹", help: "Paper, pencils and board used for this piece", max: 1_000_000 },
-  { key: "hours", label: "Hours", help: "Drawing, messages and packing", max: 1000 },
-  { key: "rate", label: "Your wage for an hour, ₹", help: "Not sure? Work it out below", max: 100_000 },
-  { key: "packing", label: "Packing and delivery, ₹", help: "Boards, box and courier", max: 1_000_000 },
-  { key: "extra", label: "Something extra, %", help: "Quiet weeks, spoiled paper, new tools", max: 200 },
-  { key: "fee", label: "Seller's fee, %", help: "0 for your own page, 40 for Saatchi Art", max: 90 },
-];
+const MAX: Record<keyof PriceInputs, number> = { materials: 1_000_000, hours: 1000, rate: 100_000, packing: 1_000_000, extra: 200, fee: 90 };
+const KEYS = Object.keys(MAX) as (keyof PriceInputs)[];
+
+type Field = [label: string, help: string];
+
+const EN = {
+  name: "Price calculator",
+  fields: {
+    materials: ["Materials, ₹", "Paper, pencils and board used for this piece"],
+    hours: ["Hours", "Drawing, messages and packing"],
+    rate: ["Your wage for an hour, ₹", "Not sure? Work it out below"],
+    packing: ["Packing and delivery, ₹", "Boards, box and courier"],
+    extra: ["Something extra, %", "Quiet weeks, spoiled paper, new tools"],
+    fee: ["Seller's fee, %", "0 for your own page, 40 for Saatchi Art"],
+  } as Record<keyof PriceInputs, Field>,
+  charge: "Charge",
+  advance: (n: string) => `${n} before you start`,
+  work: "Your hours",
+  costs: "Materials, packing and delivery",
+  extra: "Something extra",
+  fee: "Seller's fee",
+  wageTitle: "What should I earn for an hour?",
+  need: "What you need each month, ₹",
+  week: "Hours a week on paid art",
+  weekHelp: "Only hours a client pays for",
+  wage: (n: string) => `That is about ${n} an hour.`,
+  use: "Use this",
+  checkTitle: "Check a price someone offers you",
+  asked: "Their price, ₹",
+  type: "Type a price to see what it pays you.",
+  lose: (n: string) => `You would lose ${n} on this.`,
+  earn: (n: string, less?: string) => `You would earn ${n} an hour${less ? `, less than your ${less}.` : "."}`,
+};
+
+const TEXT: Record<Lang, typeof EN> = {
+  en: EN,
+  hi: {
+    name: "दाम का कैलकुलेटर",
+    fields: {
+      materials: ["सामान, ₹", "इस चित्र का कागज़, पेंसिल और बोर्ड"],
+      hours: ["घंटे", "चित्र बनाना, मैसेज और पैकिंग"],
+      rate: ["आपके एक घंटे के पैसे, ₹", "पता नहीं? नीचे निकालिए"],
+      packing: ["पैकिंग और डिलीवरी, ₹", "बोर्ड, डिब्बा और कूरियर"],
+      extra: ["कुछ ऊपर, %", "खाली हफ़्ते, खराब कागज़, नया सामान"],
+      fee: ["बेचने वाली साइट की फ़ीस, %", "अपने पेज के लिए 0, Saatchi Art के लिए 40"],
+    },
+    charge: "इतने लीजिए",
+    advance: (n) => `${n} शुरू करने से पहले`,
+    work: "आपके घंटे",
+    costs: "सामान, पैकिंग और डिलीवरी",
+    extra: "कुछ ऊपर",
+    fee: "साइट की फ़ीस",
+    wageTitle: "मुझे एक घंटे के कितने मिलने चाहिए?",
+    need: "आपको हर महीने कितना चाहिए, ₹",
+    week: "हफ़्ते में पैसे वाले काम के घंटे",
+    weekHelp: "सिर्फ़ वे घंटे जिनके ग्राहक पैसे देता है",
+    wage: (n) => `यानी करीब ${n} घंटा।`,
+    use: "यही लगाएँ",
+    checkTitle: "किसी ने दाम बताया है? जाँचिए",
+    asked: "उनका दाम, ₹",
+    type: "दाम लिखिए और देखिए कि आपको क्या मिलेगा।",
+    lose: (n) => `इसमें आपका ${n} का नुकसान होगा।`,
+    earn: (n, less) => `आपको ${n} घंटा मिलेगा${less ? `, जो आपके ${less} से कम है।` : "।"}`,
+  },
+};
 
 const number = (value: unknown, max: number, or: number) => {
   const n = Number(value);
@@ -20,7 +78,7 @@ const number = (value: unknown, max: number, or: number) => {
 
 function clean(stored: unknown): PriceInputs {
   const from = (stored ?? {}) as Partial<PriceInputs>;
-  return Object.fromEntries(FIELDS.map((f) => [f.key, number(from[f.key] ?? FIRST_PRICE[f.key], f.max, FIRST_PRICE[f.key])])) as PriceInputs;
+  return Object.fromEntries(KEYS.map((k) => [k, number(from[k] ?? FIRST_PRICE[k], MAX[k], FIRST_PRICE[k])])) as PriceInputs;
 }
 
 const rupees = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(Math.round(n)).toLocaleString("en-IN")}`;
@@ -59,7 +117,8 @@ function NumberField({ label, help, value, max, onChange }: { label: string; hel
   );
 }
 
-export function PriceCalculator() {
+export function PriceCalculator({ lang = "en" }: { lang?: Lang }) {
+  const t = TEXT[lang];
   const [p, save] = useSaved("gw-art-price", FIRST_PRICE, clean);
   const [asked, setAsked] = useState<number | "">("");
   const [need, setNeed] = useState(20000);
@@ -68,25 +127,25 @@ export function PriceCalculator() {
   const wage = week > 0 ? Math.ceil(need / (week * 4.3) / 10) * 10 : 0;
   const perHour = asked === "" ? 0 : earnedPerHour(p, asked);
   const parts: [string, number][] = [
-    ["Your hours", r.work],
-    ["Materials, packing and delivery", r.costs],
-    ["Something extra", r.extra],
-    ...(r.fee ? ([["Seller's fee", r.fee]] as [string, number][]) : []),
+    [t.work, r.work],
+    [t.costs, r.costs],
+    [t.extra, r.extra],
+    ...(r.fee ? ([[t.fee, r.fee]] as [string, number][]) : []),
   ];
   return (
-    <section className="card mt-5 p-5" aria-label="Price calculator" data-testid="price-calculator">
+    <section className="card mt-5 p-5" aria-label={t.name} data-silent data-testid="price-calculator">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FIELDS.map((f) => (
-          <NumberField key={f.key} label={f.label} help={f.help} max={f.max} value={p[f.key]} onChange={(n) => save({ ...p, [f.key]: n })} />
+        {KEYS.map((k) => (
+          <NumberField key={k} label={t.fields[k][0]} help={t.fields[k][1]} max={MAX[k]} value={p[k]} onChange={(n) => save({ ...p, [k]: n })} />
         ))}
       </div>
       <div className="mt-5 grid gap-5 rounded-lg bg-surface-2 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
         <div aria-live="polite">
-          <span className="block text-sm text-muted">Charge</span>
+          <span className="block text-sm text-muted">{t.charge}</span>
           <strong className="block font-display text-4xl text-fg" data-testid="price">
             {rupees(r.price)}
           </strong>
-          <span className="block text-sm text-muted">{rupees(r.advance)} before you start</span>
+          <span className="block text-sm text-muted">{t.advance(rupees(r.advance))}</span>
         </div>
         <dl className="space-y-1 text-sm">
           {parts.map(([name, amount]) => (
@@ -98,26 +157,24 @@ export function PriceCalculator() {
         </dl>
       </div>
       <details className="mt-4 border-t border-fg/10 pt-4">
-        <summary className="cursor-pointer text-sm font-semibold text-fg">What should I earn for an hour?</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-fg">{t.wageTitle}</summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <NumberField label="What you need each month, ₹" max={10_000_000} value={need} onChange={setNeed} />
-          <NumberField label="Hours a week on paid art" help="Only hours a client pays for" max={100} value={week} onChange={setWeek} />
+          <NumberField label={t.need} max={10_000_000} value={need} onChange={setNeed} />
+          <NumberField label={t.week} help={t.weekHelp} max={100} value={week} onChange={setWeek} />
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-          <span>
-            That is about <strong>{rupees(wage)}</strong> an hour.
-          </span>
+          <span className="font-medium text-fg">{t.wage(rupees(wage))}</span>
           <button type="button" className="tool-btn" disabled={!wage} onClick={() => save({ ...p, rate: wage })}>
-            Use this
+            {t.use}
           </button>
         </div>
       </details>
       <details className="mt-4 border-t border-fg/10 pt-4">
-        <summary className="cursor-pointer text-sm font-semibold text-fg">Check a price someone offers you</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-fg">{t.checkTitle}</summary>
         <div className="mt-3 grid items-end gap-4 sm:grid-cols-2">
-          <NumberField label="Their price, ₹" max={100_000_000} value={asked} onChange={setAsked} />
+          <NumberField label={t.asked} max={100_000_000} value={asked} onChange={setAsked} />
           <span className="text-sm" aria-live="polite">
-            {asked === "" || !p.hours ? "Type a price to see what it pays you." : perHour < 0 ? <>You would lose {rupees(-perHour * p.hours)} on this.</> : <>You would earn <strong>{rupees(perHour)}</strong> an hour{perHour < p.rate ? `, less than your ${rupees(p.rate)}.` : "."}</>}
+            {asked === "" || !p.hours ? t.type : perHour < 0 ? t.lose(rupees(-perHour * p.hours)) : t.earn(rupees(perHour), perHour < p.rate ? rupees(p.rate) : undefined)}
           </span>
         </div>
       </details>

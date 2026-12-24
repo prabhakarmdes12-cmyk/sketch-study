@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Clock, Play } from "lucide-react";
+import { Listen } from "@/components/Listen";
 import { DrillReferences } from "@/components/studio/DrillReferences";
 import { EvolutionStrip } from "@/components/studio/EvolutionStrip";
 import { EmptyState, PageHeader } from "@/components/ui";
@@ -28,11 +29,14 @@ export async function DrillView(store: Store, { slug }: ViewInput) {
         eyebrow={`Drill ${DRILLS.indexOf(drill) + 1} of ${DRILLS.length}`}
         title={drill.title}
         actions={
-          refs.length > 0 && (
-            <Link href={drillHref(drill, refs[0].slug)} className="btn-primary px-6 py-3 text-base">
-              <Play className="h-4 w-4" /> Start drill
-            </Link>
-          )
+          <>
+            <Listen target="read-aloud" quiet />
+            {refs.length > 0 && (
+              <Link href={drillHref(drill, refs[0].slug)} className="btn-primary px-6 py-3 text-base">
+                <Play className="h-4 w-4" /> Start drill
+              </Link>
+            )}
+          </>
         }
       >
         <p>{drill.why}</p>
@@ -45,7 +49,7 @@ export async function DrillView(store: Store, { slug }: ViewInput) {
         </p>
       </PageHeader>
       <div className="mx-auto max-w-shell space-y-12 px-4 py-10 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div id="read-aloud" className="grid gap-6 lg:grid-cols-2">
           <section>
             <h2 className="font-display text-2xl">How to do it</h2>
             <ol className="mt-4 space-y-3">

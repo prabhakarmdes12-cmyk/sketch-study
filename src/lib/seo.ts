@@ -3,6 +3,8 @@ import type { RefRow } from "@/db/schema";
 import { archiveFilters, archiveMaker, archivePage, archiveQuery, describeArchive } from "./archive";
 import { ARCHIVE_KINDS, ARCHIVE_PERIODS, ARCHIVE_REGIONS, MUSEUMS, previewSrc } from "./archive-types";
 import { ARCHIVE_SHORTCUTS, COLLECTIONS } from "./collections";
+import { languagePaths, localPath } from "./hi";
+import type { Lang } from "./i18n";
 import { AGE_GROUPS, ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isAiCredit, isOption, labelFor, type Option } from "./taxonomy";
 
 /**
@@ -30,16 +32,17 @@ const SHARE_IMAGE = {
   alt: "Graphite & Wash. A portrait of a woman in a red head wrap, beside the same portrait reduced to three values.",
 };
 
-type PageMeta = { title: string; description: string; path: string; image?: { url: string; width?: number; height?: number; alt: string }; type?: "website" | "article"; index?: boolean };
+type PageMeta = { title: string; description: string; path: string; image?: { url: string; width?: number; height?: number; alt: string }; type?: "website" | "article"; index?: boolean; lang?: Lang };
 
-/** Everything one page tells search engines. A page kept out of search names no preferred address. */
-export function pageMeta({ title, description: text, path, image = SHARE_IMAGE, type = "website", index = true }: PageMeta): Metadata {
+/** Everything one page tells search engines. `path` is the English address. A page kept out of search names no preferred address. */
+export function pageMeta({ title, description: text, path: plain, image = SHARE_IMAGE, type = "website", index = true, lang = "en" }: PageMeta): Metadata {
+  const path = localPath(plain, lang);
   const description = clip(text, 165);
   return {
     title,
     description,
-    ...(index ? { alternates: { canonical: path } } : { robots: { index: false, follow: true } }),
-    openGraph: { type, siteName: SITE_NAME, locale: "en_US", title, description, url: path, images: [image] },
+    ...(index ? { alternates: { canonical: path, languages: languagePaths(plain) } } : { robots: { index: false, follow: true } }),
+    openGraph: { type, siteName: SITE_NAME, locale: lang === "hi" ? "hi_IN" : "en_US", title, description, url: path, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
@@ -261,7 +264,7 @@ export function referenceData(ref: RefRow): Thing[] {
   ];
 }
 
-export function lessonData(lesson: { title: string; summary: string; minutes: number }, path: string, kind: "Guide" | "Drill"): Thing[] {
+export function lessonData(lesson: { title: string; summary: string; minutes: number }, path: string, kind: "Guide" | "Drill", lang: Lang = "en"): Thing[] {
   return [
     {
       "@type": kind === "Guide" ? ["Article", "LearningResource"] : "LearningResource",
@@ -272,7 +275,7 @@ export function lessonData(lesson: { title: string; summary: string; minutes: nu
       image: absolute(SHARE_IMAGE.url),
       learningResourceType: kind,
       timeRequired: `PT${lesson.minutes}M`,
-      inLanguage: "en",
+      inLanguage: lang,
       isAccessibleForFree: true,
       author: { "@id": PUBLISHER["@id"], "@type": "Organization", name: SITE_NAME, url: SITE_URL },
       publisher: PUBLISHER,
