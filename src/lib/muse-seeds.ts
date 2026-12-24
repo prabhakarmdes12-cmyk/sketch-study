@@ -203,7 +203,7 @@ export const lightModels: FaceDraft[] = tagged("painterly-light", [
   },
 ]);
 
-const muse = (name: string) => ({
+export const muse = (name: string) => ({
   slug: `muse-${name}`,
   file: `muse-${name}.jpg`,
   credit: "Graphite & Wash study model (AI-generated)",

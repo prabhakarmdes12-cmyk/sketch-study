@@ -16,6 +16,7 @@ import {
 } from "@/lib/taxonomy";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
+import { WASH_STYLES } from "@/lib/watercolor";
 
 export async function PracticeView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
@@ -54,6 +55,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
       shift: num("shift", 0, -0.3, 0.3),
       blur: num("blur", 0, 0, 16),
       media,
+      wash: WASH_STYLES.find((w) => w.value === get("wash"))?.value ?? "balanced",
       gridKind,
       gridDark: get("gridDark") === "1",
       paperId,

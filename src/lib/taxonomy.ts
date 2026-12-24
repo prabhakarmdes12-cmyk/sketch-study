@@ -1,4 +1,5 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
+import type { WashStyle } from "./watercolor";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "./planar-head";
 import type { HeadFit } from "./head-fit";
 
@@ -280,6 +281,8 @@ export type ViewerPreset = {
   shift: number;
   blur: number;
   media: MediaMode;
+  /** How loosely the watercolour view is painted. */
+  wash: WashStyle;
   gridKind: string;
   gridDark: boolean;
   paperId: string;
@@ -304,6 +307,7 @@ export const DEFAULT_VIEWER_PRESET: ViewerPreset = {
   shift: 0,
   blur: 0,
   media: "none",
+  wash: "balanced",
   gridKind: "none",
   gridDark: false,
   paperId: "none",

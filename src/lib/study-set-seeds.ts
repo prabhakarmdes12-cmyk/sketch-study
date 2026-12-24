@@ -1,6 +1,7 @@
 import dims from "./ref-dims.json";
 import { pickedFigures, pickedHands, pickedPlaces } from "./art-director-seeds";
 import { everyAge, muses } from "./muse-seeds";
+import { rajasthan } from "./rajasthan-seeds";
 import { expressions, generated, hands, pairs, pexels, places, type StudyDraft } from "./study-set-drafts";
 import { onePerson, ordinaryFaces } from "./ordinary-face-drafts";
 import { defaultNotes } from "./taxonomy";
@@ -340,6 +341,7 @@ export function makeStudySetReferences() {
     { drafts: pickedPlaces, tag: "background", category: "setting" },
     { drafts: muses, tag: "muse", category: "face" },
     { drafts: everyAge, tag: "every-age", category: "face" },
+    { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
   ];
   return sets.flatMap((set) => {
     const isPlace = set.category === "setting";
