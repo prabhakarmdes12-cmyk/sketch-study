@@ -1,3 +1,5 @@
+import { BUSINESS_GUIDES } from "./business-guides";
+
 export type DiagramKey =
   | "loomis-front"
   | "loomis-side"
@@ -12,19 +14,32 @@ export type DiagramKey =
   | "consistency"
   | "skin-chart";
 
-export type GuideSection = { heading: string; body?: string[]; bullets?: string[]; tip?: string; diagram?: DiagramKey };
+export type GuideSection = {
+  heading: string;
+  body?: string[];
+  steps?: string[];
+  bullets?: string[];
+  table?: { head: string[]; rows: string[][] };
+  /** Text to copy and fill in: messages, an agreement, a bill. */
+  scripts?: { label: string; text: string }[];
+  tool?: "price" | "plan";
+  tip?: string;
+  diagram?: DiagramKey;
+};
 
 export type Guide = {
   slug: string;
   title: string;
   summary: string;
-  topic: "Face" | "Figure" | "Light & value" | "Pencil" | "Watercolor" | "Details";
+  topic: "Face" | "Figure" | "Light & value" | "Pencil" | "Watercolor" | "Details" | "Art business";
   minutes: number;
   sections: GuideSection[];
   practice: { label: string; href: string }[];
+  sources?: { label: string; href: string }[];
 };
 
-export const GUIDES: Guide[] = [
+/** How to draw. */
+export const DRAWING_GUIDES: Guide[] = [
   {
     slug: "head-proportions",
     title: "Head Proportions: The Loomis Canon",
@@ -645,6 +660,9 @@ export const GUIDES: Guide[] = [
     ],
   },
 ];
+
+/** Every guide: drawing first, then "Earn from your art". */
+export const GUIDES: Guide[] = [...DRAWING_GUIDES, ...BUSINESS_GUIDES];
 
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);

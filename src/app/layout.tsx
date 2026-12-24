@@ -108,6 +108,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link className="hover:text-brand-ink" href="/candidates">Candidate discovery</Link></li>
                 <li><Link className="hover:text-brand-ink" href="/practice">Timed practice</Link></li>
                 <li><Link className="hover:text-brand-ink" href="/learn">Study guides</Link></li>
+                <li><Link className="hover:text-brand-ink" href="/learn/earn-from-art">Earn from your art</Link></li>
               </ul>
             </div>
             <div className="text-sm text-muted">

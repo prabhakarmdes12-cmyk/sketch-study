@@ -16,6 +16,7 @@ import {
   Timer,
 } from "lucide-react";
 import { RefCard, RefImage } from "@/components/ui";
+import { BUSINESS_PATH } from "@/lib/business-guides";
 import { GUIDES } from "@/lib/guides";
 import { CATEGORIES, CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
 import { archiveSearch, archiveSize } from "@/lib/archive";
@@ -313,6 +314,13 @@ export async function HomeView(store: Store) {
             </Link>
           ))}
         </div>
+        <Link href={BUSINESS_PATH} className="card group mt-4 flex flex-wrap items-center justify-between gap-3 p-6 transition hover:-translate-y-0.5">
+          <span>
+            <span className="block font-display text-xl group-hover:text-brand-ink">Earn from your art</span>
+            <span className="mt-1 block text-sm text-muted">Twelve chapters for new artists: price, clients, agreements, packing and a 90-day plan.</span>
+          </span>
+          <span className="text-sm font-semibold text-brand-ink">Open the guide →</span>
+        </Link>
       </section>
     </>
   );

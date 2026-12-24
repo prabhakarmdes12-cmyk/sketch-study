@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
 import { Diagram } from "@/components/diagrams";
 import { JsonLd } from "@/components/JsonLd";
+import { CopyText } from "@/components/CopyText";
+import { PlanChecklist } from "@/components/PlanChecklist";
+import { PriceCalculator } from "@/components/PriceCalculator";
 import { PageHeader } from "@/components/ui";
-import { GUIDES, getGuide } from "@/lib/guides";
+import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
+import { DRAWING_GUIDES, GUIDES, getGuide } from "@/lib/guides";
 import { lessonData, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,21 +28,23 @@ export default async function GuidePage({ params }: Props) {
   const { slug } = await params;
   const g = getGuide(slug);
   if (!g) notFound();
-  const i = GUIDES.findIndex((x) => x.slug === slug);
-  const prev = i > 0 ? GUIDES[i - 1] : undefined;
-  const next = i < GUIDES.length - 1 ? GUIDES[i + 1] : undefined;
+  const business = g.topic === "Art business";
+  const series = business ? BUSINESS_GUIDES : DRAWING_GUIDES;
+  const i = series.findIndex((x) => x.slug === slug);
+  const prev = series[i - 1];
+  const next = series[i + 1];
 
   return (
     <article>
       <JsonLd data={lessonData(g, `/learn/${slug}`, "Guide")} />
-      <PageHeader eyebrow={`${g.topic} · ${g.minutes} min read`} title={g.title}>
+      <PageHeader eyebrow={`${business ? `Earn from your art · Chapter ${i + 1} of ${series.length}` : g.topic} · ${g.minutes} min read`} title={g.title}>
         {g.summary}
       </PageHeader>
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <nav className="sticky top-24 space-y-1 text-sm">
-            <Link href="/learn" className="mb-3 inline-flex items-center gap-1 text-muted hover:text-brand-ink">
-              <ArrowLeft className="h-3.5 w-3.5" /> All guides
+            <Link href={business ? BUSINESS_PATH : "/learn"} className="mb-3 inline-flex items-center gap-1 text-muted hover:text-brand-ink">
+              <ArrowLeft className="h-3.5 w-3.5" /> {business ? "All chapters" : "All guides"}
             </Link>
             <p className="label">On this page</p>
             {g.sections.map((s, idx) => (
@@ -55,6 +61,16 @@ export default async function GuidePage({ params }: Props) {
               {s.body?.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}
+              {s.steps && (
+                <ol className="mt-3 space-y-2.5">
+                  {s.steps.map((step, j) => (
+                    <li key={j} className="flex gap-3 text-muted">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-xs font-bold text-brand-ink">{j + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
               {s.bullets && (
                 <ul className="mt-3 space-y-2">
                   {s.bullets.map((b, j) => (
@@ -65,6 +81,35 @@ export default async function GuidePage({ params }: Props) {
                   ))}
                 </ul>
               )}
+              {s.table && (
+                <div className="mt-4 overflow-x-auto rounded-xl border border-fg/10" tabIndex={0} role="region" aria-label={s.heading}>
+                  <table className="w-full min-w-md text-left text-sm">
+                    <thead className="bg-surface-2 text-fg">
+                      <tr>
+                        {s.table.head.map((h) => (
+                          <th key={h} scope="col" className="px-4 py-2.5 font-semibold">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {s.table.rows.map((row) => (
+                        <tr key={row.join()} className="border-t border-fg/10 align-top">
+                          {row.map((cell, j) => (
+                            <td key={j} className={`px-4 py-2.5 leading-relaxed ${j ? "text-muted" : "font-medium text-fg"}`}>
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {s.scripts?.map((x) => <CopyText key={x.label} {...x} />)}
+              {s.tool === "price" && <PriceCalculator />}
+              {s.tool === "plan" && <PlanChecklist />}
               {s.diagram && <Diagram k={s.diagram} />}
               {s.tip && (
                 <div className="mt-4 flex gap-3 rounded-xl border border-amber/30 bg-amber/10 p-4 text-sm text-fg">
@@ -74,6 +119,21 @@ export default async function GuidePage({ params }: Props) {
               )}
             </section>
           ))}
+
+          {g.sources && (
+            <section className="mb-8 text-sm">
+              <h2 className="label">Sources, checked December 2026</h2>
+              <ul className="mt-2 space-y-1">
+                {g.sources.map((x) => (
+                  <li key={x.href}>
+                    <a href={x.href} target="_blank" rel="noreferrer" className="text-brand-ink underline">
+                      {x.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="card relative overflow-hidden p-6">
             <div className="wash -top-12 -right-12 h-40 w-40 bg-brand/40" />

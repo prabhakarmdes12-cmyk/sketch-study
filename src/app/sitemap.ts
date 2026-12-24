@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { archiveSearch } from "@/lib/archive";
+import { BUSINESS_PATH } from "@/lib/business-guides";
 import { DRILLS } from "@/lib/drills";
 import { GUIDES } from "@/lib/guides";
 import { hasImageFile } from "@/lib/ref-files";
@@ -11,7 +12,7 @@ const xml = (s: string) => s.replace(/&/g, "&amp;");
 /** No dates: the site doesn't record when a page last changed, and a made-up date is worse than none. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const refs = [...new Map(seedRows().filter(hasImageFile).map((r) => [r.slug, r])).values()];
-  const pages = ["/", "/library", "/archive", "/practice", "/learn", "/masters", "/sources", "/candidates", ...GUIDES.map((g) => `/learn/${g.slug}`), ...DRILLS.map((d) => `/learn/drills/${d.id}`), ...landingPaths()];
+  const pages = ["/", "/library", "/archive", "/practice", "/learn", BUSINESS_PATH, "/masters", "/sources", "/candidates", ...GUIDES.map((g) => `/learn/${g.slug}`), ...DRILLS.map((d) => `/learn/drills/${d.id}`), ...landingPaths()];
   return [
     ...pages.map((path) => ({ url: xml(absolute(path)) })),
     ...refs.map((r) => ({ url: absolute(`/library/${r.slug}`), images: [absolute(r.src)] })),

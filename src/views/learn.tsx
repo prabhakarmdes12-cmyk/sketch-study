@@ -3,7 +3,8 @@ import { CircleCheck, Clock } from "lucide-react";
 import { MiniLoomis } from "@/components/diagrams";
 import { PageHeader } from "@/components/ui";
 import { DRILLS } from "@/lib/drills";
-import { GUIDES } from "@/lib/guides";
+import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
+import { DRAWING_GUIDES } from "@/lib/guides";
 import { RUBRIC } from "@/lib/rubric";
 import type { Store } from "@/lib/store";
 
@@ -20,7 +21,7 @@ export async function LearnView(store: Store) {
   const progress = await store.getDrillProgress();
   const done = DRILLS.filter((d) => progress[d.id]).length;
   const next = DRILLS.find((d) => !progress[d.id]);
-  const topics = Array.from(new Set(GUIDES.map((g) => g.topic)));
+  const topics = Array.from(new Set(DRAWING_GUIDES.map((g) => g.topic)));
   return (
     <>
       <PageHeader
@@ -92,11 +93,19 @@ export async function LearnView(store: Store) {
           </div>
           <MiniLoomis className="mx-auto w-full max-w-[300px]" />
         </Link>
+        <Link href={BUSINESS_PATH} className="card group block p-6">
+          <p className="eyebrow">New · {BUSINESS_GUIDES.length} chapters</p>
+          <h2 className="mt-2 font-display text-3xl group-hover:text-brand-ink">Earn from your art</h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            Pricing, portfolio, finding clients, commissions, agreements, packing and tax, for new artists in India. With messages to copy, a price calculator and a 90-day plan.
+          </p>
+          <p className="mt-4 text-sm font-semibold text-brand-ink">Open the guide →</p>
+        </Link>
         {topics.map((t) => (
           <section key={t}>
             <h2 className="font-display text-2xl">{t}</h2>
             <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {GUIDES.filter((g) => g.topic === t).map((g) => (
+              {DRAWING_GUIDES.filter((g) => g.topic === t).map((g) => (
                 <Link key={g.slug} href={`/learn/${g.slug}`} className="card group relative overflow-hidden p-5 transition hover:-translate-y-0.5">
                   <span className={`absolute inset-x-0 top-0 h-1 ${TOPIC_TINT[t] ?? "bg-brand"}`} />
                   <div className="flex items-center justify-between text-xs text-muted">
