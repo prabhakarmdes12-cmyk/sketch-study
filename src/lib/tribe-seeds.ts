@@ -110,7 +110,7 @@ const africa: StudyDraft[] = [
   {
     ...muse("esther"), title: "Esther: Painting the House", featured: true, who: ["woman", "senior"], category: "figure",
     description: "A Southern Ndebele grandmother paints flat bright shapes with black outlines on her white wall, wrapped in a striped blanket.",
-    view: ["half-body", "profile", "soft-studio", "intermediate"], tags: ["ndebele", "south-africa", "africa", "elder", "painting", "mural", "blanket", "stripes", "neck-rings", "hands", "standing", "working-life", "deep-skin-tone", "bold-colour"],
+    view: ["half-body", "profile", "soft-studio", "intermediate"], tags: ["ndebele", "south-africa", "africa", "elder", "painting", "mural", "geometric", "blanket", "stripes", "neck-rings", "hands", "standing", "working-life", "deep-skin-tone", "bold-colour"],
     focus: "The wall is flat and the woman is round. Paint the shapes with even colour, and let the stripes bend over her shoulder.",
     landmarks: ["The painting arm slopes up from the blanket to the brush", "The stripes fall from the shoulder and spread at the hem", "Clean white wall in front of the face makes the profile clear"],
   },
@@ -207,6 +207,20 @@ const asia: StudyDraft[] = [
     view: ["head-shoulders", "three-quarter", "window", "advanced"], tags: ["apatani", "arunachal-pradesh", "india", "asia", "elder", "face-tattoo", "nose-plug", "wrinkles", "white-hair", "topknot", "looking-away", "shawl", "dark-background", "low-key"],
     focus: "The tattooed line is a ready-made centre line. See how it bends over the brow, dips at the bridge and runs down the nose.",
     landmarks: ["The far cheek ends just past the eye", "Fine wrinkles fan out from the corner of the near eye", "The hair is pulled up, so the skull shape is clear"],
+  },
+  {
+    ...muse("ramon"), title: "Ramon: Above the Terraces", featured: true, who: ["man", "senior"], category: "figure",
+    description: "An Ifugao farmer rests on a stone wall at sunrise and looks across flooded rice terraces in the Philippine Cordillera.",
+    view: ["full-body", "three-quarter", "golden-hour", "advanced"], tags: ["ifugao", "philippines", "asia", "elder", "rice-terraces", "seated", "walking-stick", "hands", "barefoot", "hat", "looking-away", "mist", "landscape", "morning", "working-life"],
+    focus: "Work from far to near: pale hills, soft mist, clear terraces, then the man. Each step gets darker and sharper.",
+    landmarks: ["The hands meet on the stick, just above the knees", "The stripes of the wrap bend over the knees and show their form", "His gaze runs level across the empty valley"],
+  },
+  {
+    ...muse("agnes"), title: "Agnes: Hornbill Dance", featured: true, who: ["woman", "young-adult"], category: "figure",
+    description: "A Kenyah Dayak woman of Borneo dances slowly on a longhouse veranda with a fan of hornbill feathers in each hand.",
+    view: ["full-body", "front", "window", "intermediate"], tags: ["dayak", "kenyah", "borneo", "asia", "dance", "movement", "feather", "headdress", "beadwork", "barefoot", "arms-open", "long-hair", "looking-down", "smile", "full-figure", "black-and-yellow"],
+    focus: "Draw one long curve from head to feet first, then one line through both arms. The pose is finished before any beads.",
+    landmarks: ["The two arms make one slope, low on the left and high on the right", "The black dress is one shape from chest to hem", "The painted tree spreads out from behind her head and shoulders"],
   },
   {
     ...muse("buya"), title: "Buya: Silver Cap", featured: true, who: ["woman", "senior"],
@@ -353,6 +367,13 @@ const europeAndOceania: StudyDraft[] = [
     view: ["head-shoulders", "three-quarter", "golden-hour", "intermediate"], tags: ["aboriginal-australian", "australia", "kimberley", "oceania", "elder", "hat", "white-beard", "looking-away", "rim-light", "neckerchief", "strong-planes", "deep-skin-tone", "red-and-blue"],
     focus: "White beard, dark skin and a hat shadow: three clear values. Name them before you touch the paper.",
     landmarks: ["The brim's shadow ends just under the eyes", "The bright edge runs down cheek and beard", "The brim is about twice as wide as the face"],
+  },
+  {
+    ...muse("philip"), title: "Philip: Huli Wig", featured: true, who: ["man", "adult"],
+    description: "A Huli man of the Papua New Guinea highlands looks straight at us in yellow face paint and a great crescent wig edged with daisies.",
+    view: ["head-shoulders", "front", "soft-studio", "intermediate"], tags: ["huli", "papua-new-guinea", "oceania", "wig", "face-paint", "feather", "flowers", "beard", "necklace", "direct-gaze", "serious", "mist", "deep-skin-tone", "yellow-and-red", "bold-colour"],
+    focus: "Four big flat shapes make this: dark crescent, yellow face, black beard, green behind. Cut them out cleanly before any detail.",
+    landmarks: ["The wig's two points hang level with the mouth", "The row of daisies is one smooth arch", "The red stripe marks the centre line down to the tip of the nose"],
   },
   {
     ...photo("11507166", "Jeffry Surianto"), title: "Painted Spirals, Papua", featured: true, who: ["man", "young-adult"], category: "figure",

@@ -4244,8 +4244,8 @@
   1248
  ],
  "muse-esther.jpg": [
-  1248,
-  832
+  1264,
+  843
  ],
  "muse-ghali.jpg": [
   832,
@@ -4264,7 +4264,19 @@
   1152
  ],
  "muse-yamyang.jpg": [
+  843,
+  1264
+ ],
+ "muse-agnes.jpg": [
+  864,
+  1152
+ ],
+ "muse-philip.jpg": [
   832,
   1248
+ ],
+ "muse-ramon.jpg": [
+  1248,
+  832
  ]
 }
