@@ -113,17 +113,14 @@ export function faceLight(sides: number): string {
 }
 
 /** What the split of light, middle and dark means for the picture. */
-export function pictureLight({ light, middle, dark }: LightReading): string {
-  const [name, most] = (
-    [
-      ["light", light],
-      ["middle", middle],
-      ["dark", dark],
-    ] as const
-  ).reduce((a, b) => (b[1] > a[1] ? b : a));
-  if (most < 0.42) return "Light, middle and dark take equal space. Let one of them win: tilt up for more sky, or down for more ground.";
-  if (Math.min(light, dark) < 0.03) return `Mostly ${name}, with almost no ${light < dark ? "light" : "dark"}. Find one ${light < dark ? "bright" : "dark"} spot to wake the picture up.`;
-  return `Mostly ${name}. That is a clear plan. Keep it when you paint.`;
+export function pictureLight({ light, middle, dark }: LightReading, mode: CameraMode): string {
+  const parts = ([["light", light], ["middle", middle], ["dark", dark]] as [string, number][]).sort((a, b) => b[1] - a[1]);
+  const [[first, most], [second, next], [, least]] = parts;
+  const change = mode === "scenery" ? "Tilt up for more sky, or down for more ground." : "Move closer, or put something darker or lighter behind the sitter.";
+  if (most - least < 0.15) return `Light, middle and dark take about the same space. Let one of them win. ${change}`;
+  if (most - next < 0.08) return `${first[0].toUpperCase()}${first.slice(1)} and ${second} take about the same space. Let one of them win. ${change}`;
+  if (Math.min(light, dark) < 0.03) return `Mostly ${first}, with almost no ${light < dark ? "light" : "dark"}. Find one ${light < dark ? "bright" : "dark"} spot to wake the picture up.`;
+  return `Mostly ${first}. That is a clear plan. Keep it when you paint.`;
 }
 
 /** How the phone is held, from its orientation sensor. Null when it lies too flat to have a level. */

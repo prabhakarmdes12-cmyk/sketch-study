@@ -3,10 +3,12 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Camera, Download, FlipVertical2, Images, Layers2, Loader2, Maximize2, Minimize2, PencilRuler, RotateCw, SwitchCamera, Trash2, X } from "lucide-react";
+import { Camera, Check, Download, FlipVertical2, GalleryHorizontalEnd, Grid3x3, Images, Layers2, ListPlus, Loader2, Maximize2, Minimize2, PencilRuler, RotateCw, ScanFace, SunMedium, SwitchCamera, Trash2, X } from "lucide-react";
 import { saveRequest } from "@/lib/browser-store";
+import { describePhoto, handOver, type CameraPhoto } from "@/lib/camera-photo";
 import { analyzeColor, kmeansPalette, rgbToHex } from "@/lib/colors";
 import { errorPulse, tick } from "@/lib/feedback";
+import { blur } from "@/lib/paint-kit";
 import { GRID_KINDS, PAPERS } from "@/lib/taxonomy";
 import { boxSize, CAMERA_GUIDES, CAMERA_VIEWS, faceLight, flattenValues, frameRect, headOval, levelFrom, pictureLight, readLight, type CameraMode, type CameraView, type GuideId, type LightReading, type Point } from "@/lib/viewfinder";
 import { fileToPreview, GridOverlay, readPixels } from "../client-bits";
@@ -21,6 +23,7 @@ type Shot = { id: number; url: string; w: number; h: number; mode: CameraMode; g
 type Spot = Point & { hex: string };
 /** Extra camera controls that only some phones offer. */
 type Range = { min: number; max: number; step: number };
+type Tool = "guide" | "light" | "paper" | "photos";
 type Controls = { zoom?: Range; exposureCompensation?: Range };
 
 const GRIDS = GRID_KINDS.filter((g) => ["none", "thirds", "4", "6", "8", "golden", "diag"].includes(g.id));
@@ -39,7 +42,11 @@ function whyNot(err: unknown): string {
 
 const shotTitle = (s: Shot) => `${s.mode === "portrait" ? "Sitter" : "View"}, ${s.at.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
 
-export default function PainterCamera({ samples, shared }: { samples: Sample[]; shared: boolean }) {
+/**
+ * The site's one camera. On its own page it saves photos; with `onUse` it fills the screen over another
+ * page, starts at once and hands the chosen photo back.
+ */
+export default function PainterCamera({ samples = [], shared, onUse, onClose }: { samples?: Sample[]; shared: boolean; onUse?: (photo: CameraPhoto) => void; onClose?: () => void }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -71,7 +78,10 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
   const [spots, setSpots] = useState<Spot[]>([]);
   const [light, setLight] = useState<LightReading | null>(null);
   const [level, setLevel] = useState<{ roll: number; pitch: number } | null>(null);
-  const [full, setFull] = useState(false);
+  const [wantsFull, setWantsFull] = useState(false);
+  const full = wantsFull || Boolean(onUse);
+  /** The panel that is open on a phone. Wide screens show them all. */
+  const [tool, setTool] = useState<Tool | null>("guide");
 
   const [shots, setShots] = useState<Shot[]>([]);
   const [ghost, setGhost] = useState<number | null>(null);
@@ -191,6 +201,31 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
   }
   const crop = controls.zoom ? 1 : zoom;
 
+  // Opened from another page: the tap that opened it counts as the wish to start.
+  const begin = useEffectEvent(() => void start());
+  const embedded = Boolean(onUse);
+  useEffect(() => {
+    if (!embedded) return;
+    const id = window.setTimeout(() => begin(), 0);
+    return () => window.clearTimeout(id);
+  }, [embedded]);
+
+  const leave = useEffectEvent(() => (onClose ? onClose() : setWantsFull(false)));
+  useEffect(() => {
+    if (!full) return;
+    const page = document.documentElement;
+    const before = page.style.overflow;
+    page.style.overflow = "hidden";
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") leave();
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      page.style.overflow = before;
+      window.removeEventListener("keydown", key);
+    };
+  }, [full]);
+
   // The screen shouldn't go dark while someone is mixing paint.
   useEffect(() => {
     if (status !== "live") return;
@@ -265,10 +300,21 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
     canvas.height = Math.round(small.height * k);
     out.imageSmoothingQuality = "high";
     if (view === "squint") {
-      // Enlarging in two steps hides the pixel edges.
-      tiny.width = small.width * 4;
-      tiny.height = small.height * 4;
-      tiny.getContext("2d")?.drawImage(small, 0, 0, tiny.width, tiny.height);
+      // Enlarge a little, soften, then enlarge the rest, so no square edges show.
+      const [w, h] = [small.width * 4, small.height * 4];
+      tiny.width = w;
+      tiny.height = h;
+      const mid = tiny.getContext("2d", { willReadFrequently: true });
+      if (!mid) return;
+      mid.drawImage(small, 0, 0, w, h);
+      const px = mid.getImageData(0, 0, w, h);
+      for (let c = 0; c < 3; c++) {
+        const one = new Float32Array(w * h);
+        for (let i = 0; i < one.length; i++) one[i] = px.data[i * 4 + c];
+        const soft = blur(one, w, h, 3, 2);
+        for (let i = 0; i < one.length; i++) px.data[i * 4 + c] = soft[i];
+      }
+      mid.putImageData(px, 0, 0);
       out.drawImage(tiny, 0, 0, canvas.width, canvas.height);
       return;
     }
@@ -372,7 +418,8 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
     tick();
     const shot: Shot = { id: nextId.current++, url: c.toDataURL("image/jpeg", 0.92), w: c.width, h: c.height, mode, guide, at: new Date(), slug: source?.slug };
     setShots((old) => [shot, ...old]);
-    setNote("Photo taken. It is below the camera.");
+    setNote("");
+    setTool("photos");
   }
 
   // ---------- After the shot ----------
@@ -383,16 +430,13 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
     setNote("");
     try {
       const px = await readPixels(shot.url, 200);
-      const scenery = shot.mode === "scenery";
+      const { url, ...about } = describePhoto(shot.url, shotTitle(shot), shot.mode === "scenery", shot.guide);
       const res = await saveRequest("/api/refs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: shotTitle(shot),
+          ...about,
           description: "Taken from life with the painter’s camera.",
-          category: scenery ? "setting" : shot.guide === "half" || shot.guide === "full" ? "figure" : "face",
-          shot: scenery ? "scene" : shot.guide === "full" ? "full-body" : shot.guide === "half" ? "half-body" : "head-shoulders",
-          angle: shot.guide === "side" ? "profile" : "front",
           lighting: "soft-studio",
           mediums: ["pencil", "watercolor"],
           tags: ["from-life"],
@@ -401,7 +445,7 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
           palette: kmeansPalette(px.data, 7, 1),
           width: shot.w,
           height: shot.h,
-          image: shot.url,
+          image: url,
         }),
       });
       const data = (await res.json()) as { slug?: string; error?: string };
@@ -413,6 +457,13 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
       errorPulse();
       setSaving(null);
     }
+  }
+
+  function addDetails(shot: Shot) {
+    const photo = describePhoto(shot.url, shotTitle(shot), shot.mode === "scenery", shot.guide);
+    if (onUse) return onUse(photo);
+    handOver(photo);
+    router.push("/upload");
   }
 
   async function download(shot: Shot) {
@@ -484,19 +535,38 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
     </label>
   );
 
-  return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="min-w-0 space-y-4">
-        <section aria-label="Viewfinder" className={`on-stage flex flex-col overflow-hidden bg-stage text-fg ${full ? "fixed inset-0 z-50 !m-0" : "rounded-2xl"}`}>
-          <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
-            <span className="font-semibold">{sheet ? `${paper.label}, ${wide ? "wide" : "upright"}` : "Whole picture"}</span>
-            {box && <span className="text-white/80">One box = {box}</span>}
-            {levelText && <span className={`rounded-full px-2 py-0.5 font-semibold ${levelText === "Level" ? "bg-emerald-400 text-black" : "bg-white/15"}`}>{levelText}</span>}
-          </div>
+  const panel = (name: Tool) => `space-y-3 border-white/12 lg:block lg:border-b lg:pb-5 lg:last:border-0 ${tool === name ? "" : "max-lg:hidden"}`;
+  const row = "flex gap-1.5 max-lg:-mx-3 max-lg:overflow-x-auto max-lg:px-3 max-lg:[scrollbar-width:none] max-lg:*:shrink-0 lg:flex-wrap";
+  const tools: [Tool, string, typeof Camera][] = [
+    ["guide", "Guide", ScanFace],
+    ["light", "Light", SunMedium],
+    ["paper", "Paper & grid", Grid3x3],
+    ["photos", shots.length ? `Photos ${shots.length}` : "Photos", GalleryHorizontalEnd],
+  ];
+  // Phone: picture, open panel, tools, shutter. Sideways phone in full view and wide screens: tools beside the picture.
+  const sideways = "max-lg:landscape:grid max-lg:landscape:grid-cols-[minmax(0,1fr)_20rem] max-lg:landscape:grid-rows-[auto_minmax(0,1fr)_auto_auto]";
 
-          <div ref={stageRef} className={`relative flex items-center justify-center ${full ? "min-h-0 flex-1" : source ? "h-[min(58dvh,46rem)] lg:h-[min(66dvh,46rem)]" : "min-h-96 pb-6"}`}>
-            <video ref={videoRef} playsInline muted aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />
-            {source ? (
+  return (
+    <section
+      aria-label="Viewfinder"
+      role={onUse ? "dialog" : undefined}
+      aria-modal={onUse ? true : undefined}
+      className={`on-stage flex flex-col overflow-hidden bg-stage text-fg lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] ${full ? `fixed inset-0 z-50 !m-0 lg:grid-rows-[auto_minmax(0,1fr)_auto] ${sideways}` : "rounded-2xl"}`}
+    >
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs lg:col-start-1">
+        <span className="font-semibold">{sheet ? `${paper.label}, ${wide ? "wide" : "upright"}` : "Whole picture"}</span>
+        {box && <span className="text-white/80">One box = {box}</span>}
+        {levelText && <span className={`rounded-full px-2 py-0.5 font-semibold ${levelText === "Level" ? "bg-emerald-400 text-black" : "bg-white/15"}`}>{levelText}</span>}
+        {onClose && (
+          <button type="button" autoFocus className={`${iconBtn} h-9`} onClick={onClose}>
+            <X className="h-4 w-4" /> Close
+          </button>
+        )}
+      </div>
+
+      <div ref={stageRef} className={`relative flex items-center justify-center lg:col-start-1 ${full ? "min-h-0 flex-1 max-lg:landscape:row-span-3" : source ? "h-[min(54dvh,46rem)] lg:h-[min(66dvh,46rem)]" : "min-h-96 pb-6 lg:min-h-[34rem]"}`}>
+        <video ref={videoRef} playsInline muted aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />
+        {source ? (
               <div
                 data-testid="frame"
                 className="relative touch-none overflow-hidden outline outline-white/25 select-none"
@@ -524,7 +594,7 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
                   </span>
                 ))}
               </div>
-            ) : (
+        ) : (
               <div className="max-w-sm space-y-4 p-6 text-center">
                 <Camera className="mx-auto h-10 w-10 text-white/70" aria-hidden />
                 <p className="font-display text-2xl text-white">Look before you paint</p>
@@ -546,22 +616,38 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
                   )}
                 </div>
               </div>
-            )}
-          </div>
+        )}
+      </div>
 
-          {source && (
-            <div className="space-y-2 px-3 pt-2 pb-3">
-              <div role="group" aria-label="How to see it" className="mx-auto flex max-w-xl gap-1 overflow-x-auto">
-                {CAMERA_VIEWS.map((v) => (
-                  <button key={v.value} type="button" aria-pressed={view === v.value} onClick={() => setView(v.value)} className={`min-h-10 flex-1 rounded-lg px-2 text-xs font-semibold whitespace-nowrap transition ${view === v.value ? "bg-white text-black" : "bg-white/10 text-white hover:bg-white/20"}`}>
-                    {v.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-3 text-xs text-white">
-                <span className="w-10 tabular-nums">{zoom.toFixed(1)}×</span>
-                <input type="range" className="flex-1" min={zoomRange.min} max={zoomRange.max} step={zoomRange.step} value={zoom} onChange={(e) => zoomTo(Number(e.target.value))} aria-label="Zoom" />
-              </div>
+      <div
+        role="toolbar"
+        aria-label="Camera tools"
+        className={`grid grid-cols-4 gap-1 border-t border-white/12 px-3 pt-2 lg:hidden ${full ? "order-2 max-lg:landscape:order-none max-lg:landscape:col-start-2 max-lg:landscape:row-start-3" : "order-2"}`}
+      >
+        {tools.map(([name, label, Icon]) => (
+          <button key={name} type="button" aria-pressed={tool === name} aria-label={label} onClick={() => setTool(tool === name ? null : name)} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition ${tool === name ? "bg-white/20 text-white" : "text-white/75 hover:bg-white/10"}`}>
+            <Icon className="h-5 w-5" aria-hidden /> {label}
+          </button>
+        ))}
+      </div>
+
+      <div className={`space-y-2 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:order-none lg:col-start-1 ${source ? "" : "hidden"} ${full ? "order-3 max-lg:landscape:order-none max-lg:landscape:col-start-2 max-lg:landscape:row-start-4" : "order-1"}`}>
+        {source && problem && (
+          <p role="alert" className="rounded-lg bg-white/12 p-2 text-sm">
+            {problem}
+          </p>
+        )}
+        <div role="group" aria-label="How to see it" className="mx-auto flex max-w-xl gap-1 overflow-x-auto">
+          {CAMERA_VIEWS.map((v) => (
+            <button key={v.value} type="button" aria-pressed={view === v.value} onClick={() => setView(v.value)} className={`min-h-10 flex-1 rounded-lg px-2 text-xs font-semibold whitespace-nowrap transition ${view === v.value ? "bg-white text-black" : "bg-white/10 text-white hover:bg-white/20"}`}>
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-3 text-xs text-white">
+          <span className="w-10 tabular-nums">{zoom.toFixed(1)}×</span>
+          <input type="range" className="min-w-0 flex-1" min={zoomRange.min} max={zoomRange.max} step={zoomRange.step} value={zoom} onChange={(e) => zoomTo(Number(e.target.value))} aria-label="Zoom" />
+        </div>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                 <div className="flex gap-2">
                   {photoInput("", `${iconBtn} cursor-pointer`)}
@@ -582,55 +668,34 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
                   <button type="button" className={`${iconBtn} ${mirror ? "bg-white/35" : ""}`} aria-pressed={mirror} onClick={() => setMirror((m) => !m)} aria-label="Mirror" title="Mirror: a fresh eye for mistakes">
                     <FlipVertical2 className="h-5 w-5" />
                   </button>
-                  <button type="button" className={iconBtn} aria-pressed={full} onClick={() => setFull((f) => !f)} aria-label={full ? "Leave full view" : "Full view"} title={full ? "Leave full view" : "Full view"}>
+                  {!onUse && (
+                  <button type="button" className={iconBtn} aria-pressed={full} onClick={() => setWantsFull((f) => !f)} aria-label={full ? "Leave full view" : "Full view"} title={full ? "Leave full view" : "Full view"}>
                     {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
                   </button>
+                  )}
                 </div>
               </div>
-            </div>
-          )}
-        </section>
+      </div>
 
-        {source && problem && (
-          <p role="alert" className="notice-error">
-            {problem}
-          </p>
-        )}
-        <p role="status" className={note ? "text-sm text-muted" : "sr-only"}>
-          {note}
-        </p>
-
-        {shots.length > 0 && (
-          <section aria-labelledby="cam-shots" className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="cam-shots" className="font-display text-xl">
-                Your photos
-              </h2>
-              {grid !== "none" && (
-                <label className="flex min-h-10 items-center gap-2 text-sm">
-                  <input type="checkbox" checked={withGrid} onChange={(e) => setWithGrid(e.target.checked)} /> Download with the grid drawn on
-                </label>
-              )}
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+      <div className={`relative min-h-0 lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:border-s lg:border-white/12 ${full ? "order-1 max-lg:landscape:order-none max-lg:landscape:col-start-2 max-lg:landscape:row-span-2 max-lg:landscape:row-start-1" : "order-3"}`}>
+        <div className={`lg:absolute lg:inset-0 lg:max-h-none lg:space-y-5 lg:overflow-y-auto lg:p-4 ${tool ? "max-lg:px-3 max-lg:py-3" : ""} ${full ? "overflow-y-auto max-lg:max-h-[30dvh] max-lg:landscape:absolute max-lg:landscape:inset-0 max-lg:landscape:max-h-none" : ""}`}>
+          <section aria-label="Photos" className={`${panel("photos")} ${shots.length ? "" : "lg:hidden"}`}>
+            {shots.length === 0 && <p className="text-sm text-muted">Press the red button. Your photos wait here, and you choose what to do with them.</p>}
+            {note && (
+              <p role="status" className="rounded-lg bg-white/12 p-2 text-sm">
+                {note}
+              </p>
+            )}
+            <ul className="space-y-3">
               {shots.map((s) => (
-                <li key={s.id} className="card flex gap-3 p-3">
-                  <img src={s.url} alt={shotTitle(s)} className="h-36 w-28 shrink-0 rounded-lg bg-surface-2 object-contain" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <p className="text-sm font-semibold">{shotTitle(s)}</p>
-                    <button type="button" className="btn-primary px-3" disabled={saving !== null} onClick={() => void study(s)}>
-                      {saving === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <PencilRuler className="h-4 w-4" />} {s.slug ? "Study it" : "Save and study it"}
-                    </button>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button type="button" className={`tool-btn ${ghost === s.id ? "tool-btn-on" : ""}`} aria-pressed={ghost === s.id} onClick={() => setGhost(ghost === s.id ? null : s.id)}>
-                        <Layers2 className="h-3.5 w-3.5" /> Line up again
-                      </button>
-                      <button type="button" className="tool-btn" onClick={() => void download(s)}>
-                        <Download className="h-3.5 w-3.5" /> Download
-                      </button>
+                <li key={s.id} className="flex gap-3">
+                  <img src={s.url} alt={shotTitle(s)} className="h-24 w-20 shrink-0 rounded-lg bg-surface-2 object-contain" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs text-muted">{shotTitle(s)}</p>
                       <button
                         type="button"
-                        className="tool-btn"
+                        className="btn-ghost -my-1 min-h-9 px-2"
                         aria-label={`Delete ${shotTitle(s)}`}
                         onClick={() => {
                           setShots((old) => old.filter((o) => o.id !== s.id));
@@ -640,162 +705,184 @@ export default function PainterCamera({ samples, shared }: { samples: Sample[]; 
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                    {onUse ? (
+                      <button type="button" className="btn-primary w-full px-3" onClick={() => addDetails(s)}>
+                        <Check className="h-4 w-4" /> Use this photo
+                      </button>
+                    ) : (
+                      <button type="button" className="btn-primary w-full px-3" disabled={saving !== null} onClick={() => void study(s)}>
+                        {saving === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <PencilRuler className="h-4 w-4" />} {s.slug ? "Study it" : "Save and study it"}
+                      </button>
+                    )}
+                    <div className="flex flex-wrap gap-1.5">
+                      {!onUse && !s.slug && (
+                        <button type="button" className="tool-btn" disabled={saving !== null} onClick={() => addDetails(s)}>
+                          <ListPlus className="h-3.5 w-3.5" /> Add details
+                        </button>
+                      )}
+                      <button type="button" className={`tool-btn ${ghost === s.id ? "tool-btn-on" : ""}`} aria-pressed={ghost === s.id} onClick={() => setGhost(ghost === s.id ? null : s.id)}>
+                        <Layers2 className="h-3.5 w-3.5" /> Line up again
+                      </button>
+                      <button type="button" className="tool-btn" onClick={() => void download(s)}>
+                        <Download className="h-3.5 w-3.5" /> Download
+                      </button>
+                    </div>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-muted">
-              Photos you don’t save or download are gone when you leave this page. {shared ? "Every visitor can see what you save here, so ask your sitter first." : "What you save is kept in this browser, where only you can see it."} Save only photos that you took yourself.
-            </p>
+            {ghostShot && (
+              <label className="block text-xs text-muted">
+                Your earlier photo lies over the live picture, so the sitter can return to the same place. How strong?
+                <input type="range" className="w-full" min={0.1} max={0.9} step={0.05} value={ghostSee} onChange={(e) => setGhostSee(Number(e.target.value))} />
+              </label>
+            )}
+            {shots.length > 0 && grid !== "none" && (
+              <label className="flex min-h-10 items-center gap-2 text-sm">
+                <input type="checkbox" checked={withGrid} onChange={(e) => setWithGrid(e.target.checked)} /> Download with the grid drawn on
+              </label>
+            )}
+            {shots.length > 0 && (
+              <p className="text-xs text-muted">
+                {onUse ? "Only the photo you use goes into the form." : `Photos you don’t save or download are gone when you leave this page. ${shared ? "Every visitor can see what you save here, so ask your sitter first." : "What you save is kept in this browser, where only you can see it."} Save only photos that you took yourself.`}
+              </p>
+            )}
           </section>
-        )}
-      </div>
 
-      <div className="space-y-4">
-        <section className="card space-y-4 p-4">
-          <Segmented
-            label="What are you painting?"
-            value={mode}
-            onChange={(m) => {
-              setMode(m);
-              setWide(m === "scenery");
-            }}
-            options={[
-              { value: "portrait", label: "Portrait" },
-              { value: "scenery", label: "Scenery" },
-            ]}
-          />
-          <div>
-            <p className="label">Guide</p>
-            <div className="flex flex-wrap gap-1.5">
+          <section aria-label="Guide" className={panel("guide")}>
+            <Segmented
+              label="What are you painting?"
+              value={mode}
+              onChange={(m) => {
+                setMode(m);
+                setWide(m === "scenery");
+              }}
+              options={[
+                { value: "portrait", label: "Portrait" },
+                { value: "scenery", label: "Scenery" },
+              ]}
+            />
+            <div className={row}>
               {CAMERA_GUIDES[mode].map((g) => (
                 <button key={g.value} type="button" className={`tool-btn ${guide === g.value ? "tool-btn-on" : ""}`} aria-pressed={guide === g.value} onClick={() => setGuides((old) => ({ ...old, [mode]: g.value }))}>
                   {g.label}
                 </button>
               ))}
-              {guide === "side" && mode === "portrait" && (
-                <button type="button" className="tool-btn" onClick={() => setTurned((t) => !t)}>
-                  <FlipVertical2 className="h-3.5 w-3.5" /> Turn around
-                </button>
-              )}
             </div>
-            <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-sm">
+            {guide === "side" && mode === "portrait" && (
+              <button type="button" className="tool-btn" onClick={() => setTurned((t) => !t)}>
+                <FlipVertical2 className="h-3.5 w-3.5" /> Turn around
+              </button>
+            )}
+            <ol className="list-decimal space-y-1 ps-5 text-sm">
               {guideInfo.steps.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ol>
-          </div>
-        </section>
-
-        {source && light && (
-          <section className="card space-y-3 p-4" aria-label="Light">
-            <p className="label mb-0">Light in the frame</p>
-            <div>
-              <div className="flex h-5 overflow-hidden rounded-md ring-1 ring-fg/15" aria-hidden>
-                <span style={{ width: percent(light.light), background: "#f5f2ea" }} />
-                <span style={{ width: percent(light.middle), background: "#8c8780" }} />
-                <span style={{ width: percent(light.dark), background: "#24211e" }} />
-              </div>
-              <p className="mt-1.5 text-xs text-muted tabular-nums">
-                Light {percent(light.light)} · Middle {percent(light.middle)} · Dark {percent(light.dark)}
-              </p>
-            </div>
-            <p className="text-sm">{light.sides && oval && (guide === "head" || guide === "half") ? faceLight(light.sides) : pictureLight(light)}</p>
-            {light.white > 0.04 && <p className="text-sm">{percent(light.white)} is pure white, so its details are lost. {controls.exposureCompensation ? "Lower the brightness." : "Look at that part with your own eyes and note its color."}</p>}
-            {light.black > 0.12 && <p className="text-sm">{percent(light.black)} is solid black. Your eyes see more in there than the photo does, so make a quick note of it.</p>}
-            {bent && <p className="text-sm">{bent}</p>}
-            {controls.exposureCompensation && (
-              <label className="block text-xs text-muted">
-                Brightness
-                <input type="range" className="w-full" min={controls.exposureCompensation.min} max={controls.exposureCompensation.max} step={controls.exposureCompensation.step} value={bright} onChange={(e) => brighten(Number(e.target.value))} />
-              </label>
-            )}
-            {(view === "two" || view === "three") && (
-              <label className="block text-xs text-muted">
-                Move the line between light and dark
-                <input type="range" className="w-full" min={-0.3} max={0.3} step={0.01} value={shift} onChange={(e) => setShift(Number(e.target.value))} />
-              </label>
-            )}
-            <p className="text-xs text-muted">{viewInfo?.hint}</p>
           </section>
-        )}
 
-        {readings.length > 0 && (
-          <section className="card space-y-3 p-4" aria-label="Tapped spots">
-            <div className="flex items-center justify-between">
-              <p className="label mb-0">Tapped spots</p>
-              <button type="button" className="tool-btn" onClick={() => setSpots([])}>
-                <X className="h-3.5 w-3.5" /> Clear
-              </button>
-            </div>
-            <ul className="space-y-3">
-              {readings.map((s, i) => (
-                <li key={i} className="flex gap-3 text-sm">
-                  <span className="mt-0.5 h-9 w-9 shrink-0 rounded-lg ring-1 ring-fg/15" style={{ background: s.hex }} />
-                  <span>
-                    <span className="font-semibold">
-                      {readings.length > 1 ? `${"AB"[i]}: ` : ""}Value {s.info.valueStep} of 9, {s.info.temperature}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      Pencil {s.info.grade}. Paint like {s.info.consistency.label.toLowerCase()}: {s.info.recipe.pigments.join(" + ") || "leave the paper"}.
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {readings.length === 2 ? (
-              <p className="text-sm">{apart === 0 ? "A and B have the same value. Join them into one shape." : `B is ${Math.abs(apart)} ${Math.abs(apart) === 1 ? "step" : "steps"} ${apart > 0 ? "darker" : "lighter"} than A.`}</p>
+          <section aria-label="Light" className={panel("light")}>
+            {source && light ? (
+              <>
+                <div>
+                  <p className="label max-lg:hidden">Light in the frame</p>
+                  <div className="flex h-5 overflow-hidden rounded-md ring-1 ring-fg/15" aria-hidden>
+                    <span style={{ width: `${light.light * 100}%`, background: "#f5f2ea" }} />
+                    <span style={{ width: `${light.middle * 100}%`, background: "#8c8780" }} />
+                    <span className="flex-1" style={{ background: "#24211e" }} />
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted tabular-nums">
+                    Light {percent(light.light)} · Middle {percent(light.middle)} · Dark {percent(light.dark)}
+                  </p>
+                </div>
+                {controls.exposureCompensation && (
+                  <label className="block text-xs text-muted">
+                    Brightness
+                    <input type="range" className="w-full" min={controls.exposureCompensation.min} max={controls.exposureCompensation.max} step={controls.exposureCompensation.step} value={bright} onChange={(e) => brighten(Number(e.target.value))} />
+                  </label>
+                )}
+                {(view === "two" || view === "three") && (
+                  <label className="block text-xs text-muted">
+                    Move the line between light and dark
+                    <input type="range" className="w-full" min={-0.3} max={0.3} step={0.01} value={shift} onChange={(e) => setShift(Number(e.target.value))} />
+                  </label>
+                )}
+                <p className="text-sm">{light.sides && oval && (guide === "head" || guide === "half") ? faceLight(light.sides) : pictureLight(light, mode)}</p>
+                {light.white > 0.04 && <p className="text-sm">{percent(light.white)} is pure white, so its details are lost. {controls.exposureCompensation ? "Lower the brightness." : "Look at that part with your own eyes and note its color."}</p>}
+                {light.black > 0.12 && <p className="text-sm">{percent(light.black)} is solid black. Your eyes see more in there than the photo does, so make a quick note of it.</p>}
+                {bent && <p className="text-sm">{bent}</p>}
+                {readings.length > 0 ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="label mb-0">Tapped spots</p>
+                      <button type="button" className="tool-btn" onClick={() => setSpots([])}>
+                        <X className="h-3.5 w-3.5" /> Clear
+                      </button>
+                    </div>
+                    <ul className="space-y-2">
+                      {readings.map((s, i) => (
+                        <li key={i} className="flex gap-3 text-sm">
+                          <span className="mt-0.5 h-9 w-9 shrink-0 rounded-lg ring-1 ring-fg/15" style={{ background: s.hex }} />
+                          <span>
+                            <span className="font-semibold">
+                              {readings.length > 1 ? `${"AB"[i]}: ` : ""}Value {s.info.valueStep} of 9, {s.info.temperature}
+                            </span>
+                            <span className="block text-xs text-muted">
+                              Pencil {s.info.grade}. Paint like {s.info.consistency.label.toLowerCase()}: {s.info.recipe.pigments.join(" + ") || "leave the paper"}.
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {readings.length === 2 ? (
+                      <p className="text-sm">{apart === 0 ? "A and B have the same value. Join them into one shape." : `B is ${Math.abs(apart)} ${Math.abs(apart) === 1 ? "step" : "steps"} ${apart > 0 ? "darker" : "lighter"} than A.`}</p>
+                    ) : (
+                      <p className="text-xs text-muted">1 is white and 9 is black. Tap a second spot to compare the two.</p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted">Tap any spot in the picture to read its value and a paint mix for it.</p>
+                )}
+                {view !== "color" && <p className="text-xs text-muted">{viewInfo?.hint}</p>}
+              </>
             ) : (
-              <p className="text-xs text-muted">1 is white and 9 is black. Tap a second spot to compare the two.</p>
+              <p className="text-sm text-muted">Start the camera to see how light, middle and dark share the picture.</p>
             )}
           </section>
-        )}
 
-        <section className="card space-y-4 p-4">
-          <div>
-            <label className="label" htmlFor="cam-paper">
-              Your paper
-            </label>
-            <div className="flex gap-2">
-              <select id="cam-paper" className="field-sm" value={paperId} onChange={(e) => setPaperId(e.target.value)}>
-                {PAPERS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.id === "none" ? "Whole picture" : p.label.replace(/ (portrait|landscape)$/, "")}
-                  </option>
-                ))}
-              </select>
-              <button type="button" className="tool-btn shrink-0" disabled={!sheet} onClick={() => setWide((v) => !v)}>
-                <RotateCw className="h-3.5 w-3.5" /> {wide ? "Wide" : "Upright"}
-              </button>
-            </div>
-            <p className="mt-1.5 text-xs text-muted">The frame shows exactly what fits on your paper. Drag the picture to slide it.</p>
-          </div>
-          <div>
-            <p className="label">Grid</p>
-            <div className="flex flex-wrap gap-1.5">
-              {GRIDS.map((g) => (
-                <button key={g.id} type="button" className={`tool-btn ${grid === g.id ? "tool-btn-on" : ""}`} aria-pressed={grid === g.id} onClick={() => setGrid(g.id)}>
-                  {g.label}
+          <section aria-label="Paper and grid" className={panel("paper")}>
+            <label className="block">
+              <span className="label">Your paper</span>
+              <span className="flex gap-2">
+                <select aria-label="Your paper" className="field-sm" value={paperId} onChange={(e) => setPaperId(e.target.value)}>
+                  {PAPERS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.id === "none" ? "Whole picture" : p.label.replace(/ (portrait|landscape)$/, "")}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="tool-btn shrink-0" disabled={!sheet} onClick={() => setWide((v) => !v)}>
+                  <RotateCw className="h-3.5 w-3.5" /> {wide ? "Wide" : "Upright"}
                 </button>
-              ))}
-            </div>
-            {boxes > 0 && <p className="mt-1.5 text-xs text-muted">{box ? `Draw the same boxes on your paper, each ${box}. Then copy one box at a time.` : "Divide your paper into the same boxes, then copy one box at a time."}</p>}
-          </div>
-          {ghostShot && (
+              </span>
+            </label>
             <div>
-              <label className="label" htmlFor="cam-ghost">
-                Line up again
-              </label>
-              <input id="cam-ghost" type="range" className="w-full" min={0.1} max={0.9} step={0.05} value={ghostSee} onChange={(e) => setGhostSee(Number(e.target.value))} />
-              <p className="text-xs text-muted">Your earlier photo lies over the live picture. Use it after a rest, to put the sitter or yourself back in the same place.</p>
-              <button type="button" className="tool-btn mt-2" onClick={() => setGhost(null)}>
-                <X className="h-3.5 w-3.5" /> Hide the earlier photo
-              </button>
+              <p className="label">Grid</p>
+              <div className={row}>
+                {GRIDS.map((g) => (
+                  <button key={g.id} type="button" className={`tool-btn ${grid === g.id ? "tool-btn-on" : ""}`} aria-pressed={grid === g.id} onClick={() => setGrid(g.id)}>
+                    {g.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          )}
-        </section>
+            <p className="text-xs text-muted">
+              {boxes ? (box ? `Draw the same boxes on your paper, each ${box}. Then copy one box at a time.` : "Divide your paper into the same boxes, then copy one box at a time.") : "The frame shows exactly what fits on your paper. Drag the picture to slide it."}
+            </p>
+          </section>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
