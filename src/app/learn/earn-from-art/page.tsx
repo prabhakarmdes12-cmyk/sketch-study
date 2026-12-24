@@ -4,10 +4,12 @@ import { Clock } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { PageHeader, RefImage } from "@/components/ui";
+import { LESSON_GUIDES } from "@/lib/artist-lessons";
 import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
+import type { Guide } from "@/lib/guides";
 import { breadcrumbs, pageMeta } from "@/lib/seo";
 
-const DESCRIPTION = "Twelve free chapters for new artists in India: pricing, portfolio, finding clients, commissions, agreements, packing, tax and a 90-day plan, with messages to copy.";
+const DESCRIPTION = "Free guide for new artists in India: pricing, clients, commissions, tax and a 90-day plan, plus six lessons from working artists, with messages to copy.";
 
 export const metadata: Metadata = pageMeta({ title: "Earn from your art: a free guide for new artists", description: DESCRIPTION, path: BUSINESS_PATH });
 
@@ -18,12 +20,27 @@ const PARTS: [string, string, number, number][] = [
   ["Make it last", "Money, more income, hard days and a plan you can follow.", 8, 12],
 ];
 
+function GuideCard({ guide, label }: { guide: Guide; label: string }) {
+  return (
+    <Link href={`/learn/${guide.slug}`} className="card group flex h-full flex-col p-5 transition hover:-translate-y-0.5">
+      <span className="flex items-center justify-between text-xs text-muted">
+        <span className="chip">{label}</span>
+        <span className="flex items-center gap-1">
+          <Clock className="h-3.5 w-3.5" /> {guide.minutes} min
+        </span>
+      </span>
+      <h3 className="mt-3 font-display text-xl group-hover:text-brand-ink">{guide.title}</h3>
+      <p className="mt-2 text-sm text-muted">{guide.summary}</p>
+    </Link>
+  );
+}
+
 export default function EarnPage() {
   return (
     <>
       <JsonLd data={[breadcrumbs(["Learn", "/learn"], ["Earn from your art", BUSINESS_PATH])]} />
       <PageHeader eyebrow="Art as work" title="Earn from your art">
-        Twelve short chapters that take you from “I can draw” to paid work, in order. Everything is free, with messages to copy, an agreement, a price calculator and a 90-day plan.
+        From “I can draw” to paid work, in simple steps. Start with six lessons from real artists, or read the twelve chapters in order. All free, with messages to copy.
       </PageHeader>
       <div className="mx-auto max-w-shell space-y-12 px-4 py-10 sm:px-6">
         <section className="card grid overflow-hidden md:grid-cols-[1fr_280px]">
@@ -52,6 +69,18 @@ export default function EarnPage() {
           </Link>
         </section>
 
+        <section id="lessons">
+          <h2 className="font-display text-2xl">Lessons from working artists</h2>
+          <p className="mt-1 text-sm text-muted">What they did, what it teaches, and what you can do this week. Each story links to its source.</p>
+          <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {LESSON_GUIDES.map((g, i) => (
+              <li key={g.slug}>
+                <GuideCard guide={g} label={`Lesson ${i + 1}`} />
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {PARTS.map(([title, about, from, to]) => (
           <section key={title}>
             <h2 className="font-display text-2xl">{title}</h2>
@@ -59,16 +88,7 @@ export default function EarnPage() {
             <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" start={from + 1}>
               {BUSINESS_GUIDES.slice(from, to).map((g, i) => (
                 <li key={g.slug}>
-                  <Link href={`/learn/${g.slug}`} className="card group flex h-full flex-col p-5 transition hover:-translate-y-0.5">
-                    <span className="flex items-center justify-between text-xs text-muted">
-                      <span className="chip">Chapter {from + i + 1}</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" /> {g.minutes} min
-                      </span>
-                    </span>
-                    <h3 className="mt-3 font-display text-xl group-hover:text-brand-ink">{g.title}</h3>
-                    <p className="mt-2 text-sm text-muted">{g.summary}</p>
-                  </Link>
+                  <GuideCard guide={g} label={`Chapter ${from + i + 1}`} />
                 </li>
               ))}
             </ol>

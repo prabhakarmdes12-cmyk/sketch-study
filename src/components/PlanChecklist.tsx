@@ -1,14 +1,23 @@
 "use client";
 
 import { useSaved } from "@/components/useSaved";
+import { FIRST_WEEK } from "@/lib/artist-lessons";
 import { PLAN } from "@/lib/business-guides";
 
-const NONE: string[] = [];
-const ALL = PLAN.flatMap((p) => p.tasks.map((t) => t.id));
-const clean = (stored: unknown) => (Array.isArray(stored) ? ALL.filter((id) => stored.includes(id)) : NONE);
+type Step = { weeks: string; title: string; tasks: { id: string; text: string }[] };
 
-export function PlanChecklist() {
-  const [done, save] = useSaved("gw-art-plan", NONE, clean);
+const NONE: string[] = [];
+
+function list(key: string, steps: Step[]) {
+  const all = steps.flatMap((p) => p.tasks.map((t) => t.id));
+  return { key, steps, all, clean: (stored: unknown) => (Array.isArray(stored) ? all.filter((id) => stored.includes(id)) : NONE) };
+}
+
+const LISTS = { plan: list("gw-art-plan", PLAN), week: list("gw-art-week", FIRST_WEEK) };
+
+export function PlanChecklist({ which = "plan" }: { which?: keyof typeof LISTS }) {
+  const { key, steps, all: ALL, clean } = LISTS[which];
+  const [done, save] = useSaved(key, NONE, clean);
   return (
     <div className="mt-5" data-testid="plan">
       <div className="text-sm font-medium text-fg" aria-live="polite">
@@ -18,7 +27,7 @@ export function PlanChecklist() {
         <div className="h-full rounded-full bg-brand" style={{ width: `${(done.length / ALL.length) * 100}%` }} />
       </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        {PLAN.map((step) => (
+        {steps.map((step) => (
           <fieldset key={step.weeks} className="card min-w-0 p-5">
             <legend className="sr-only">
               {step.weeks}: {step.title}

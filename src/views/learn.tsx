@@ -3,6 +3,7 @@ import { CircleCheck, Clock } from "lucide-react";
 import { MiniLoomis } from "@/components/diagrams";
 import { PageHeader } from "@/components/ui";
 import { DRILLS } from "@/lib/drills";
+import { LESSON_GUIDES } from "@/lib/artist-lessons";
 import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
 import { DRAWING_GUIDES } from "@/lib/guides";
 import { RUBRIC } from "@/lib/rubric";
@@ -94,7 +95,7 @@ export async function LearnView(store: Store) {
           <MiniLoomis className="mx-auto w-full max-w-[300px]" />
         </Link>
         <Link href={BUSINESS_PATH} className="card group block p-6">
-          <p className="eyebrow">New · {BUSINESS_GUIDES.length} chapters</p>
+          <p className="eyebrow">New · {BUSINESS_GUIDES.length} chapters and {LESSON_GUIDES.length} lessons from artists</p>
           <h2 className="mt-2 font-display text-3xl group-hover:text-brand-ink">Earn from your art</h2>
           <p className="mt-2 max-w-2xl text-muted">
             Pricing, portfolio, finding clients, commissions, agreements, packing and tax, for new artists in India. With messages to copy, a price calculator and a 90-day plan.

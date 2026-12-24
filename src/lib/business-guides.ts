@@ -15,6 +15,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "What changes when you draw for money, whether you're ready, and how to choose one thing to sell first.",
     topic: "Art business",
     minutes: 4,
+    short: ["Charge when four out of five people recognise your portraits.", "Sell one thing first.", "Set goals you control, such as five people told each week."],
     sections: [
       {
         heading: "Skill and business are two jobs",
@@ -91,6 +92,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "Ten good pieces, photographed well, with the few facts a buyer needs. How to build it before your first client.",
     topic: "Art business",
     minutes: 3,
+    short: ["Show ten strong pieces, not fifty.", "Photograph them by a window.", "Say what you make, what it costs and how to order."],
     sections: [
       {
         heading: "Ten pieces, not fifty",
@@ -155,6 +157,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "A clear way to set a price, what other artists in India publish, and how to raise your price without losing people.",
     topic: "Art business",
     minutes: 4,
+    short: ["Price = materials + your hours + packing + something extra.", "Never lower the price of the same thing. Offer a smaller one.", "Raise it after every ten good orders."],
     sections: [
       {
         heading: "Work out your price",
@@ -242,6 +245,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "Your first ten clients are probably in your phone. Then come cafés, frame shops, schools, weddings and offices.",
     topic: "Art business",
     minutes: 3,
+    short: ["Write to fifty people you know, one by one.", "Leave a sample at a frame shop or photo studio.", "Start gift ideas six weeks before a festival."],
     sections: [
       {
         heading: "Begin with people who know you",
@@ -319,6 +323,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "A simple weekly routine for Instagram, WhatsApp and Google, and what the art marketplaces really take.",
     topic: "Art business",
     minutes: 4,
+    short: ["Use Instagram to be found and WhatsApp to talk.", "Post three times a week, and show a starting price.", "Count orders, not likes."],
     sections: [
       {
         heading: "Use two places well",
@@ -396,6 +401,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "From the first message to the review: nine steps, with messages you can copy, so both sides always know what happens next.",
     topic: "Art business",
     minutes: 4,
+    short: ["Take half the money before you start.", "Get a yes on the line drawing before you shade.", "Collect the rest before you send it."],
     sections: [
       {
         heading: "The nine steps",
@@ -469,6 +475,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "One page that prevents most quarrels, who owns the copyright in India, which photos you may use, and the payment tricks to know.",
     topic: "Art business",
     minutes: 5,
+    short: ["Write down the price, the date and who owns the copyright.", "Use only photos you have permission for.", "You never enter a PIN or scan a code to receive money."],
     sections: [
       {
         heading: "A simple written agreement",
@@ -543,6 +550,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "How to pack a drawing, a canvas and a framed piece, when paint is dry enough, and what to do if something breaks.",
     topic: "Art business",
     minutes: 3,
+    short: ["Make sure it's really dry.", "Two stiff boards, a plastic bag, a box with padding.", "Photograph the packing."],
     sections: [
       {
         heading: "Is it dry enough?",
@@ -621,6 +629,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "A record that takes ten minutes a week, what GST and income tax mean for a small artist, and which registrations are free.",
     topic: "Art business",
     minutes: 4,
+    short: ["Keep art money in its own account.", "Write down every order, its cost and its hours.", "Ask an accountant before you sell to another state."],
     sections: [
       {
         heading: "Keep the money separate",
@@ -697,6 +706,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "Prints, classes, murals, live sketching, licensing, exhibitions and scholarships: what each needs and when to add it.",
     topic: "Art business",
     minutes: 4,
+    short: ["Add a second income after 15 to 20 orders.", "Classes are often the steadiest.", "Try one at a time, for three months."],
     sections: [
       {
         heading: "Why one income isn't enough",
@@ -779,6 +789,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "Free work, endless changes, late payment, an unhappy client, no orders at all: what to say, and how to stay well.",
     topic: "Art business",
     minutes: 4,
+    short: ["Decide your rule about free work now.", "Tell people early when you're late.", "The art stays with you until it's paid for."],
     sections: [
       {
         heading: "“Can you do it for free?”",
@@ -846,6 +857,7 @@ export const BUSINESS_GUIDES: Guide[] = [
     summary: "Twelve weeks, a few clear tasks each, from no portfolio to paid work. Tick them off here as you go.",
     topic: "Art business",
     minutes: 3,
+    short: ["A few clear tasks for each two weeks.", "Tick them off here.", "Short of time? Take two weeks more for each step."],
     sections: [
       {
         heading: "The plan",
@@ -875,7 +887,7 @@ export const BUSINESS_GUIDES: Guide[] = [
       },
     ],
     practice: [
-      { label: "Start at chapter one", href: "/learn/art-business-start" },
+      { label: "Lessons from working artists", href: "/learn/artists-first-sale" },
       { label: "Keep a drawing journal", href: "/journal" },
     ],
   },

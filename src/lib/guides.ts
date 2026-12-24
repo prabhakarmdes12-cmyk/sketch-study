@@ -1,3 +1,4 @@
+import { LESSON_GUIDES } from "./artist-lessons";
 import { BUSINESS_GUIDES } from "./business-guides";
 
 export type DiagramKey =
@@ -16,13 +17,15 @@ export type DiagramKey =
 
 export type GuideSection = {
   heading: string;
+  /** A working artist's story: only what the linked source says. */
+  artist?: { name: string; who: string; did: string; learn: string; source: string; href: string };
   body?: string[];
   steps?: string[];
   bullets?: string[];
   table?: { head: string[]; rows: string[][] };
   /** Text to copy and fill in: messages, an agreement, a bill. */
   scripts?: { label: string; text: string }[];
-  tool?: "price" | "plan";
+  tool?: "price" | "plan" | "week";
   tip?: string;
   diagram?: DiagramKey;
 };
@@ -31,8 +34,10 @@ export type Guide = {
   slug: string;
   title: string;
   summary: string;
-  topic: "Face" | "Figure" | "Light & value" | "Pencil" | "Watercolor" | "Details" | "Art business";
+  topic: "Face" | "Figure" | "Light & value" | "Pencil" | "Watercolor" | "Details" | "Art business" | "Artist lessons";
   minutes: number;
+  /** The whole guide in three lines. */
+  short?: string[];
   sections: GuideSection[];
   practice: { label: string; href: string }[];
   sources?: { label: string; href: string }[];
@@ -661,8 +666,8 @@ export const DRAWING_GUIDES: Guide[] = [
   },
 ];
 
-/** Every guide: drawing first, then "Earn from your art". */
-export const GUIDES: Guide[] = [...DRAWING_GUIDES, ...BUSINESS_GUIDES];
+/** Every guide: drawing first, then "Earn from your art" and its lessons from artists. */
+export const GUIDES: Guide[] = [...DRAWING_GUIDES, ...BUSINESS_GUIDES, ...LESSON_GUIDES];
 
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);

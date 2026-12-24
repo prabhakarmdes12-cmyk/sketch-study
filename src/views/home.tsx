@@ -317,7 +317,7 @@ export async function HomeView(store: Store) {
         <Link href={BUSINESS_PATH} className="card group mt-4 flex flex-wrap items-center justify-between gap-3 p-6 transition hover:-translate-y-0.5">
           <span>
             <span className="block font-display text-xl group-hover:text-brand-ink">Earn from your art</span>
-            <span className="mt-1 block text-sm text-muted">Twelve chapters for new artists: price, clients, agreements, packing and a 90-day plan.</span>
+            <span className="mt-1 block text-sm text-muted">For new artists: price, clients, agreements and a 90-day plan, with lessons from artists who did it.</span>
           </span>
           <span className="text-sm font-semibold text-brand-ink">Open the guide →</span>
         </Link>
