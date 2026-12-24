@@ -6,26 +6,31 @@ const CACHE_LIMIT = 4;
 
 const cache = new Map<string, Promise<ImageData>>();
 
-async function decode(src: string, size: number): Promise<ImageData> {
+async function decode(src: string, size: number, enlarge: boolean): Promise<ImageData> {
   const img = new window.Image();
   img.src = src;
   await img.decode();
-  const scale = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
+  const fit = size / Math.max(img.naturalWidth, img.naturalHeight);
+  const scale = enlarge ? fit : Math.min(1, fit);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
   canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("Canvas unavailable");
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-/** Downscaled pixels of a same-origin image, decoded once and shared by every tool. */
-export function getPixels(src: string, size = ANALYSIS_SIZE): Promise<ImageData> {
-  const key = `${size}:${src}`;
+/**
+ * Downscaled pixels of a same-origin image, decoded once and shared by every tool.
+ * `enlarge` also brings small pictures up to size, so brush marks are always the same width.
+ */
+export function getPixels(src: string, size = ANALYSIS_SIZE, enlarge = false): Promise<ImageData> {
+  const key = `${size}:${enlarge}:${src}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const pending = decode(src, size);
+  const pending = decode(src, size, enlarge);
   cache.set(key, pending);
   pending.catch(() => cache.delete(key));
   if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value as string);

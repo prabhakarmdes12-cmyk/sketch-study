@@ -5,6 +5,7 @@ import { Boxes, Brush, ChevronLeft, ChevronRight, Contrast, Droplets, FlipHorizo
 import { CLASS_PHASES, DEFAULT_VIEWER_PRESET, GRID_KINDS, PAPERS, formatClock, intervalLabel, labelFor, type ClassPhase, type RefLite, type Segment, type ViewerPreset } from "@/lib/taxonomy";
 import { GridOverlay, PosterizeDefs, beep } from "../client-bits";
 import { MediaFilterDefs } from "../filters";
+import { mediaView } from "@/lib/media-view";
 import { startingHead } from "@/lib/head-fit";
 import { HeadGuide, defaultGuideBox } from "./HeadGuide";
 import { ReferenceImage } from "./ReferenceImage";
@@ -65,6 +66,7 @@ export default function PracticePlayer({
   const [shift, setShift] = useState(start.shift);
   const [blur, setBlur] = useState(start.blur);
   const [media, setMedia] = useState(start.media);
+  const painted = mediaView(media, start.wash, start.coal, start.stage);
   const [guide, setGuide] = useState(start.guide);
   const [planes, setPlanes] = useState(start.planes);
   const [guideBox, setGuideBox] = useState(start.guideBox);
@@ -230,7 +232,7 @@ export default function PracticePlayer({
   }, []);
 
   const filter =
-    [levels ? "url(#gw-practice-values)" : gray ? "grayscale(1)" : "", media === "charcoal" ? "url(#gw-charcoal)" : "", blur ? `blur(${blur}px)` : ""].filter(Boolean).join(" ") || undefined;
+    [levels ? "url(#gw-practice-values)" : gray ? "grayscale(1)" : "", blur ? `blur(${blur}px)` : ""].filter(Boolean).join(" ") || undefined;
   const ctl = (on: boolean) =>
     `inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium transition pointer-coarse:min-h-11 ${on ? "bg-white text-stage" : "bg-white/10 text-white/85 hover:bg-white/20"}`;
   const select = "max-w-32 shrink-0 rounded-lg border border-white/10 bg-stage-2 px-2 py-1.5 text-xs text-white pointer-coarse:min-h-11";
@@ -334,10 +336,10 @@ export default function PracticePlayer({
           >
             {landscape ? "Landscape" : "Portrait"}
           </button>
-          <button type="button" className={ctl(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="Charcoal simulation">
+          <button type="button" className={ctl(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="See it as a charcoal drawing">
             <Brush className="h-3.5 w-3.5" /> Charcoal
           </button>
-          <button type="button" className={ctl(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="Watercolor simulation">
+          <button type="button" className={ctl(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
             <Paintbrush className="h-3.5 w-3.5" /> Wash
           </button>
           <button
@@ -378,7 +380,7 @@ export default function PracticePlayer({
               width={geometry.imageW}
               height={geometry.imageH}
               filter={filter}
-              wash={media === "watercolor" ? (start.wash ?? "balanced") : undefined}
+              painted={painted}
               x={view.x * viewportW}
               y={view.y * viewportH}
               zoom={view.zoom}

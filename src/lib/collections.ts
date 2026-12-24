@@ -2,6 +2,7 @@
 export const COLLECTIONS: [string, string][] = [
   ["Art director's picks", "art-director"],
   ["Stars & models in India", "india-portrait"],
+  ["Rare light & poses", "light-and-pose"],
   ["Painterly light", "painterly-light"],
   ["Bold colour", "bold-colour"],
   ["Faces of every age", "every-age"],

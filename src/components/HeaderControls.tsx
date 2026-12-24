@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { Moon, Plus, Sun, Volume2, VolumeX } from "lucide-react";
+import { LanguageLink } from "@/components/Language";
+import MobileMenu from "@/components/MobileMenu";
 import { feedbackOn, setFeedback, tick } from "@/lib/feedback";
+import { pathLang, WORDS, type Words } from "@/lib/i18n";
 
 const CHANGED = "gw-settings";
 const subscribe = (cb: () => void) => {
@@ -22,7 +25,7 @@ const isDark = () => {
 };
 
 /** Theme and sound switches. The theme follows the device until someone picks one. */
-export function SettingsButtons() {
+function SettingsButtons({ t }: { t: Words }) {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
   const sound = useSyncExternalStore(subscribe, feedbackOn, () => true);
 
@@ -41,8 +44,8 @@ export function SettingsButtons() {
       <button
         type="button"
         className="btn-ghost w-10 px-0 pointer-coarse:w-11"
-        aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-        title={dark ? "Switch to light theme" : "Switch to dark theme"}
+        aria-label={dark ? t.light : t.dark}
+        title={dark ? t.light : t.dark}
         onClick={() => {
           const next = dark ? "light" : "dark";
           document.documentElement.dataset.theme = next;
@@ -60,8 +63,8 @@ export function SettingsButtons() {
         type="button"
         className="btn-ghost w-10 px-0 pointer-coarse:w-11"
         aria-pressed={sound}
-        aria-label="Interface sounds"
-        title={sound ? "Turn interface sounds off" : "Turn interface sounds on"}
+        aria-label={t.sounds}
+        title={sound ? t.soundsOff : t.soundsOn}
         onClick={() => {
           setFeedback(!sound);
           tick();
@@ -74,14 +77,38 @@ export function SettingsButtons() {
   );
 }
 
-export function NavLinks({ items }: { items: { href: string; label: string }[] }) {
+export function SkipLink() {
+  const lang = pathLang(usePathname());
+  return (
+    <a href="#main" lang={lang} className="btn-primary fixed start-4 top-3 z-[60] -translate-y-20 focus:translate-y-0">
+      {WORDS[lang].skip}
+    </a>
+  );
+}
+
+/** Navigation, language, theme and sound. `hindi` lists the addresses that have a Hindi version. */
+export function HeaderControls({ hindi }: { hindi: string[] }) {
   const pathname = usePathname();
-  return items.map((n) => {
-    const here = pathname.startsWith(n.href);
-    return (
-      <Link key={n.href} href={n.href} aria-current={here ? "page" : undefined} className={`btn-ghost ${here ? "bg-brand/10 text-brand-ink hover:text-brand-ink" : ""}`}>
-        {n.label}
+  const lang = pathLang(pathname);
+  const t = WORDS[lang];
+  const items = Object.entries(t.nav).map(([href, label]) => ({ href, label, here: pathname.startsWith(href) }));
+  return (
+    <div lang={lang} className="flex items-center gap-1">
+      <nav aria-label={t.main} className="hidden items-center xl:flex">
+        {items.map((n) => (
+          <Link key={n.href} href={n.href} aria-current={n.here ? "page" : undefined} className={`btn-ghost px-2 whitespace-nowrap ${n.here ? "bg-brand/10 text-brand-ink hover:text-brand-ink" : ""}`}>
+            {n.label}
+          </Link>
+        ))}
+      </nav>
+      <LanguageLink hindi={hindi} className="btn-ghost hidden sm:inline-flex" />
+      <SettingsButtons t={t} />
+      <Link href="/upload" className="btn-primary ms-2 hidden px-3.5 whitespace-nowrap xl:inline-flex">
+        <Plus className="h-4 w-4" /> {t.addReference}
       </Link>
-    );
-  });
+      <MobileMenu items={items} words={t}>
+        <LanguageLink hindi={hindi} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-ink hover:bg-fg/5 sm:hidden" />
+      </MobileMenu>
+    </div>
+  );
 }

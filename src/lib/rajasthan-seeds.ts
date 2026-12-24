@@ -182,6 +182,13 @@ const portraits: StudyDraft[] = [
     landmarks: ["Face and hands make a triangle, and each puppet hangs below a hand", "The puppets are about as tall as his torso", "The white sleeves are the lightest shapes on the dark ground"],
   },
   {
+    ...muse("chanda"), title: "Chanda: Painting the King's Face", featured: true, who: ["woman", "young-adult"], category: "figure",
+    description: "A Kathputli Bhatt puppet maker steadies a wooden king in one hand and paints his face with the other.",
+    view: ["half-body", "three-quarter", "window", "intermediate"], tags: ["kathputli", "bhatt", "puppets", "painting", "brush", "hands", "odhni", "bangles", "nose-pin", "looking-down", "working-life", "blue-background", "red-and-yellow", "bold-colour"],
+    focus: "Her eyes, the brush and the puppet's face make one line. Draw that line first and hang everything else round it.",
+    landmarks: ["Her head tips towards the puppet's head", "The painting arm bends sharply at the elbow", "The blue wall is the only large cool shape"],
+  },
+  {
     ...muse("nathu"), title: "Nathu: Ninety-Two Winters", featured: true, who: ["man", "senior"],
     description: "A very old Jogi in an ochre turban rests his hand on his stick and looks straight at us.",
     view: ["head-shoulders", "front", "window", "advanced"], tags: ["jogi", "nath", "very-old", "wrinkles", "white-beard", "turban", "earrings", "prayer-beads", "hands", "direct-gaze", "ochre", "calm"],

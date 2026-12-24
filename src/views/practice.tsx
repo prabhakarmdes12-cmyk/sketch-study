@@ -17,6 +17,8 @@ import {
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 import { WASH_STYLES } from "@/lib/watercolor";
+import { CHARCOAL_STYLES } from "@/lib/charcoal";
+import { PAINT_STAGES } from "@/lib/paint-kit";
 
 export async function PracticeView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
@@ -56,6 +58,8 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
       blur: num("blur", 0, 0, 16),
       media,
       wash: WASH_STYLES.find((w) => w.value === get("wash"))?.value ?? "balanced",
+      coal: CHARCOAL_STYLES.find((c) => c.value === get("coal"))?.value ?? "soft",
+      stage: PAINT_STAGES.find((s) => String(s) === get("stage")) ?? 4,
       gridKind,
       gridDark: get("gridDark") === "1",
       paperId,

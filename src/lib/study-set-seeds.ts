@@ -1,5 +1,6 @@
 import dims from "./ref-dims.json";
 import { pickedFigures, pickedHands, pickedPlaces } from "./art-director-seeds";
+import { lightAndPose } from "./light-seeds";
 import { everyAge, muses } from "./muse-seeds";
 import { rajasthan } from "./rajasthan-seeds";
 import { tribes } from "./tribe-seeds";
@@ -342,6 +343,7 @@ export function makeStudySetReferences() {
     { drafts: pickedPlaces, tag: "background", category: "setting" },
     { drafts: muses, tag: "muse", category: "face" },
     { drafts: everyAge, tag: "every-age", category: "face" },
+    { drafts: lightAndPose, tag: "light-and-pose", category: "face" },
     { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
     { drafts: tribes, tag: "world-tribes", category: "face" },
   ];
