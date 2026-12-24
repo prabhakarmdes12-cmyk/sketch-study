@@ -5,6 +5,7 @@ export const COLLECTIONS: [string, string][] = [
   ["Rare light & poses", "light-and-pose"],
   ["Vesna: one model, many poses", "vesna"],
   ["Juno: modern art poses", "juno"],
+  ["Elodie: lace, satin and light", "elodie"],
   ["Painterly light", "painterly-light"],
   ["Bold colour", "bold-colour"],
   ["Faces of every age", "every-age"],
