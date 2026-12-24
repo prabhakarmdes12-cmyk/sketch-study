@@ -2,7 +2,7 @@ import { userMessage } from "@/lib/user-error";
 import { saveUpload } from "@/lib/browser-response";
 import { parseDataUrl } from "@/lib/data";
 import { downloadPerchanceUrl, prepareStudyImage } from "@/lib/image-import";
-import { AGE_GROUPS, ANGLES, CATEGORIES, GENDERS, LIGHTINGS, SHOTS, defaultNotes, isOption } from "@/lib/taxonomy";
+import { ADULT_AGES, ANGLES, CATEGORIES, GENDERS, LIGHTINGS, SHOTS, defaultNotes, isOption } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       angle: pick(ANGLES, body.angle, "three-quarter"),
       lighting,
       gender: sitter ? pick(GENDERS, body.gender, "woman") : "none",
-      ageGroup: sitter ? pick(AGE_GROUPS, body.ageGroup, "adult") : "none",
+      ageGroup: sitter ? pick(ADULT_AGES, body.ageGroup, "adult") : "none",
       difficulty: "intermediate",
       mediums: ["pencil", "watercolor"],
       tags: [provider, "generated-ai", "user-created"],

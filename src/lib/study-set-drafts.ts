@@ -13,8 +13,8 @@ export type StudyDraft = {
     "rembrandt" | "split" | "window" | "hard-sun" | "golden-hour" | "soft-studio" | "dramatic" | "warm-ambient",
     "beginner" | "intermediate" | "advanced",
   ];
-  /** Leave out for places and mixed pairs. "none" where the picture doesn't show it. */
-  who?: ["man" | "woman" | "none", "young-adult" | "adult" | "senior"];
+  /** Leave out for places and mixed pairs. "none" for children, and where the picture doesn't show it. */
+  who?: ["man" | "woman" | "none", "child" | "young-adult" | "adult" | "senior"];
   category?: "figure";
   /** Black and white, so pencil only. */
   mono?: boolean;

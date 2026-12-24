@@ -79,6 +79,7 @@ export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
           (!f.shot || r.shot === f.shot) &&
           (!f.difficulty || r.difficulty === f.difficulty) &&
           (!f.gender || r.gender === f.gender) &&
+          (!f.ageGroup || r.ageGroup === f.ageGroup) &&
           (!f.medium || r.mediums.includes(f.medium)) &&
           (!f.favorites || favs.has(r.id)) &&
           (!q || [r.title, r.description, r.tags.join(" ")].some((t) => t.toLowerCase().includes(q))),

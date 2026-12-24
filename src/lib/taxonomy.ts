@@ -61,10 +61,14 @@ export const GENDERS: Option[] = [
 ];
 
 export const AGE_GROUPS: Option[] = [
+  { value: "child", label: "Child or teen" },
   { value: "young-adult", label: "Young adult" },
   { value: "adult", label: "Adult" },
   { value: "senior", label: "Senior" },
 ];
+
+/** The picture generators make adults only. */
+export const ADULT_AGES: Option[] = AGE_GROUPS.filter((a) => a.value !== "child");
 
 export const SOURCE_TYPES: Option[] = [
   { value: "own-photo", label: "My photograph", description: "A photo you took and can share." },

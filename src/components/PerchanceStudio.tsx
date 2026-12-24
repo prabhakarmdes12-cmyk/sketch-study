@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, CircleAlert, ClipboardCopy, ExternalLink, ImagePlus, Loader2, RefreshCw, Save, Sparkles, X } from "lucide-react";
 import { AVOID, LOOKS, blockedWord, buildPrompt, withSafety, type PromptChoices } from "@/lib/image-prompt";
 import { generatePerchanceImage, type GeneratedImage, type Resolution } from "@/lib/perchance-client";
-import { AGE_GROUPS, ANGLES, CATEGORIES, LIGHTINGS, SHOTS, type Option } from "@/lib/taxonomy";
+import { ADULT_AGES, ANGLES, CATEGORIES, LIGHTINGS, SHOTS, type Option } from "@/lib/taxonomy";
 import { saveRequest } from "@/lib/browser-store";
 import { fileToJpeg } from "./client-bits";
 
@@ -278,7 +278,7 @@ export default function PerchanceStudio({ shared }: { shared: boolean }) {
               <Pick label="Framing" value={choices.shot} options={SHOTS} onChange={(shot) => choose({ shot })} />
               <Pick label="Angle" value={choices.angle} options={ANGLES} onChange={(angle) => choose({ angle })} />
               <Pick label="Sitter" value={choices.gender} options={[{ value: "woman", label: "Woman" }, { value: "man", label: "Man" }]} onChange={(gender) => choose({ gender })} />
-              <Pick label="Age" value={choices.ageGroup} options={AGE_GROUPS} onChange={(ageGroup) => choose({ ageGroup })} />
+              <Pick label="Age" value={choices.ageGroup} options={ADULT_AGES} onChange={(ageGroup) => choose({ ageGroup })} />
             </>
           )}
           <Pick label="Look" value={choices.look} options={LOOKS} onChange={(look) => choose({ look })} />

@@ -543,3 +543,70 @@ export const muses: StudyDraft[] = tagged("painterly-light", [
     landmarks: ["The straight arm carries the weight and pushes that shoulder up", "The raised shin crosses in front of the folded leg", "The elbow rests on the knee and the hand hangs loose"],
   },
 ]);
+
+/** Invented faces from early childhood to old age. Children stay out of the "muse" and "painterly-light" sets. */
+export const everyAge: StudyDraft[] = [
+  {
+    ...muse("chiku"), title: "Chiku: The Missing Tooth", who: ["none", "child"],
+    description: "A boy of about five laughs with his whole face, beside an open window with green leaves outside.",
+    view: ["head-shoulders", "front", "window", "intermediate"], tags: ["child", "boy", "india", "laughing", "smile", "teeth", "messy-hair", "yellow-shirt"],
+    focus: "A child's features sit low and close together. Put the eyes below the middle of the head and leave the forehead large.",
+    landmarks: ["The laugh pushes the cheeks up until the eyes are thin curves", "The gap in the teeth is one dark shape, so draw that, not each tooth", "The ears stick out and look large for the face"],
+  },
+  {
+    ...muse("mishti"), title: "Mishti: Watching the Rain", who: ["none", "child"],
+    description: "A girl of about seven, in profile, watches rain run down a window. Red ribbons tie her two plaits.",
+    view: ["head-shoulders", "profile", "window", "beginner"], tags: ["child", "girl", "india", "bengal", "plaits", "ribbons", "rain", "window", "looking-away", "white-shirt"],
+    focus: "A child's profile is one soft curve: round forehead, short nose, small chin. Keep it round and she will stay young.",
+    landmarks: ["The nose is short and turns up a little", "The ear sits well back, far behind the eye", "The red bows are the only strong colour, so paint them last"],
+  },
+  {
+    ...muse("amara"), title: "Amara: Blue Satin, Ochre Wall", who: ["woman", "young-adult"],
+    description: "A woman in a knotted blue satin headscarf lifts her chin and looks at us sideways, against plain ochre.",
+    view: ["head-shoulders", "three-quarter", "window", "intermediate"], tags: ["senegal", "deep-skin", "headscarf", "satin", "gold-earring", "direct-gaze", "chin-up", "plain-background", "warm-and-cool", "painterly-light", "bold-colour"],
+    focus: "On deep skin the highlights shape the face. Map the light on the forehead, cheekbone and nose, then join them with soft tone.",
+    landmarks: ["The chin is lifted, so you see a little under the jaw", "The satin has hard edges between light and dark blue", "The wall is lighter than the face all the way round"],
+  },
+  {
+    ...muse("solene"), title: "Solène: Net Shadow", who: ["woman", "young-adult"],
+    description: "A white net veil blows across a blue sky and throws its pattern over half of a freckled face.",
+    view: ["head-shoulders", "front", "hard-sun", "advanced"], tags: ["france", "freckles", "veil", "net", "blonde", "patterned-light", "cast-shadow", "direct-gaze", "wind", "outdoor", "warm-and-cool", "painterly-light", "bold-colour"],
+    focus: "Shade the whole face first and make it look round. Then add the net lines, bending each one over the cheek and nose.",
+    landmarks: ["The net lines are close together at the edge of the cheek and wider at the front", "The freckles are uneven in size and thickest across the nose", "The veil is clear where it is single and white where it folds"],
+  },
+  {
+    ...muse("mirela"), title: "Mirela: Violet and Old Gold", who: ["woman", "adult"],
+    description: "A woman in plum velvet and violet gauze, in clean profile, lifts her face into a narrow warm light.",
+    view: ["head-shoulders", "profile", "dramatic", "intermediate"], tags: ["romania", "velvet", "gauze", "sheer-fabric", "updo", "aquiline-nose", "earring", "dark-background", "neck", "painterly-light", "bold-colour"],
+    focus: "The light touches only the front of the face. Get that thin, bright outline right and let the hair sink into the dark.",
+    landmarks: ["The nose has a clear bend at the bridge", "The jaw makes one straight line back to the ear", "The bun balances the face on the other side of the neck"],
+  },
+  {
+    ...muse("rehan"), title: "Rehan: Rust Shawl", who: ["man", "adult"],
+    description: "A man with dark curls and a short beard, wrapped in a rust shawl, in old-master light.",
+    view: ["head-shoulders", "three-quarter", "rembrandt", "intermediate"], tags: ["india", "kashmir", "beard", "curly-hair", "shawl", "kurta", "direct-gaze", "dark-background", "painterly-light", "bold-colour"],
+    focus: "Find the small triangle of light on the cheek at the left. Copy its shape exactly and the rest of the lighting falls into place.",
+    landmarks: ["The shadow of the nose joins the shadow of the cheek", "The brows sit close above the eyes", "The beard is one soft dark shape, with single hairs only at its edge"],
+  },
+  {
+    ...muse("sharada"), title: "Sharada: Lotus and Rubies", who: ["woman", "adult"],
+    description: "A woman with greying hair smiles beside a lotus pond, in a hand-painted sari and a ruby necklace.",
+    view: ["half-body", "three-quarter", "window", "intermediate"], tags: ["india", "sari", "bindi", "grey-hair", "smile", "necklace", "jewellery", "lotus", "outdoor", "looking-away", "middle-aged", "painterly-light", "bold-colour"],
+    focus: "Her age is in a few soft places: under the eyes, beside the mouth, along the jaw. Use tone there, not lines.",
+    landmarks: ["The smile makes a full, round cheek", "The necklace follows the curve at the base of the neck", "The sari border is a straight diagonal under the round face"],
+  },
+  {
+    ...muse("tomas"), title: "Tomás: Clay and Slate", who: ["man", "adult"],
+    description: "A potter faces us in his workshop, half in hard daylight and half in shadow, with dry clay on his cheek.",
+    view: ["head-shoulders", "front", "split", "intermediate"], tags: ["portugal", "potter", "craftsman", "grey-beard", "weathered", "direct-gaze", "apron", "dark-background", "painterly-light", "bold-colour"],
+    focus: "Draw the line between light and shadow first. It runs down the forehead, along the nose and through the chin.",
+    landmarks: ["The shadow side keeps one soft light in the eye", "Two short lines between the brows give him his steady look", "The hair starts high, so the forehead is a large plane"],
+  },
+  {
+    ...muse("dolma"), title: "Dolma: Turquoise and Red Wall", who: ["woman", "senior"],
+    description: "An old woman with grey braids and heavy turquoise beads smiles in clear mountain sun.",
+    view: ["head-shoulders", "front", "hard-sun", "advanced"], tags: ["india", "ladakh", "himalaya", "wrinkles", "grey-hair", "braids", "turquoise", "beads", "smile", "direct-gaze", "older-woman", "painterly-light", "bold-colour"],
+    focus: "Every wrinkle follows a form underneath. Draw the skull, cheekbone and jaw first, then let only the main lines wrap round them.",
+    landmarks: ["The cheekbones are the widest part of the face", "Lines fan out from the outer corner of each eye", "Each bead needs one highlight and one dark side"],
+  },
+];

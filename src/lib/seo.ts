@@ -3,7 +3,7 @@ import type { RefRow } from "@/db/schema";
 import { archiveFilters, archiveMaker, archivePage, archiveQuery, describeArchive } from "./archive";
 import { ARCHIVE_KINDS, ARCHIVE_PERIODS, ARCHIVE_REGIONS, MUSEUMS, previewSrc } from "./archive-types";
 import { ARCHIVE_SHORTCUTS, COLLECTIONS } from "./collections";
-import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isAiCredit, isOption, labelFor, type Option } from "./taxonomy";
+import { AGE_GROUPS, ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isAiCredit, isOption, labelFor, type Option } from "./taxonomy";
 
 /**
  * What search engines and link previews read: titles, descriptions, preferred addresses, share
@@ -62,9 +62,13 @@ const LIBRARY_NAMES: Record<string, string> = {
   multi: "Multiple view references",
   woman: "Female drawing references",
   man: "Male drawing references",
+  child: "Children & teens: drawing references",
+  "young-adult": "Young adult drawing references",
+  adult: "Adult drawing references",
+  senior: "Older people: drawing references",
 };
 
-const LIBRARY_FACETS: Record<string, Option[]> = { category: CATEGORIES, angle: ANGLES, lighting: LIGHTINGS, shot: SHOTS, gender: GENDERS, difficulty: DIFFICULTIES, medium: MEDIUMS };
+const LIBRARY_FACETS: Record<string, Option[]> = { category: CATEGORIES, angle: ANGLES, lighting: LIGHTINGS, shot: SHOTS, gender: GENDERS, ageGroup: AGE_GROUPS, difficulty: DIFFICULTIES, medium: MEDIUMS };
 const LIBRARY: Landing = {
   title: "Face, figure & hand drawing references",
   description: "Portrait, figure and hand references sorted by head angle, lighting and difficulty. Open any one with a grid, value filters, head guides and watercolor mixes.",
@@ -133,7 +137,7 @@ export function landingPaths(): string[] {
     ...ARCHIVE_SHORTCUTS.map(([, q]) => `/archive?${archiveQuery(Object.fromEntries(new URLSearchParams(q)))}`),
   ];
   return [
-    ...["category", "angle", "lighting", "gender", "shot"].flatMap((key) => one("/library", key, LIBRARY_FACETS[key])),
+    ...["category", "angle", "lighting", "gender", "ageGroup", "shot"].flatMap((key) => one("/library", key, LIBRARY_FACETS[key])),
     ...COLLECTIONS.map(([, tag]) => `/library?q=${tag}`),
     ...new Set(archive),
   ];

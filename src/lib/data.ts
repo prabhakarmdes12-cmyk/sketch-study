@@ -98,6 +98,7 @@ export type LibraryFilters = {
   difficulty?: string;
   medium?: string;
   gender?: string;
+  ageGroup?: string;
   q?: string;
   favorites?: boolean;
   sort?: string;
@@ -112,6 +113,7 @@ export async function listRefs(f: LibraryFilters = {}): Promise<RefRow[]> {
   if (f.shot) conds.push(eq(refs.shot, f.shot));
   if (f.difficulty) conds.push(eq(refs.difficulty, f.difficulty));
   if (f.gender) conds.push(eq(refs.gender, f.gender));
+  if (f.ageGroup) conds.push(eq(refs.ageGroup, f.ageGroup));
   if (f.medium) conds.push(sql`${refs.mediums} @> ARRAY[${f.medium}]::text[]`);
   // Saved museum works show up among the favorites only; the rest are browsed at /archive.
   conds.push(f.favorites ? sql`${refs.id} IN (SELECT ref_id FROM favorites)` : ne(refs.source, "archive"));

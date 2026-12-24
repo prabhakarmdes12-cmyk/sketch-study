@@ -4,6 +4,7 @@ export const COLLECTIONS: [string, string][] = [
   ["Stars & models in India", "india-portrait"],
   ["Painterly light", "painterly-light"],
   ["Bold colour", "bold-colour"],
+  ["Faces of every age", "every-age"],
   ["My picks", "my-pick"],
   ["Ordinary faces", "ordinary-face"],
   ["One person, several angles", "same-person"],

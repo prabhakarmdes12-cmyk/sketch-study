@@ -5,7 +5,7 @@ import { AiSwitch } from "@/components/AiSwitch";
 import { GalleryChips } from "@/components/GalleryLinks";
 import { EmptyState, PageHeader, RefCard } from "@/components/ui";
 import { hasImageFile } from "@/lib/ref-files";
-import { ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
+import { AGE_GROUPS, ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIUMS, SHOTS, isOption, type Option } from "@/lib/taxonomy";
 import { archiveSize } from "@/lib/archive";
 import { COLLECTIONS } from "@/lib/collections";
 import { libraryLanding } from "@/lib/seo";
@@ -24,6 +24,7 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
     difficulty: valid("difficulty", DIFFICULTIES),
     medium: valid("medium", MEDIUMS),
     gender: valid("gender", GENDERS),
+    ageGroup: valid("ageGroup", AGE_GROUPS),
     q: get("q").slice(0, 60),
     favorites: get("favorites") === "1" ? "1" : "",
     sort: ["newest", "difficulty"].includes(get("sort")) ? get("sort") : "",
