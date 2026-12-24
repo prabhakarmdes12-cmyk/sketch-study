@@ -142,4 +142,11 @@ export const rareAnimals: StudyDraft[] = [
     focus: "A light dress on a dark forest needs no outline. Darken the background up to the cloth and let the edge appear by itself.",
     landmarks: ["The knee is the highest point of the sari, just below the shoulder", "The end of the sari and the monkey's tail hang straight down", "The clasped hands point at the macaque"],
   },
+  {
+    ...scene("vesna-kakapo"), title: "The Kakapo Comes Closer",
+    description: "By lantern light in the ferns she kneels in a cloak of felt leaves and opens her hand to a kakapo. This night parrot of New Zealand cannot fly and is Critically Endangered, but 2026 was its best breeding season on record: 325 birds.",
+    view: ["full-body", "profile", "warm-ambient", "advanced"], tags: ["vesna", "kakapo", "parrot", "bird", "animal", "feathers", "critically-endangered-species", "new-zealand", "forest", "fern", "moss", "night", "lantern", "low-light", "kneeling", "leaning", "cloak", "felt", "leaves", "green", "yellow", "fitted", "braids", "red-hair", "hands", "open-hand", "looking-down", "low-key", "outdoor"],
+    focus: "Almost everything is green, so change its temperature. Yellow-green near the lantern, blue-green in the ferns, and her red hair stays alone.",
+    landmarks: ["Her back and cloak make one big curve that leans to the bird", "The open hand is the center: beak on one side, lantern behind", "Cloak leaves and feathers point the same way, down and back"],
+  },
 ];
