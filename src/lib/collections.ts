@@ -5,6 +5,7 @@ export const COLLECTIONS: [string, string][] = [
   ["Painterly light", "painterly-light"],
   ["Bold colour", "bold-colour"],
   ["Faces of every age", "every-age"],
+  ["Tribes of the world", "world-tribes"],
   ["Rajasthan: nomads & herders", "rajasthan-life"],
   ["My picks", "my-pick"],
   ["Ordinary faces", "ordinary-face"],
