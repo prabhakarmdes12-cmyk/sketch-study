@@ -10637,5 +10637,94 @@
   "#aaa7a7",
   "#8b8b8d",
   "#494c47"
+ ],
+ "muse-juno-collar.jpg": [
+  "#dbdde2",
+  "#c3b0a7",
+  "#7c7a7a",
+  "#706d6b",
+  "#4d4542",
+  "#1f212a",
+  "#080809"
+ ],
+ "muse-juno-fabric.jpg": [
+  "#efefee",
+  "#f4d3bd",
+  "#d7ccc3",
+  "#f1b69e",
+  "#c8b2a8",
+  "#ef8c78"
+ ],
+ "muse-juno-floor.jpg": [
+  "#e6eaea",
+  "#d7b4a7",
+  "#bd7b63",
+  "#9c5c45",
+  "#7e422c",
+  "#454247",
+  "#231f21"
+ ],
+ "muse-juno-glass.jpg": [
+  "#f8f1e3",
+  "#e4e4e0",
+  "#d8d5cd",
+  "#c3beb4",
+  "#947c73",
+  "#4d3c3f",
+  "#370e17"
+ ],
+ "muse-juno-jump.jpg": [
+  "#e3dbea",
+  "#dbd4e2",
+  "#d2cbd9",
+  "#c5bbc9",
+  "#a6969c",
+  "#c15b32",
+  "#222636"
+ ],
+ "muse-juno-silver.jpg": [
+  "#9fd3e0",
+  "#f758f6",
+  "#13aec4",
+  "#894698",
+  "#283b57",
+  "#102132",
+  "#050e17"
+ ],
+ "muse-juno-stool.jpg": [
+  "#ecedeb",
+  "#cfd2cf",
+  "#bbb9af",
+  "#a59f94",
+  "#898073",
+  "#7d4b34",
+  "#201b19"
+ ],
+ "muse-juno-turn.jpg": [
+  "#fdfcf8",
+  "#e4ddcc",
+  "#d9cfbb",
+  "#cfc3ad",
+  "#bbae99",
+  "#70756f",
+  "#093f4b"
+ ],
+ "muse-juno-walk.jpg": [
+  "#f3f2eb",
+  "#ece9e4",
+  "#e7e6e2",
+  "#cbbdb3",
+  "#ada9a9",
+  "#567fa7",
+  "#b33324"
+ ],
+ "muse-vesna-rain.jpg": [
+  "#dddede",
+  "#c2bbbb",
+  "#a9a3a3",
+  "#8e8785",
+  "#746357",
+  "#bd1628",
+  "#372521"
  ]
 }

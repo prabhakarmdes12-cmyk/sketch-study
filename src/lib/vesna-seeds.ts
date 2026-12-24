@@ -137,4 +137,11 @@ export const vesna: StudyDraft[] = [
     focus: "Almost everything is pale, so the braids are the only strong dark. Keep them for last and use them once.",
     landmarks: ["The cloth makes one long line from the shoulder to the ground", "The far bank crosses behind her head and shoulders", "More than half of the picture is empty water and sky"],
   },
+  {
+    ...pose("rain"), title: "Vesna: Red Umbrella", category: "figure",
+    description: "On a wet cobbled street she holds a red umbrella, stretches out her hand to feel the rain and smiles.",
+    view: ["full-body", "front", "soft-studio", "intermediate"], tags: [...HER, "outdoor", "walking", "standing", "rain", "umbrella", "red", "camel", "coat", "street", "wet-ground", "reflection", "smile", "hands", "boots", "mist"],
+    focus: "Paint the street with a lot of water and pale grays first. When it is dry, add the umbrella as the one strong red.",
+    landmarks: ["The umbrella pole stands almost upright beside the face", "The belt divides the coat into a short top and a long skirt", "The red shows again, soft and broken, on the wet stones"],
+  },
 ];

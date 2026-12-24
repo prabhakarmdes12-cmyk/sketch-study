@@ -347,7 +347,7 @@ export function makeStudySetReferences() {
     { drafts: everyAge, tag: "every-age", category: "face" },
     { drafts: lightAndPose, tag: "light-and-pose", category: "face" },
     { drafts: vesna, tag: "vesna", category: "face" },
-    { drafts: juno, tag: "juno", category: "figure" },
+    { drafts: juno, tag: "juno", category: "face" },
     { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
     { drafts: tribes, tag: "world-tribes", category: "face" },
   ];

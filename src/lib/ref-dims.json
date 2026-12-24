@@ -4522,5 +4522,45 @@
  "muse-juno-roof.jpg": [
   1200,
   896
+ ],
+ "muse-juno-collar.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-fabric.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-floor.jpg": [
+  1200,
+  896
+ ],
+ "muse-juno-glass.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-jump.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-silver.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-stool.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-turn.jpg": [
+  896,
+  1200
+ ],
+ "muse-juno-walk.jpg": [
+  896,
+  1200
+ ],
+ "muse-vesna-rain.jpg": [
+  896,
+  1200
  ]
 }
