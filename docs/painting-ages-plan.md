@@ -30,18 +30,18 @@ Up to ten pictures are made in one round.
 | 8 | Consuelo, 72 | Flamenco backbend, shawl open | Black ruffles, ivory shawl | Footlights |
 | 9 | Emil, 15 | Resting after fencing | Many whites | Gray window light |
 
-## Round 2
+## Round 2 (done)
 
 | No. | Who | Pose | Dress | Light |
 |---|---|---|---|---|
 | 10 | Blacksmith, 42, and son, 12 | Hammer raised, boy at the bellows | Leather aprons, linen | Fire from the forge |
 | 11 | Farm girl, 11 | Running with white geese | Blue pinafore, clogs | Bright garden, loose brush |
-| 12 | Reader, 17 | Lying in a hayloft with a book | Linen dress, red kerchief | One beam through boards |
+| 12 | Reader, 17 | Sitting in a hayloft with a book | Linen dress, red kerchief | One beam through boards |
 | 13 | Vesna, 30 | Drawing a long bow | Moss tunic, leather, fitted | Misty forest edge |
-| 14 | Young man, 26 | Standing in wind on a cliff | Long black coat, white collar | Stormy sky |
+| 14 | Young man, 26 | Standing in wind on a sea rock | Long black coat, white collar | Stormy sky |
 | 15 | Idris, 36 | Lifting dripping cloth from a dye pot | Indigo cotton | Hard sun, blue shade |
-| 16 | Market trader, 44 | Hand on hip, basket on the arm | Orange lace, huge head wrap | Bright, flat color |
-| 17 | Suhani, 27 | On a monsoon swing, foot pushing off | Green skirt, long veil | Soft rain light |
+| 16 | Market trader, 44 | Hand on hip, basket on the arm | Orange lace, pink head wrap | Bright, flat color |
+| 17 | Suhani, 27 | Standing on a monsoon swing | Green skirt, long veil | Soft rain light |
 | 18 | Old reader, 80 | Bent over a great book | Red wool robe, glasses | One candle |
 | 19 | Couple, 75 and 78 | Slow dance in the kitchen | Flowered dress, braces | Afternoon window |
 
