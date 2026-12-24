@@ -144,4 +144,11 @@ export const vesna: StudyDraft[] = [
     focus: "Paint the street with a lot of water and pale grays first. When it is dry, add the umbrella as the one strong red.",
     landmarks: ["The umbrella pole stands almost upright beside the face", "The belt divides the coat into a short top and a long skirt", "The red shows again, soft and broken, on the wet stones"],
   },
+  {
+    ...pose("lantern"), title: "Vesna: Lantern at Dusk", category: "figure",
+    description: "On a garden path in blue evening light she holds up a brass lantern and shields its warm glow with her hand.",
+    view: ["full-body", "three-quarter", "dramatic", "advanced"], tags: [...HER, "outdoor", "night", "standing", "lantern", "velvet", "fitted", "boots", "hands", "looking-down", "low-key", "warm-and-cool", "fireflies", "garden"],
+    focus: "Two lights, two colors. Paint a pale orange glow round the lantern first, then bring the deep blues up to it while it is damp.",
+    landmarks: ["The lantern hangs at the height of her chest", "Only the side of the face near the lantern is warm", "The body is one tall dark shape with a clear edge"],
+  },
 ];
