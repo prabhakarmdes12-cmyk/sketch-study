@@ -49,6 +49,10 @@ export type Guide = {
 export const DRAWING_GUIDES: Guide[] = [
   {
     slug: "head-proportions",
+    reading: [
+      { id: "bargue-drawing-course", note: "Copy the Part II heads plate by plate - the same canon this guide teaches, line before shading." },
+      { id: "vanderpoel-human-figure", note: "His head construction gives you the halfway line and the thirds in a few strokes." },
+    ],
     title: "Head Proportions: The Loomis Canon",
     summary: "A simple, memorable unit system for placing every feature: the eyes at half, the face in thirds, the head five eyes wide.",
     topic: "Face",
@@ -108,6 +112,10 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "turning-the-head",
+    reading: [
+      { id: "vanderpoel-human-figure", note: "Planes of the head: what changes on the page when the masses rotate away from you." },
+      { id: "bargue-drawing-course", note: "Three-quarter heads to copy - watch the far eye shorten and the center line wrap." },
+    ],
     title: "Turning the Head: Three-Quarter, Profile & Tilt",
     summary: "How the center line wraps, why the far eye narrows, and how tilt bends every horizontal line.",
     topic: "Face",
@@ -266,7 +274,10 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "gesture",
-    reading: [{ id: "bridgman-constructive-anatomy", note: "Construction and movements: how the masses tilt and counter-tilt in a living pose." }],
+    reading: [
+      { id: "bridgman-constructive-anatomy", note: "Construction and movements: how the masses tilt and counter-tilt in a living pose." },
+      { id: "vanderpoel-human-figure", note: "Proportion and balance to keep at hand while your 30-second gestures stay loose." },
+    ],
     title: "Gesture, Line of Action & Contrapposto",
     summary: "Capture movement and weight in seconds, then build every long drawing on top of it.",
     topic: "Figure",
@@ -319,6 +330,7 @@ export const DRAWING_GUIDES: Guide[] = [
     reading: [
       { id: "cross-light-and-shade", note: "Start with the charcoal chapter: one light, one shadow, and the halftone between." },
       { id: "merrifield-handbook-light-shade", note: "An older, slower walk through tone — useful when your values keep jumping." },
+      { id: "cross-freehand-drawing", note: "Shade put into practice with the pencil you already hold, plus the perspective that sits behind it." },
     ],
     title: "Light, Shadow & Value",
     summary: "Light family vs shadow family, the anatomy of light on form, value scales and edges.",
@@ -464,6 +476,9 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "watercolor-workflow",
+    reading: [
+      { id: "cross-light-and-shade", note: "Chapters on charcoal, pencil and brush - the same light-to-dark structure a wash builds on." },
+    ],
     title: "Watercolor Portrait Workflow",
     summary: "Paper, palette, water-to-pigment ratios and the three-wash method for fresh, luminous faces.",
     topic: "Watercolor",
@@ -514,6 +529,9 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "skin-tones",
+    reading: [
+      { id: "merrifield-handbook-light-shade", note: "An older, slower walk through tone: fix the values first and the skin color follows." },
+    ],
     title: "Mixing Skin Tones in Watercolor",
     summary: "Skin is a colored neutral. Starting mixes for every complexion, warm lights, cool shadows and facial color zones.",
     topic: "Watercolor",
@@ -636,6 +654,9 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "jewelry-hair-fabric",
+    reading: [
+      { id: "cross-freehand-drawing", note: "Controlled free-hand line - the patience that chains and fabric folds ask for." },
+    ],
     title: "Jewelry, Hair & Fabric",
     summary: "Gold, gemstones and pearls; satin, velvet, knit and tulle; and hair drawn as masses, not strands.",
     topic: "Details",

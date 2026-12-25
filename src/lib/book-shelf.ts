@@ -32,7 +32,7 @@ export const BOOK_SHELF: ShelfBook[] = [
     year: "1907",
     identifier: "human-figure-john-vanderpoel",
     why: "The body from its large planes before any detail — the same simplification our guides keep asking you to see.",
-    related: ["figure-proportions", "gesture"],
+    related: ["figure-proportions", "gesture", "head-proportions", "turning-the-head"],
   },
   {
     id: "bargue-drawing-course",
@@ -41,7 +41,7 @@ export const BOOK_SHELF: ShelfBook[] = [
     year: "1868–71",
     identifier: "CharlesBargueDrawingCourse",
     why: "197 plates to copy in order — casts, then masters. The classic way to steady a line.",
-    related: ["pencil-workflow", "features"],
+    related: ["pencil-workflow", "features", "head-proportions", "turning-the-head"],
   },
   {
     id: "bridgman-hundred-hands",
@@ -59,7 +59,7 @@ export const BOOK_SHELF: ShelfBook[] = [
     year: "1904",
     identifier: "freehanddrawingl00cros",
     why: "A teacher's manual on drawing what you see — proportion, tone and perspective in one short course.",
-    related: ["light-and-value", "pencil-workflow"],
+    related: ["light-and-value", "pencil-workflow", "jewelry-hair-fabric"],
   },
   {
     id: "cross-light-and-shade",
@@ -68,7 +68,7 @@ export const BOOK_SHELF: ShelfBook[] = [
     year: "1897",
     identifier: "lightandshadewi01crosgoog",
     why: "Chapters on charcoal, pencil and brush: how light models a form and where the shadow sits.",
-    related: ["light-and-value", "portrait-lighting"],
+    related: ["light-and-value", "portrait-lighting", "watercolor-workflow"],
   },
   {
     id: "merrifield-handbook-light-shade",
@@ -77,7 +77,7 @@ export const BOOK_SHELF: ShelfBook[] = [
     year: "1880",
     identifier: "handbookoflights00merr",
     why: "An 1880 tone manual: laying light and shade over a model drawing, step by step.",
-    related: ["light-and-value"],
+    related: ["light-and-value", "skin-tones"],
   },
 ];
 
