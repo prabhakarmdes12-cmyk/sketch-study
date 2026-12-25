@@ -13069,5 +13069,76 @@
   "#47413f",
   "#353332",
   "#0f0c0a"
+ ],
+ "angle-back-low.jpg": [
+  "#d6cdbf",
+  "#afa394",
+  "#2e2d2d",
+  "#242323",
+  "#1a1a19",
+  "#0c0c0a"
+ ],
+ "angle-profile-chin-down-left.jpg": [
+  "#d1c8ba",
+  "#ab8f78",
+  "#7d624f",
+  "#383737",
+  "#2c2b2a",
+  "#212020",
+  "#13100e"
+ ],
+ "angle-profile-chin-up-left.jpg": [
+  "#d7ccbd",
+  "#b89f8a",
+  "#806554",
+  "#32302f",
+  "#292929",
+  "#212020",
+  "#0b0a08"
+ ],
+ "angle-three-quarter-high-right.jpg": [
+  "#dcd3c4",
+  "#c4b3a0",
+  "#aa8e78",
+  "#765a4a",
+  "#2d2c2c",
+  "#201e1d",
+  "#0e0c0a"
+ ],
+ "angle-three-quarter-level-left.jpg": [
+  "#d2c8ba",
+  "#baa695",
+  "#997a68",
+  "#625044",
+  "#2a2a2b",
+  "#1f1e1f",
+  "#0f0e0e"
+ ],
+ "angle-three-quarter-level-right.jpg": [
+  "#dacebf",
+  "#baa08c",
+  "#856755",
+  "#3b3430",
+  "#292828",
+  "#1f1e1d",
+  "#0c0a09"
+ ],
+ "angle-three-quarter-low-left.jpg": [
+  "#d7cebe",
+  "#baad9a",
+  "#9b836f",
+  "#634e40",
+  "#292523",
+  "#1d1d1c",
+  "#0f0c0a"
+ ],
+ "angle-three-quarter-tilt-shoulder-left.jpg": [
+  "#cbc1b5",
+  "#ac9788",
+  "#786255",
+  "#2f2c2c",
+  "#222223",
+  "#191819",
+  "#0b0b0a"
  ]
 }

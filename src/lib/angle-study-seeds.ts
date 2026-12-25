@@ -202,9 +202,73 @@ const drafts: Draft[] = [
     focus: "From below, the chin and jaw dominate; draw the underside of the jaw first.",
     landmarks: ["The underside of the jaw is the largest shape", "The nostrils show from below", "The collar frames the neck from underneath"],
   },
+  {
+    slug: "angle-back-low", title: "Back, Head Tipped Down",
+    description: "A short-haired woman in a plain cream high-neck top is seen from behind, her head tipped slightly down so the crown and nape show, on a dark charcoal backdrop.",
+    file: "angle-back-low.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "back-view", "chin-down", "nape"],
+    focus: "Tipping the head down shows the top of the skull; the nape is the lower edge of the hair.",
+    landmarks: ["The crown of the head is a clear rounded shape", "The nape meets the collar at one line", "The shoulders stay broad and level"],
+  },
+  {
+    slug: "angle-profile-chin-down-left", title: "Profile, Chin Down, Left",
+    description: "A short-haired woman in a plain cream high-neck top faces left in profile with her head bowed and her eyes lowered, on a dark charcoal backdrop.",
+    file: "angle-profile-chin-down-left.jpg", category: "face", shot: "head-shoulders", angle: "profile", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "profile", "chin-down", "looking-down", "left-facing"],
+    focus: "A bowed head shortens the profile; keep the brow and nose as one line.",
+    landmarks: ["The brow sits forward of the eyes", "The nose and upper lip make a clear angle", "The collar rises to meet the jaw"],
+  },
+  {
+    slug: "angle-profile-chin-up-left", title: "Profile, Chin Up, Left",
+    description: "A short-haired woman in a plain cream high-neck top faces left in profile with her chin lifted and her eyes on the upper distance, on a dark charcoal backdrop.",
+    file: "angle-profile-chin-up-left.jpg", category: "face", shot: "head-shoulders", angle: "profile", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "profile", "chin-up", "looking-up", "left-facing"],
+    focus: "A raised chin lengthens the throat; the underside of the jaw is the key shape.",
+    landmarks: ["The chin is the highest point of the profile", "The jaw line is a clean shape against the backdrop", "The neck lengthens into the collar"],
+  },
+  {
+    slug: "angle-three-quarter-high-right", title: "Three-Quarter, High, Right",
+    description: "A short-haired woman in a plain cream high-neck top turns three-quarter to the right with her chin lifted and her eyes looking up toward the upper left, on a dark charcoal backdrop.",
+    file: "angle-three-quarter-high-right.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "chin-up", "looking-up", "high-angle", "right-turn"],
+    focus: "Turn first, then lift; check the eye line against the turn.",
+    landmarks: ["The eye line rises toward the far side", "The jaw line is clear against the backdrop", "The neck lengthens into the collar"],
+  },
+  {
+    slug: "angle-three-quarter-level-left", title: "Three-Quarter, Level, Left",
+    description: "A short-haired woman in a plain cream high-neck top turns three-quarter to the left with her head level and her eyes forward, on a dark charcoal backdrop.",
+    file: "angle-three-quarter-level-left.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "level", "direct-gaze", "left-turn"],
+    focus: "The level head is the reference: check the eye line before the turn.",
+    landmarks: ["The eye line stays level across the face", "The far cheek narrows into the jaw", "The collar sits level under both shoulders"],
+  },
+  {
+    slug: "angle-three-quarter-level-right", title: "Three-Quarter, Level, Right",
+    description: "A short-haired woman in a plain cream high-neck top turns three-quarter to the right with her head level and her eyes forward, on a dark charcoal backdrop.",
+    file: "angle-three-quarter-level-right.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "level", "direct-gaze", "right-turn"],
+    focus: "Mirror the left level three-quarter to check the symmetry of the skull.",
+    landmarks: ["The eye line stays level across the face", "The far cheek narrows into the jaw", "The collar sits level under both shoulders"],
+  },
+  {
+    slug: "angle-three-quarter-low-left", title: "Three-Quarter, Low, Left",
+    description: "A short-haired woman in a plain cream high-neck top turns three-quarter to the left with her head tipped down and her eyes looking up toward the camera, on a dark charcoal backdrop.",
+    file: "angle-three-quarter-low-left.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "chin-down", "looking-up", "low-angle", "left-turn"],
+    focus: "Tipping down while turning: the eyes must stay on the near side of the nose.",
+    landmarks: ["The brow sits forward of the eyes", "The eyes look up from under the lashes", "The collar hides part of the neck"],
+  },
+  {
+    slug: "angle-three-quarter-tilt-shoulder-left", title: "Three-Quarter, Tilt to Shoulder, Left",
+    description: "A short-haired woman in a plain cream high-neck top turns three-quarter to the left with her head leaning over toward her left shoulder, on a dark charcoal backdrop.",
+    file: "angle-three-quarter-tilt-shoulder-left.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "tilt", "roll", "left-turn"],
+    focus: "The roll and the turn must agree; keep the eye line leaning with the head.",
+    landmarks: ["The eye line slopes toward the leaning shoulder", "The hairline leans with the head", "The collar stays level under both shoulders"],
+  },
 ];
 
-/** The twenty-three angle studies as library rows, credited as AI-generated study models. */
+/** The thirty-one angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
