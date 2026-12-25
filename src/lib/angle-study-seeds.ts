@@ -540,9 +540,81 @@ const drafts: Draft[] = [
     focus: "Warrior two is a T with a bent knee; draw the arms as one straight bar across the shoulders.",
     landmarks: ["The front knee sits over the ankle", "The back leg stays straight", "The arms form one line at shoulder height"],
   },
+  {
+    slug: "div-deep-skin-man", title: "Portrait, Deep Skin, Cream Top",
+    description: "A man with deep brown skin and short cropped hair in a plain cream crew-neck top looks toward the camera, on a dark charcoal backdrop.",
+    file: "div-deep-skin-man.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["diversity", "deep-skin", "short-hair", "cream-top", "studio"],
+    focus: "Deep skin reads through its shadows: find the warm halftones before the darkest value.",
+    landmarks: ["The light falls from the upper left across the forehead", "The cream collar is the lightest shape near the face", "The jaw line stays soft against the backdrop"],
+  },
+  {
+    slug: "div-deep-skin-woman", title: "Portrait, Deep Skin, Charcoal Top",
+    description: "A woman with deep brown skin and short natural curls in a plain charcoal top looks toward the camera, on a dark charcoal backdrop.",
+    file: "div-deep-skin-woman.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "adult",
+    tags: ["diversity", "deep-skin", "natural-hair", "charcoal-top", "studio"],
+    focus: "Curls are a mass of small value shapes; block the big mass first and add curls at the edge.",
+    landmarks: ["The curl mass forms one shape around the head", "The face has a warm mid-value", "The charcoal top sits close in value to the backdrop"],
+  },
+  {
+    slug: "div-east-asian-woman", title: "Portrait, Sleek Black Bob, Charcoal Top",
+    description: "A young woman with light-medium East Asian skin and a sleek black bob in a plain charcoal top looks toward the camera with a neutral expression, on a dark charcoal backdrop.",
+    file: "div-east-asian-woman.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "young-adult",
+    tags: ["diversity", "east-asian", "bob", "charcoal-top", "studio"],
+    focus: "A sleek bob is one clean shape; keep its edge crisp and the hair's value even.",
+    landmarks: ["The bob frames the jaw in one clean line", "The face is the lightest value in the picture", "The dark top and backdrop merge at the shoulder"],
+  },
+  {
+    slug: "div-medium-brown-woman", title: "Portrait, Medium Brown Skin, Cream Turtleneck",
+    description: "A woman in her thirties with medium brown skin and shoulder-length dark hair in a plain cream turtleneck looks toward the camera, on a dark charcoal backdrop.",
+    file: "div-medium-brown-woman.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "adult",
+    tags: ["diversity", "medium-brown", "shoulder-length", "cream-turtleneck", "studio"],
+    focus: "A cream turtleneck makes a strong light shape under the face; keep its folds simple.",
+    landmarks: ["The turtleneck is the brightest shape below the face", "The hair falls in soft waves at the shoulder", "The face has a warm, even mid-value"],
+  },
+  {
+    slug: "div-older-fair-woman", title: "Portrait, Silver Hair, Cream Cardigan",
+    description: "An older woman with fair skin and silver-grey hair pulled back wears a plain cream cardigan over a charcoal top, looking toward the camera with a gentle expression, on a dark charcoal backdrop.",
+    file: "div-older-fair-woman.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "woman", ageGroup: "senior",
+    tags: ["diversity", "older", "silver-hair", "cream-cardigan", "studio"],
+    focus: "Silver hair needs the lightest values in the head; keep the wrinkles soft and the highlights clean.",
+    landmarks: ["The hair pulls back in a soft shape", "The face has fine lines at the eyes and mouth", "The cream cardigan frames the chest in a light shape"],
+  },
+  {
+    slug: "div-older-man", title: "Portrait, White Hair and Beard, Grey Sweater",
+    description: "An older man with light brown skin, white hair and a full grey beard in a plain grey sweater looks toward the camera with a warm expression, on a dark charcoal backdrop.",
+    file: "div-older-man.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "senior",
+    tags: ["diversity", "older", "white-hair", "beard", "grey-sweater", "studio"],
+    focus: "A grey beard is a field of small marks; group them into three value areas before you draw any hair.",
+    landmarks: ["The beard sits in a wide shape under the face", "The forehead lines are soft and shallow", "The sweater texture is a simple knit"],
+  },
+  {
+    slug: "div-older-south-asian-man", title: "Portrait, Salt-and-Pepper Hair, Cream Kurta",
+    description: "A man in his fifties with medium-brown South Asian skin, salt-and-pepper hair and a trimmed beard wears a plain cream high-collared kurta, looking toward the camera with a dignified expression, on a dark charcoal backdrop.",
+    file: "div-older-south-asian-man.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["diversity", "south-asian", "salt-and-pepper", "beard", "cream-kurta", "studio"],
+    focus: "Cream on a dark ground shows every value shift; keep the kurta folds simple and let the face carry the detail.",
+    landmarks: ["The collar stands up around the neck", "The beard is a darker shape than the hair", "The face is warm and lit from the upper left"],
+  },
+  {
+    slug: "div-olive-man", title: "Portrait, Olive Skin, Charcoal Shirt",
+    description: "A man in his forties with olive skin and short greying dark hair wears a plain charcoal shirt buttoned to the collar, looking toward the camera, on a dark charcoal backdrop.",
+    file: "div-olive-man.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["diversity", "olive", "greying-hair", "charcoal-shirt", "studio"],
+    focus: "Olive skin sits between warm and cool; mix a neutral halftone first, then warm it in the lights.",
+    landmarks: ["The shirt collar is a dark line under the chin", "The grey at the temples is a soft lighter shape", "The face is the mid-value of the picture"],
+  },
+  {
+    slug: "div-tan-man", title: "Portrait, Tan Skin, Cream Shirt",
+    description: "A young man with tan skin and short tousled dark hair wears a plain cream shirt open at the collar, looking toward the camera with a relaxed expression, on a dark charcoal backdrop.",
+    file: "div-tan-man.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "young-adult",
+    tags: ["diversity", "tan", "tousled-hair", "cream-shirt", "studio"],
+    focus: "Tan skin is a warm mid-tone; keep the highlights warm and the shadows cool, not grey.",
+    landmarks: ["The hair has a dark value with small lighter tips", "The open collar shows the neck as one shape", "The face has a clean, warm highlight on the cheek"],
+  },
 ];
 
-/** The sixty-five angle studies as library rows, credited as AI-generated study models. */
+/** The seventy-four angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
