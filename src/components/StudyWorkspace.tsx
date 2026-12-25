@@ -824,7 +824,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                   <Paintbrush className="h-3.5 w-3.5" /> Watercolor
                 </button>
                 <button type="button" className={toolBtn(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title="See it as an oil pastel">
-                  <Highlighter className="h-3.5 w-3.5" /> Pastel
+                  <Highlighter className="h-3.5 w-3.5" /> Oil pastel
                 </button>
                 <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title="Eyedropper (P)">
                   <Pipette className="h-3.5 w-3.5" /> Eyedropper

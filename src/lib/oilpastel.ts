@@ -98,7 +98,7 @@ export function drawOilPastel(data: Uint8ClampedArray, w: number, h: number, sty
       const d = dark[i];
       // How hard the stick is pressed: little in the lights, firmly in the darks.
       let reach: number;
-      if (stage === 1) reach = 0.36 + 0.16 * d;
+      if (stage === 1) reach = 0.26 + 0.14 * d;
       else if (stage === 2) reach = 0.5 + 0.3 * d;
       else if (stage === 3) reach = 0.66 + 0.24 * d;
       else reach = 0.78 + 0.22 * d - 0.3 * smooth(0.7, 1, 1 - d);

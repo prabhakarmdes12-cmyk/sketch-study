@@ -6,6 +6,9 @@ import { CLASS_PHASES, DEFAULT_VIEWER_PRESET, GRID_KINDS, PAPERS, formatClock, i
 import { GridOverlay, PosterizeDefs, beep } from "../client-bits";
 import { MediaFilterDefs } from "../filters";
 import { mediaView } from "@/lib/media-view";
+import { CHARCOAL_STYLES, type CharcoalStyle } from "@/lib/charcoal";
+import { OIL_PASTEL_STYLES, type OilPastelStyle } from "@/lib/oilpastel";
+import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
 import type { Pt } from "@/lib/align";
 import { startingHead, type HeadFit } from "@/lib/head-fit";
 import { GuideSliders } from "./GuideSliders";
@@ -69,7 +72,11 @@ export default function PracticePlayer({
   const [shift, setShift] = useState(start.shift);
   const [blur, setBlur] = useState(start.blur);
   const [media, setMedia] = useState(start.media);
-  const painted = mediaView(media, start.wash, start.coal, start.pastel, start.stage, start.tune);
+  // The styles can be changed during the session, so they live in state rather than in the preset.
+  const [wash, setWash] = useState<WashStyle>(start.wash);
+  const [coal, setCoal] = useState<CharcoalStyle>(start.coal);
+  const [pastel, setPastel] = useState<OilPastelStyle>(start.pastel);
+  const painted = mediaView(media, wash, coal, pastel, start.stage, start.tune);
   const [guide, setGuide] = useState(start.guide);
   const [planes, setPlanes] = useState(start.planes);
   /** Guides moved by hand, or placed on the study page, for each picture. The others start where the head is. */
@@ -392,11 +399,34 @@ export default function PracticePlayer({
             <Brush className="h-3.5 w-3.5" /> Charcoal
           </button>
           <button type="button" className={ctl(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
-            <Paintbrush className="h-3.5 w-3.5" /> Wash
+            <Paintbrush className="h-3.5 w-3.5" /> Watercolor
           </button>
           <button type="button" className={ctl(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title="See it as an oil pastel">
-            <Highlighter className="h-3.5 w-3.5" /> Pastel
+            <Highlighter className="h-3.5 w-3.5" /> Oil pastel
           </button>
+          {media !== "none" && (
+            <div role="group" aria-label={`${media === "charcoal" ? "Charcoal" : media === "watercolor" ? "Watercolor" : "Oil pastel"} style`} className="flex items-center gap-1.5">
+              {(media === "charcoal" ? CHARCOAL_STYLES : media === "watercolor" ? WASH_STYLES : OIL_PASTEL_STYLES).map((o) => {
+                const on = media === "charcoal" ? coal === o.value : media === "watercolor" ? wash === o.value : pastel === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    className={ctl(on)}
+                    aria-pressed={on}
+                    title={o.hint}
+                    onClick={() => {
+                      if (media === "charcoal") setCoal(o.value as CharcoalStyle);
+                      else if (media === "watercolor") setWash(o.value as WashStyle);
+                      else setPastel(o.value as OilPastelStyle);
+                    }}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <button
             type="button"
             className={ctl(false)}
