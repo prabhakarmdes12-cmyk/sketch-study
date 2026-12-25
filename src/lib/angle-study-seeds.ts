@@ -138,9 +138,73 @@ const drafts: Draft[] = [
     focus: "Full length is a column with a tilt: find the centre line first, then let the hip and shoulder counter-turn.",
     landmarks: ["The shoulders and hips tilt in opposite directions", "The arm at the hip makes a closed triangle with the waist", "The knit hem falls below the knee in one clean line"],
   },
+  {
+    slug: "angle-front-chin-down", title: "Front, Chin Down",
+    description: "A short-haired woman in a cream ribbed high-neck top faces the camera with her chin tucked, eyes looking up from under the brow, on a dark grey backdrop.",
+    file: "angle-front-chin-down.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "front", "chin-down", "looking-up", "tuck"],
+    focus: "Tucking the chin pulls the brow forward; the eyes sit under a heavier shadow.",
+    landmarks: ["The top of the head is closer to the camera than the chin", "The eyes sit lower than the centre line", "The neck shortens and the collar rises to meet the jaw"],
+  },
+  {
+    slug: "angle-front-chin-up", title: "Front, Chin Up",
+    description: "A short-haired woman in a cream ribbed high-neck top faces the camera with her chin lifted slightly, eyes forward, on a dark grey backdrop.",
+    file: "angle-front-chin-up.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "front", "chin-up", "lift"],
+    focus: "A slight lift shows the underside of the jaw without any other turn.",
+    landmarks: ["The jaw line is visible under the chin", "The eyes sit above the middle of the head", "The neck lengthens above the collar"],
+  },
+  {
+    slug: "angle-head-tilt-shoulder", title: "Head Tilt to Shoulder",
+    description: "A short-haired woman in a cream ribbed top faces the camera with her head leaning over toward one shoulder, a calm expression, on a dark grey backdrop.",
+    file: "angle-head-tilt-shoulder.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "front", "tilt", "roll", "lean"],
+    focus: "A roll tilts the whole head; keep the centre line leaning in the same direction as the head.",
+    landmarks: ["The eye line slopes toward the leaning shoulder", "The hairline leans with the head", "The collar stays level under both shoulders"],
+  },
+  {
+    slug: "angle-three-quarter-back-left", title: "Three-Quarter Back, Left",
+    description: "A short-haired woman in a cream ribbed top is turned away from the camera toward the left edge, the back of the head and the side of the face visible, on a dark grey backdrop.",
+    file: "angle-three-quarter-back-left.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "back-view", "three-quarter", "turn-away"],
+    focus: "The ear sits behind the middle of the head; the back of the skull shows as a large shape.",
+    landmarks: ["The ear sits on the back half of the head", "The back of the neck shows above the collar", "The jaw turns away from the camera"],
+  },
+  {
+    slug: "angle-three-quarter-back-right", title: "Three-Quarter Back, Right",
+    description: "A short-haired woman in a cream ribbed top is turned away from the camera toward the right edge, the back of the head and the side of the face visible, on a dark grey backdrop.",
+    file: "angle-three-quarter-back-right.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "back-view", "three-quarter", "turn-away"],
+    focus: "Mirror the left back view to check the symmetry of the skull.",
+    landmarks: ["The ear sits on the back half of the head", "The back of the neck shows above the collar", "The shoulders stay broad and level"],
+  },
+  {
+    slug: "angle-three-quarter-high-left", title: "Three-Quarter, High, Left",
+    description: "A short-haired woman in a cream ribbed top turns three-quarter to the left, her chin lifted and her eyes looking up toward the upper right, on a dark grey backdrop.",
+    file: "angle-three-quarter-high-left.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "chin-up", "looking-up", "high-angle"],
+    focus: "Two movements at once: turn first, then lift. Check the eye line against the turn.",
+    landmarks: ["The eye line rises toward the far side", "The jaw line is clear against the backdrop", "The neck lengthens into the collar"],
+  },
+  {
+    slug: "angle-three-quarter-low-right", title: "Three-Quarter, Low, Right",
+    description: "A short-haired woman in a cream ribbed top turns three-quarter to the right with her head tipped down and her eyes looking up toward the camera, on a dark grey backdrop.",
+    file: "angle-three-quarter-low-right.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "three-quarter", "chin-down", "looking-up", "low-angle"],
+    focus: "Tipping down while turning: the eyes must stay on the near side of the nose.",
+    landmarks: ["The brow sits forward of the eyes", "The eyes look up from under the lashes", "The collar hides part of the neck"],
+  },
+  {
+    slug: "angle-worms-eye-front", title: "Worm's-Eye, Front",
+    description: "A short-haired woman in a cream ribbed high-neck top is photographed from low below, her face tilted sharply up toward the camera, the underside of the jaw visible, on a dark grey backdrop.",
+    file: "angle-worms-eye-front.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "advanced",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "front", "worms-eye", "low-angle", "underside"],
+    focus: "From below, the chin and jaw dominate; draw the underside of the jaw first.",
+    landmarks: ["The underside of the jaw is the largest shape", "The nostrils show from below", "The collar frames the neck from underneath"],
+  },
 ];
 
-/** The fourteen angle studies as library rows, credited as AI-generated study models. */
+/** The twenty-three angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
