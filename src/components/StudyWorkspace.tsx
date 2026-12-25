@@ -16,6 +16,7 @@ import {
   Droplets,
   FlipHorizontal2,
   Grid3x3,
+  Highlighter,
   ImagePlus,
   Keyboard,
   Layers,
@@ -819,6 +820,9 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                 <button type="button" className={toolBtn(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
                   <Paintbrush className="h-3.5 w-3.5" /> Watercolor
                 </button>
+                <button type="button" className={toolBtn(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title="See it as an oil pastel">
+                  <Highlighter className="h-3.5 w-3.5" /> Pastel
+                </button>
                 <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title="Eyedropper (P)">
                   <Pipette className="h-3.5 w-3.5" /> Eyedropper
                 </button>
@@ -891,24 +895,29 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                       { value: "none", label: "Photo" },
                       { value: "charcoal", label: "Charcoal" },
                       { value: "watercolor", label: "Watercolor" },
+                      { value: "oilpastel", label: "Oil pastel" },
                     ]}
                   />
                   {painted && (
                     <div className="mt-3 space-y-3">
-                      <div>
-                        {media === "charcoal" ? (
-                          <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} />
-                        ) : (
-                          <div role="group" aria-label="Watercolor style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                            {WASH_STYLES.map((o) => (
-                              <button key={o.value} type="button" className={`${toolBtn(wash === o.value)} w-full justify-center`} aria-pressed={wash === o.value} onClick={() => setWash(o.value)}>
-                                {o.label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        <p className="mt-1.5 text-xs text-muted">{(media === "charcoal" ? CHARCOAL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.</p>
-                      </div>
+                      {painted.medium === "oilpastel" ? (
+                        <p className="text-sm text-muted">A single wax-pastel filter over the photo — no styles or steps yet; the painter comes next.</p>
+                      ) : (
+                        <div>
+                          {media === "charcoal" ? (
+                            <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} />
+                          ) : (
+                            <div role="group" aria-label="Watercolor style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                              {WASH_STYLES.map((o) => (
+                                <button key={o.value} type="button" className={`${toolBtn(wash === o.value)} w-full justify-center`} aria-pressed={wash === o.value} onClick={() => setWash(o.value)}>
+                                  {o.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          <p className="mt-1.5 text-xs text-muted">{(media === "charcoal" ? CHARCOAL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.</p>
+                        </div>
+                      )}
                       {/* Below the large layout the picture scrolls away, so a small copy stays in sight of the sliders. */}
                       <div className="sticky top-16 z-10 -mx-1 flex justify-center rounded-xl bg-stage p-2 lg:hidden" aria-hidden>
                         <div className="relative h-44 max-w-full overflow-hidden" style={{ aspectRatio: `${geometry.imageW} / ${geometry.imageH}` }}>
@@ -916,22 +925,26 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                           <PaintedLayer src={refData.src} quick {...painted} />
                         </div>
                       </div>
-                      <PaintMixer medium={painted.medium} tune={tune} onChange={setTune} />
-                      <div>
-                        <p className="label">Build it up in four steps</p>
-                        <ol className="grid grid-cols-2 gap-1.5">
-                          {PAINT_STAGES.map((s) => (
-                            <li key={s}>
-                              <button type="button" className={`${toolBtn(step === s)} h-full w-full justify-start text-start`} aria-pressed={step === s} onClick={() => setStep(s)}>
-                                <span className="tabular-nums">{s}.</span> {MEDIA_STEPS[painted.medium][s].label}
-                              </button>
-                            </li>
-                          ))}
-                        </ol>
-                        <p className="mt-1.5 text-sm" aria-live="polite">
-                          {MEDIA_STEPS[painted.medium][step].hint}
-                        </p>
-                      </div>
+                      {painted.medium !== "oilpastel" && (
+                        <>
+                          <PaintMixer medium={painted.medium} tune={tune} onChange={setTune} />
+                          <div>
+                            <p className="label">Build it up in four steps</p>
+                            <ol className="grid grid-cols-2 gap-1.5">
+                              {PAINT_STAGES.map((s) => (
+                                <li key={s}>
+                                  <button type="button" className={`${toolBtn(step === s)} h-full w-full justify-start text-start`} aria-pressed={step === s} onClick={() => setStep(s)}>
+                                    <span className="tabular-nums">{s}.</span> {MEDIA_STEPS[painted.medium][s].label}
+                                  </button>
+                                </li>
+                              ))}
+                            </ol>
+                            <p className="mt-1.5 text-sm" aria-live="polite">
+                              {MEDIA_STEPS[painted.medium][step].hint}
+                            </p>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </section>

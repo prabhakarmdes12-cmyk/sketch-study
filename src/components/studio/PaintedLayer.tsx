@@ -20,6 +20,8 @@ let line: Promise<unknown> = Promise.resolve();
 /** One picture at a time. A slider asks for many, and those already out of date are skipped. */
 function paint(src: string, view: MediaView, size: number, wanted: () => boolean): Promise<ImageData | null> {
   const key = jobKey(src, view, size);
+  // The oil-pastel view never reaches the painter; the SVG filter alone shows it.
+  if (view.medium === "oilpastel") return Promise.resolve(null);
   const turn = line.then(async () => {
     const ready = finished.get(key);
     if (ready || !wanted()) return ready ?? null;
@@ -46,6 +48,7 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
   const [shownSrc, setShownSrc] = useState("");
 
   useEffect(() => {
+    if (medium === "oilpastel") return;
     let stale = false;
     const view = { medium, style, stage, tune } as MediaView;
     const show = (image: ImageData | null) => {
@@ -76,6 +79,10 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
     };
   }, [src, medium, style, stage, tune, job, quick]);
 
+  // The oil-pastel view is the SVG filter alone; its painter arrives later.
+  if (medium === "oilpastel") {
+    return <img src={src} alt="" draggable={false} data-testid="painted" data-status="ready" className="pointer-events-none absolute inset-0 block h-full w-full max-w-none" style={{ filter: `url(#gw-oilpastel)${filter ? ` ${filter}` : ""}` }} />;
+  }
   const status = done?.job !== job ? "working" : done.ok ? "ready" : "failed";
   // Pictures the browser won't let us read still get the simpler built-in filter.
   if (status === "failed") {

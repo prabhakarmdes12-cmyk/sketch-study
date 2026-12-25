@@ -277,7 +277,7 @@ export const PAPERS: { id: string; label: string; w: number; h: number; unit?: s
 
 /** "loomis" is the turnable 3D construction; "ratios" is the flat front-view measure. */
 export type GuideKind = "none" | "loomis" | "ratios" | "figure";
-export type MediaMode = "none" | "charcoal" | "watercolor";
+export type MediaMode = "none" | "charcoal" | "watercolor" | "oilpastel";
 export type ViewerPreset = {
   gray: boolean;
   levels: 0 | 2 | 3 | 5;
