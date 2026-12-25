@@ -163,4 +163,12 @@ export const CANDIDATE_CREATORS: Record<string, string> = {
   "https://www.pexels.com/photo/woman-hands-holding-book-18910897/": "Deeana Arts 🇵🇷",
   "https://www.pexels.com/photo/woman-hands-holding-book-19825983/": "Rahime Gül",
   "https://www.pexels.com/photo/woman-posing-on-chair-in-studio-14471658/": "Sydney Sang",
+  "https://www.pexels.com/photo/woman-s-portrait-1660696/": "Min An",
+  "https://www.pexels.com/photo/woman-sitting-and-posing-by-chair-16633507/": "Raynnier Gómez",
+  "https://www.pexels.com/photo/woman-sitting-by-window-with-sunlight-shadows-35688432/": "Aliiarov Vera",
+  "https://www.pexels.com/photo/woman-sitting-on-chair-and-posing-17433072/": "Sandro Tavares",
+  "https://www.pexels.com/photo/woman-standing-looking-back-2817791/": "Rio Kuncoro",
+  "https://www.pexels.com/photo/woman-wearing-a-dress-looking-back-9789558/": "Todd Trapani",
+  "https://www.pexels.com/photo/woman-with-her-face-in-the-shadow-18529584/": "Ajin Ajeesh",
+  "https://www.pexels.com/photo/woman-with-long-hair-posing-on-chair-17466242/": "Daniel Duarte",
 };
