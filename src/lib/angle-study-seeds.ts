@@ -106,9 +106,17 @@ const drafts: Draft[] = [
     focus: "The frontal view is the symmetry test: draw the centre line first and check each side against it.",
     landmarks: ["The eyes sit halfway down the head", "The nose base lines up with the centre of the mouth", "Both shoulders sit at the same height"],
   },
+  {
+    slug: "angle-eyelevel", title: "Eye Level, Three-Quarter",
+    description: "A short-haired woman in a cream ribbed top sits three-quarter to the lens, eyes level with the camera and held on the viewer, on a dark grey backdrop.",
+    file: "angle-eyelevel.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "eye-level", "three-quarter", "bob", "cream-top", "direct-gaze", "studio"],
+    focus: "At eye level the camera and the eyes share one line: place the eye line first, then turn the head under it.",
+    landmarks: ["The eyes sit on one level line across the face", "The body turns less than the head, so the shoulders stay wide", "The collar follows the turn of the neck"],
+  },
 ];
 
-/** The ten angle studies as library rows, credited as AI-generated study models. */
+/** The eleven angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
