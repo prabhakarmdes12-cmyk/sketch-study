@@ -43,12 +43,21 @@ export type Guide = {
   sources?: { label: string; href: string }[];
   /** Free public-domain books on the Internet Archive that carry this guide further. */
   reading?: { id: string; note: string }[];
+  /** Public-domain plates to copy, shown after the sections with their credit. */
+  plates?: { src: string; caption: string; width: number; height: number }[];
+  /** Our own references where the lesson shows; thumbnails link to the library. */
+  examples?: string[];
 };
 
 /** How to draw. */
 export const DRAWING_GUIDES: Guide[] = [
   {
     slug: "head-proportions",
+    plates: [
+      { src: "/plates/bargue-anne.jpg", caption: "Charles Bargue, Cours de dessin (1868-71): the Anne of Brittany cast head as a straight-line block-in beside the finished drawing. Public domain.", width: 533, height: 400 },
+      { src: "/plates/vanderpoel-front.jpg", caption: "John H. Vanderpoel, The Human Figure (1907): a head built from planes. Public domain; scan via Wikimedia Commons.", width: 468, height: 548 },
+    ],
+    examples: ["archive-cameron-front-gaze"],
     title: "Head Proportions: The Loomis Canon",
     summary: "A simple, memorable unit system for placing every feature: the eyes at half, the face in thirds, the head five eyes wide.",
     topic: "Face",
@@ -108,6 +117,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "turning-the-head",
+    examples: ["archive-cameron-oval-profile"],
     title: "Turning the Head: Three-Quarter, Profile & Tilt",
     summary: "How the center line wraps, why the far eye narrows, and how tilt bends every horizontal line.",
     topic: "Face",
@@ -161,6 +171,8 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "features",
+    plates: [{ src: "/plates/bargue-eyes.jpg", caption: "Charles Bargue, Cours de dessin (1868-71), Part I plate 1: the eye in straight-line block-in, twelve views. Public domain.", width: 1000, height: 1304 }],
+    examples: ["archive-cleo-freckles"],
     reading: [{ id: "bargue-drawing-course", note: "Copy plate by plate: the features first, then the whole head — line before shading." }],
     title: "Eyes, Nose, Lips & Ears",
     summary: "Draw features as forms, not symbols: spheres, wedges and planes that catch light.",
@@ -210,6 +222,8 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "figure-proportions",
+    plates: [{ src: "/plates/bargue-leg.jpg", caption: "Charles Bargue, Cours de dessin (1868-71), Part I plate 25: the leg in line beside the finished tone. Public domain; scan via Wikimedia Commons.", width: 416, height: 557 }],
+    examples: ["muse-revathi"],
     reading: [
       { id: "bridgman-constructive-anatomy", note: "Read the chapters on tilting masses and wedging before your next figure block-in." },
       { id: "vanderpoel-human-figure", note: "His planes of the head and trunk are the same simplification our canon uses." },
@@ -266,6 +280,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "gesture",
+    examples: ["archive-pavlova-leap"],
     reading: [{ id: "bridgman-constructive-anatomy", note: "Construction and movements: how the masses tilt and counter-tilt in a living pose." }],
     title: "Gesture, Line of Action & Contrapposto",
     summary: "Capture movement and weight in seconds, then build every long drawing on top of it.",
@@ -316,6 +331,8 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "light-and-value",
+    plates: [{ src: "/plates/cast-head-values.jpg", caption: "Plate 12: a cast head drawn twice - a hatched plan of the values beside the finished tone. Public-domain teaching plate (1920).", width: 600, height: 414 }],
+    examples: ["rembrandt-elder"],
     reading: [
       { id: "cross-light-and-shade", note: "Start with the charcoal chapter: one light, one shadow, and the halftone between." },
       { id: "merrifield-handbook-light-shade", note: "An older, slower walk through tone — useful when your values keep jumping." },
@@ -367,6 +384,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "portrait-lighting",
+    examples: ["archive-nadar-bernhardt"],
     reading: [{ id: "cross-light-and-shade", note: "Read the modelling chapters, then check the pattern on a portrait reference." }],
     title: "Portrait Lighting Patterns",
     summary: "Rembrandt, butterfly, loop, split and rim light: read a reference in seconds by its shadow shapes.",
@@ -407,6 +425,8 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "pencil-workflow",
+    plates: [{ src: "/plates/bargue-foot.jpg", caption: "Charles Bargue, Cours de dessin (1868-71), Part I plate 5: the foot as block-in, then outline, then finish - the order of work. Public domain; scan via Wikimedia Commons.", width: 416, height: 557 }],
+    examples: ["graphite-edition-margarethe"],
     reading: [
       { id: "bargue-drawing-course", note: "The model plates are the workflow: envelope first, then the line earns its darkness." },
       { id: "cross-freehand-drawing", note: "Materials, grades and order of work — a term-long course in one slim book." },
@@ -464,6 +484,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "watercolor-workflow",
+    examples: ["wash-edition-suhani"],
     title: "Watercolor Portrait Workflow",
     summary: "Paper, palette, water-to-pigment ratios and the three-wash method for fresh, luminous faces.",
     topic: "Watercolor",
@@ -514,6 +535,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "skin-tones",
+    examples: ["archive-ethiopian-chief", "archive-emir-of-bukhara"],
     title: "Mixing Skin Tones in Watercolor",
     summary: "Skin is a colored neutral. Starting mixes for every complexion, warm lights, cool shadows and facial color zones.",
     topic: "Watercolor",
@@ -561,6 +583,8 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "drawing-hands",
+    plates: [{ src: "/plates/bargue-hand.jpg", caption: "Charles Bargue, Cours de dessin (1868-71), Part I plate 11: hands on a block, with the shadow shapes kept as flat masses. Public domain; scan via Wikimedia Commons.", width: 416, height: 557 }],
+    examples: ["hands-sheet"],
     reading: [{ id: "bridgman-hundred-hands", note: "Draw the wedges of the palm and fingers from his plates, one hand at a time." }],
     title: "Drawing Hands: Block, Wedge, Mitten",
     summary: "Build any hand from three simple shapes, then divide the fingers. Measurements, foreshortening, grips and older hands.",
@@ -636,6 +660,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "jewelry-hair-fabric",
+    examples: ["bridal-kundan"],
     title: "Jewelry, Hair & Fabric",
     summary: "Gold, gemstones and pearls; satin, velvet, knit and tulle; and hair drawn as masses, not strands.",
     topic: "Details",
