@@ -20,8 +20,29 @@ const TOPIC_TINT: Record<string, string> = {
   Details: "bg-amber",
 };
 
+/** One fixed library picture per topic. Chosen so the pair across sections shows photo → study
+ * (Rembrandt light photo, then its graphite edition; Kundan bride photo, then her wash edition). */
+const TOPIC_IMAGE: Record<string, string> = {
+  Face: "laughter-lines",
+  Figure: "photo-barre-black",
+  "Light & value": "rembrandt-elder",
+  Pencil: "graphite-edition-rembrandt-elder",
+  Watercolor: "wash-edition-kundan-bride",
+  Details: "kundan-bride",
+};
+
+const TOPIC_LINE: Record<string, string> = {
+  Face: "Loomis proportions, the head as it turns, and the features.",
+  Figure: "Head-count canon, gesture and the line of action — plus hands.",
+  "Light & value": "Shadow shapes, halftones and the classic lighting patterns.",
+  Pencil: "The graphite workflow, from envelope to accents.",
+  Watercolor: "Warm-to-dark washes and mixing believable skin tones.",
+  Details: "Jewelry, hair and fabric — the marks that finish a drawing.",
+};
+
 export async function LearnView(store: Store) {
   const progress = await store.getDrillProgress();
+  const all = await store.listRefs();
   const done = DRILLS.filter((d) => progress[d.id]).length;
   const next = DRILLS.find((d) => !progress[d.id]);
   const topics = Array.from(new Set(DRAWING_GUIDES.map((g) => g.topic)));
@@ -154,9 +175,28 @@ export async function LearnView(store: Store) {
             ))}
           </ul>
         </section>
-        {topics.map((t) => (
-          <section key={t}>
-            <h2 className="font-display text-2xl">{t}</h2>
+        {topics.map((t) => {
+          const img = all.find((r) => r.slug === TOPIC_IMAGE[t]);
+          return (
+            <section key={t}>
+              <div className="card flex items-center gap-4 overflow-hidden p-4 sm:p-5">
+                {img && (
+                  <SafeImage
+                    src={img.src}
+                    alt={`${t}: ${img.title}`}
+                    width={img.width}
+                    height={img.height}
+                    sizes="96px"
+                    loading="lazy"
+                    className="h-32 w-24 shrink-0 rounded-lg object-cover object-[50%_25%]"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h2 className="font-display text-2xl">{t}</h2>
+                  <p className="mt-1 text-sm text-muted">{TOPIC_LINE[t]}</p>
+                  {img && <p className="mt-2 text-xs text-muted">{img.credit}</p>}
+                </div>
+              </div>
             <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {DRAWING_GUIDES.filter((g) => g.topic === t).map((g) => (
                 <Link key={g.slug} href={`/learn/${g.slug}`} className="card group relative overflow-hidden p-5 transition hover:-translate-y-0.5">
@@ -172,9 +212,10 @@ export async function LearnView(store: Store) {
                   <p className="mt-4 text-sm font-semibold text-brand-ink">Read guide →</p>
                 </Link>
               ))}
-            </div>
-          </section>
-        ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </>
   );
