@@ -12561,5 +12561,95 @@
   "#a9a5ad",
   "#826a74",
   "#38202f"
+ ],
+ "angle-arms-behind-head.jpg": [
+  "#d4bfa4",
+  "#cab397",
+  "#c2a282",
+  "#a4886d",
+  "#9a6d4c",
+  "#6c492f",
+  "#100f0f"
+ ],
+ "angle-front-level.jpg": [
+  "#e6ddd3",
+  "#ddd0c4",
+  "#cdcccc",
+  "#c5c1be",
+  "#cca790",
+  "#937360",
+  "#33251d"
+ ],
+ "angle-head-down-3q.jpg": [
+  "#e0d6c9",
+  "#c3bfba",
+  "#afafaf",
+  "#baa999",
+  "#a18b78",
+  "#7a5a48",
+  "#2e201a"
+ ],
+ "angle-head-down-profile.jpg": [
+  "#dad1c8",
+  "#bbb7b3",
+  "#adaba9",
+  "#9e9a97",
+  "#897466",
+  "#5e493c",
+  "#261c17"
+ ],
+ "angle-head-up-3q.jpg": [
+  "#e3d7cb",
+  "#c7c5c1",
+  "#d0b8a6",
+  "#b3b2b0",
+  "#af907d",
+  "#876956",
+  "#3d2e24"
+ ],
+ "angle-head-up-profile.jpg": [
+  "#e2d8cb",
+  "#bebdbb",
+  "#c1a792",
+  "#ababaa",
+  "#978b82",
+  "#755e4f",
+  "#1f1611"
+ ],
+ "angle-level-3q.jpg": [
+  "#e6ddd3",
+  "#d9cfc5",
+  "#cfbdaf",
+  "#b4b1af",
+  "#ad998c",
+  "#826859",
+  "#342821"
+ ],
+ "angle-level-profile.jpg": [
+  "#e4d9cd",
+  "#c7c5c4",
+  "#d6bba7",
+  "#b8b6b4",
+  "#b39a86",
+  "#8a7362",
+  "#342a24"
+ ],
+ "angle-profile-pink-wrap.jpg": [
+  "#cd9186",
+  "#ba7a71",
+  "#a4655d",
+  "#8d5148",
+  "#753f36",
+  "#5a2e26",
+  "#1a100c"
+ ],
+ "angle-seated-hand-cheek.jpg": [
+  "#b1998c",
+  "#7b6256",
+  "#44352f",
+  "#121e34",
+  "#121418",
+  "#090b0f",
+  "#040506"
  ]
 }
