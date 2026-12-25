@@ -69,7 +69,8 @@ const segText = (s: Segment) =>
   s.kind === "break" ? `${intervalLabel(s.seconds)} break` : `${s.phase ? `${labelFor(CLASS_PHASES, s.phase)} ` : ""}${s.count ?? 1} × ${intervalLabel(s.seconds)}`;
 
 /** Rates a timed drill as one set, against the drill's own criteria. */
-function SessionCritique({ sessionId, drill }: { sessionId: number; drill: Drill }) {
+function SessionCritique({ sessionId, drill, lang }: { sessionId: number; drill: Drill; lang: "en" | "hi" }) {
+  const w = (key: StudioWordKey) => studioWord(key, lang);
   const [rubric, setRubric] = useState<StudyRubric>({});
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   async function submit() {
@@ -79,8 +80,8 @@ function SessionCritique({ sessionId, drill }: { sessionId: number; drill: Drill
   }
   return (
     <section className="card mt-6 max-w-xl p-5">
-      <h2 className="font-display text-xl">Rate the set</h2>
-      <p className="mt-1 mb-4 text-sm text-muted">Optional. Judge the drawings as a group; your weakest line shapes what the journal suggests next.</p>
+      <h2 className="font-display text-xl">{w("rateSet")}</h2>
+      <p className="mt-1 mb-4 text-sm text-muted">{w("rateHint")}</p>
       <RubricInput
         value={rubric}
         criteria={drill.criteria}
@@ -91,10 +92,10 @@ function SessionCritique({ sessionId, drill }: { sessionId: number; drill: Drill
       />
       <div className="mt-4 flex items-center gap-3">
         <button type="button" className="btn-primary" disabled={status === "saving" || !rubricAverage(rubric)} onClick={() => void submit()}>
-          {status === "saving" ? "Saving…" : "Save ratings"}
+          {status === "saving" ? w("saving") : w("saveRatings")}
         </button>
         <span role="status" className={`text-sm ${status === "error" ? "text-error" : "text-success"}`}>
-          {status === "saved" ? "Ratings saved" : status === "error" ? "We couldn’t save your ratings. Check your connection and save again." : ""}
+          {status === "saved" ? w("ratingsSaved") : status === "error" ? w("ratingsError") : ""}
         </span>
       </div>
     </section>
@@ -260,7 +261,7 @@ export default function PracticeSession({
     const res = await saveRequest(`/api/presets?id=${id}`, { method: "DELETE" }).catch(() => null);
     setDeleting(false);
     if (!res?.ok && res?.status !== 404) {
-      setPresetError("We couldn’t delete this class because the server did not respond. Check your connection and try again.");
+      setPresetError(w("deleteClassError"));
       errorPulse();
       return;
     }
@@ -296,49 +297,49 @@ export default function PracticeSession({
       <div className="mx-auto max-w-shell px-4 py-10 sm:px-6">
         <div className="card relative overflow-hidden p-6 sm:p-8">
           <div className="wash -top-20 -right-10 h-56 w-56 bg-brand/40" />
-          <p className="eyebrow">Session complete</p>
-          <h1 className="mt-2 font-display text-4xl">You finished the set</h1>
+          <p className="eyebrow">{w("sessionComplete")}</p>
+          <h1 className="mt-2 font-display text-4xl">{w("finishedSet")}</h1>
           <p className="mt-2 text-muted">
-            {drawn.length} pose{drawn.length === 1 ? "" : "s"} · {formatDuration(total)} of focused drawing · {run?.label}
+            {drawn.length} {lang === "hi" ? w("pose") : `pose${drawn.length === 1 ? "" : "s"}`} · {formatDuration(total)} {lang === "hi" ? w("focusedDrawing") : "of focused drawing"} · {run?.label}
           </p>
           <div role="status" className="mt-2 flex items-center gap-1.5 text-sm">
             {saved === "saved" && (
               <span className="flex items-center gap-1.5 text-success">
-                <CircleCheck className="h-4 w-4" /> Saved to your journal
+                <CircleCheck className="h-4 w-4" /> {w("savedToJournal")}
               </span>
             )}
-            {saved === "saving" && <span className="text-muted">Saving…</span>}
+            {saved === "saving" && <span className="text-muted">{w("saving")}</span>}
             {saved === "error" && run && (
               <span role="alert" className="flex flex-wrap items-center gap-3 text-error">
-                We couldn’t save this session to your journal.
+                {w("sessionSaveError")}
                 <button type="button" className="btn-outline" onClick={() => void save(drawn, run)}>
-                  Save session again
+                  {w("saveAgain")}
                 </button>
               </span>
             )}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="button" className="btn-primary" onClick={start}>
-              <RotateCcw className="h-4 w-4" /> Practice again
+              <RotateCcw className="h-4 w-4" /> {w("practiceAgain")}
             </button>
             <button type="button" className="btn-outline" onClick={() => setPhase("setup")}>
-              <Settings2 className="h-4 w-4" /> Change settings
+              <Settings2 className="h-4 w-4" /> {w("changeSettings")}
             </button>
             {drill && (
               <Link href="/learn" className="btn-outline">
-                <GraduationCap className="h-4 w-4" /> Next drill
+                <GraduationCap className="h-4 w-4" /> {w("nextDrill")}
               </Link>
             )}
             <Link href="/journal" className="btn-ghost">
-              Open journal →
+              {w("openJournal")} →
             </Link>
           </div>
         </div>
-        {drill && sessionId !== null && <SessionCritique key={sessionId} sessionId={sessionId} drill={drill} />}
-        <h2 className="mt-10 font-display text-2xl">Compare without time pressure</h2>
-        <p className="text-sm text-muted">Lay your drawings next to these and look for the biggest differences in angle and proportion first.</p>
+        {drill && sessionId !== null && <SessionCritique key={sessionId} sessionId={sessionId} drill={drill} lang={lang} />}
+        <h2 className="mt-10 font-display text-2xl">{w("compareHead")}</h2>
+        <p className="text-sm text-muted">{w("compareHint")}</p>
         {drawn.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">No poses were held long enough to record.</p>
+          <p className="mt-4 text-sm text-muted">{w("noPosesRecorded")}</p>
         ) : (
           <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {drawn.map((d, i) => (
@@ -363,11 +364,11 @@ export default function PracticeSession({
     <div className="mx-auto grid max-w-shell gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
         <section className="card p-6">
-          <h2 className="font-display text-xl">1 · What to draw</h2>
+          <h2 className="font-display text-xl">1 · {w("whatToDraw")}</h2>
           {drill ? (
             <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 p-4">
               <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-brand-ink uppercase">
-                <GraduationCap className="h-4 w-4" /> Curriculum drill
+                <GraduationCap className="h-4 w-4" /> {w("curriculumDrill")}
               </p>
               <h3 className="mt-1 font-display text-xl">{drill.title}</h3>
               <p className="mt-1 text-sm text-muted">{drill.why}</p>
@@ -377,34 +378,34 @@ export default function PracticeSession({
                 ))}
               </ol>
               <Link href="/practice" className="mt-3 inline-block text-xs font-semibold text-brand-ink underline">
-                Leave the drill and set up your own session
+                {w("leaveDrill")}
               </Link>
             </div>
           ) : archive ? (
             <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 p-4">
-              <p className="text-xs font-semibold tracking-wide text-brand-ink uppercase">Museum archive</p>
+              <p className="text-xs font-semibold tracking-wide text-brand-ink uppercase">{w("museumArchive")}</p>
               <h3 className="mt-1 font-display text-xl">{archive.label}</h3>
               <p className="mt-1 text-sm text-muted">
                 {archive.total.toLocaleString("en")} work{archive.total === 1 ? "" : "s"} match{archive.total === 1 ? "es" : ""}.
                 {archive.total > refs.length && ` Today’s set is ${refs.length} of them, and it changes tomorrow.`}
               </p>
               <p className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-brand-ink underline">
-                <Link href={`/archive${archive.query ? `?${archive.query}` : ""}`}>Change the filters</Link>
-                <Link href="/practice">Draw from the library instead</Link>
+                <Link href={`/archive${archive.query ? `?${archive.query}` : ""}`}>{w("changeFilters")}</Link>
+                <Link href="/practice">{w("drawLibrary")}</Link>
               </p>
             </div>
           ) : pinnedRef ? (
             <div className="mt-4 flex items-center gap-4 rounded-xl border border-brand/25 bg-brand/5 p-3">
               <SafeThumb src={pinnedRef.src} alt={pinnedRef.title} className="h-24 w-20 shrink-0 rounded-xl object-cover" compact />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold tracking-wide text-brand-ink uppercase">Single reference · original view restored</p>
+                <p className="text-xs font-semibold tracking-wide text-brand-ink uppercase">{w("singleRef")}</p>
                 <h3 className="mt-1 truncate font-display text-xl">{pinnedRef.title}</h3>
                 <p className="mt-1 text-xs text-muted">
-                  {initialView?.paperId !== "none" ? `${PAPERS.find((p) => p.id === initialView?.paperId)?.label ?? "Paper"} locked crop` : "Original ratio"}
+                  {initialView?.paperId !== "none" ? `${PAPERS.find((p) => p.id === initialView?.paperId)?.label ?? "Paper"} ${w("lockedCrop")}` : w("originalRatio")}
                   {initialView?.gridKind && initialView.gridKind !== "none" ? ` · ${GRID_KINDS.find((g) => g.id === initialView.gridKind)?.label} grid` : ""}
                   {initialView?.media && initialView.media !== "none" ? ` · ${initialView.media}` : ""}
                 </p>
-                <Link href={`/library/${pinnedRef.slug}`} className="mt-1 inline-block text-xs font-semibold text-brand-ink underline">Return to reference</Link>
+                <Link href={`/library/${pinnedRef.slug}`} className="mt-1 inline-block text-xs font-semibold text-brand-ink underline">{w("returnRef")}</Link>
               </div>
             </div>
           ) : (
@@ -417,20 +418,20 @@ export default function PracticeSession({
                 ))}
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <select className="field-sm" value={angle} onChange={(e) => setAngle(e.target.value)} aria-label="Angle">
-                  <option value="">Any angle</option>
+                <select className="field-sm" value={angle} onChange={(e) => setAngle(e.target.value)} aria-label={w("angle")}>
+                  <option value="">{w("anyAngle")}</option>
                   {ANGLES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                 </select>
-                <select className="field-sm" value={lighting} onChange={(e) => setLighting(e.target.value)} aria-label="Lighting">
-                  <option value="">Any lighting</option>
+                <select className="field-sm" value={lighting} onChange={(e) => setLighting(e.target.value)} aria-label={w("lighting")}>
+                  <option value="">{w("anyLighting")}</option>
                   {LIGHTINGS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                 </select>
-                <select className="field-sm" value={gender} onChange={(e) => setGender(e.target.value)} aria-label="Sitter">
-                  <option value="">Any sitter</option>
+                <select className="field-sm" value={gender} onChange={(e) => setGender(e.target.value)} aria-label={w("sitter")}>
+                  <option value="">{w("anySitter")}</option>
                   {GENDERS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                 </select>
                 <label className="flex items-center gap-2 rounded-lg border border-fg/20 bg-surface-2 px-3 py-2 text-sm">
-                  <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} /> Favorites only
+                  <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} /> {w("favoritesOnly")}
                 </label>
               </div>
               <AiSwitch on={noAi} className="mt-3" />
@@ -442,13 +443,13 @@ export default function PracticeSession({
                 <input type="checkbox" className="mt-1" checked={focus} onChange={(e) => setFocus(e.target.checked)} />
                 <span>
                   <span className="flex items-center gap-1.5 font-semibold">
-                    <Target className="h-4 w-4 text-brand-ink" /> Focus weaknesses
+                    <Target className="h-4 w-4 text-brand-ink" /> {w("focusWeak")}
                   </span>
-                  <span className="block text-sm text-muted">Deals the angles, lighting and subjects you’ve drawn least or rated lowest first.</span>
+                  <span className="block text-sm text-muted">{w("focusHint")}</span>
                 </span>
               </label>
               {focus && spots.length > 0 && (
-                <ul className="mt-3 flex flex-wrap gap-1.5 ps-7" aria-label="Your weak spots">
+                <ul className="mt-3 flex flex-wrap gap-1.5 ps-7" aria-label={w("weakSpots")}>
                   {spots.map((s) => (
                     <li key={`${s.dimension}-${s.value}`} className="chip">
                       <b className="text-fg">{s.label}</b> {s.reason}
@@ -556,9 +557,9 @@ export default function PracticeSession({
               </div>
               {doomed && (
                 <ConfirmDialog
-                  title={`Delete “${doomed.label}”?`}
-                  body="Sessions you already drew with it stay in your journal. This can’t be undone."
-                  action="Delete class"
+                  title={`${w("deleteLabel")} “${doomed.label}”?`}
+                  body={w("deleteClassBody")}
+                  action={w("deleteClass")}
                   busy={deleting}
                   error={presetError}
                   onConfirm={() => void removePreset(doomed)}
@@ -568,6 +569,7 @@ export default function PracticeSession({
               {builder && (
                 <ClassBuilder
                   key={`${builder.id ?? "new"}-${builder.label}`}
+                  lang={lang}
                   draft={builder}
                   onCancel={() => setBuilder(null)}
                   onSaved={(p) => {
