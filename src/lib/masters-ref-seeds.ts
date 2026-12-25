@@ -186,6 +186,36 @@ const drafts: Draft[] = [
     focus: "A large white turban above a dark coat: three clear value shapes. The near-profile shows the nose, brow and beard line cleanly.",
     landmarks: ["The turban's bulk sits well back from the forehead", "The beard follows the jaw and squares off below the chin", "The ear is partly covered by the turban's lower edge"],
   },
+  {
+    slug: "ravi-varma-shakuntala", title: "Raja Ravi Varma, Shakuntala, 1870",
+    description: "Shakuntala bends as if to pull a thorn from her foot, but is really stealing a glance back for Dushyanta - her companions and the forest behind her.",
+    file: "pdm-ravi-varma-shakuntala.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "hard-sun", gender: "woman", ageGroup: "adult", difficulty: "advanced",
+    tags: ["indian-masters", "painting", "public-domain", "ravi-varma", "forest", "mythology", "sari"],
+    credit: pd("Raja Ravi Varma (1848–1906)"), creditUrl: commons("Ravi_Varma-Shakuntala_stops_to_look_back.jpg"),
+    focus: "One pose doing two things: the body bends to the foot while the head turns back. Keep the S-curve from the raised shoulder through the waist to the planted foot.",
+    landmarks: ["The head turns far further than the shoulders - the neck must show it", "The arm reaching down makes a long triangle against the thigh", "The sari's gold border follows the bend and tells you where the form turns"],
+    watercolor: ["Sari: warm Vermilion + Burnt Sienna, borders lifted to the paper white", "Forest: Sap Green + a little Burnt Sienna, kept loose behind the figure", "Skin in sun: Raw Sienna wash, cooler shadow under the jaw and arm"],
+  },
+  {
+    slug: "ravi-varma-shakuntala-thoughts", title: "Raja Ravi Varma, Shakuntala Lost in Thoughts, 1901",
+    description: "Shakuntala seated under a palmyrah tree, lost in contemplation - a sun-bleached landscape with a tiny hermit in the middle distance setting the scale.",
+    file: "pdm-ravi-varma-shakuntala-thoughts.jpg", category: "figure", shot: "scene", angle: "three-quarter", lighting: "hard-sun", gender: "woman", ageGroup: "adult", difficulty: "advanced",
+    tags: ["indian-masters", "painting", "public-domain", "ravi-varma", "landscape", "mythology", "sari"],
+    credit: pd("Raja Ravi Varma (1848–1906)"), creditUrl: commons("Raja_Ravi_Varma,_Shakuntala_lost_in_thoughts_(1901).jpg"),
+    focus: "One light key runs the whole picture: the near grass, the seated figure and the far hills are the same sun drained by distance. Study how saturation falls as shapes recede.",
+    landmarks: ["The gold-yellow sari is the brightest warm mass in the frame", "The palmyrah trunk frames her on one side; the horizon sits low", "The staff-bearing hermit is tiny - use him to check your scale"],
+    watercolor: ["Hills: one very dilute wash, barely tinted - let the paper stay light", "Sari: New Gamboge + a touch of Burnt Sienna, glazed twice only in the folds", "Near grass: Sap Green dragged dry over textured paper"],
+  },
+  {
+    slug: "ravi-varma-kadambari", title: "Raja Ravi Varma, Kadambari",
+    description: "A lady named Kadambari seated with a sitar, painted by Ravi Varma with his brother C. Raja Raja Varma - a quiet interior in warm light.",
+    file: "pdm-ravi-varma-kadambari.jpg", category: "figure", shot: "half-body", angle: "three-quarter", lighting: "warm-ambient", gender: "woman", ageGroup: "adult", difficulty: "intermediate",
+    tags: ["indian-masters", "painting", "public-domain", "ravi-varma", "music", "sitar", "jewelry"],
+    credit: pd("Raja Ravi Varma (1848–1906)"), creditUrl: commons("Raja_Ravi_Varma,_Kadambari.jpg"),
+    focus: "The sitar cuts a long diagonal across the body - block that instrument in first, then let the hands and the face arrive on top of it.",
+    landmarks: ["The neck of the sitar points out of the frame and sets the composition's angle", "Both hands sit on the strings: simple wedge shapes before any finger detail", "Jewelry at the ear and neck gives the small bright accents against warm skin"],
+    watercolor: ["Background: one warm Burnt Sienna + Ultramarine wash, kept dark and simple", "Sari: rich crimson glazes, deeper in the fold valleys", "Skin: Raw Sienna with a cool reflected edge along the shadow side"],
+  },
 ];
 
 const dimMap = dims as Record<string, number[]>;
