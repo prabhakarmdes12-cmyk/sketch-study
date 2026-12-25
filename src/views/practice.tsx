@@ -19,6 +19,7 @@ import type { ViewInput } from "./types";
 import { WASH_STYLES } from "@/lib/watercolor";
 import { CHARCOAL_STYLES } from "@/lib/charcoal";
 import { PAINT_STAGES } from "@/lib/paint-kit";
+import { readTune } from "@/lib/paint-tune";
 
 export async function PracticeView(store: Store, { query: sp, noAi = false }: ViewInput) {
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
@@ -60,6 +61,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
       wash: WASH_STYLES.find((w) => w.value === get("wash"))?.value ?? "balanced",
       coal: CHARCOAL_STYLES.find((c) => c.value === get("coal"))?.value ?? "soft",
       stage: PAINT_STAGES.find((s) => String(s) === get("stage")) ?? 4,
+      tune: readTune(get("mix")),
       gridKind,
       gridDark: get("gridDark") === "1",
       paperId,
@@ -77,7 +79,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
         w: num("guideW", 0, 0, 100),
         h: num("guideH", 0, 0, 100),
       },
-      guideRotation: num("guideRot", 0, -60, 60),
+      guideRotation: num("guideRot", 0, -180, 180),
       heads: [7, 7.5, 8].includes(Number(get("heads"))) ? Number(get("heads")) : 8,
     };
   }

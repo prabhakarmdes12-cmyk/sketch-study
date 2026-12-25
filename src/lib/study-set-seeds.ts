@@ -2,8 +2,14 @@ import dims from "./ref-dims.json";
 import { pickedFigures, pickedHands, pickedPlaces } from "./art-director-seeds";
 import { lightAndPose } from "./light-seeds";
 import { everyAge, muses } from "./muse-seeds";
+import { myths } from "./myth-seeds";
+import { paintingAges } from "./painting-age-seeds";
 import { rajasthan } from "./rajasthan-seeds";
+import { elodie } from "./elodie-seeds";
+import { juno } from "./juno-seeds";
+import { rareAnimals } from "./rare-animal-seeds";
 import { tribes } from "./tribe-seeds";
+import { vesna } from "./vesna-seeds";
 import { expressions, generated, hands, pairs, pexels, places, type StudyDraft } from "./study-set-drafts";
 import { onePerson, ordinaryFaces } from "./ordinary-face-drafts";
 import { defaultNotes } from "./taxonomy";
@@ -344,6 +350,12 @@ export function makeStudySetReferences() {
     { drafts: muses, tag: "muse", category: "face" },
     { drafts: everyAge, tag: "every-age", category: "face" },
     { drafts: lightAndPose, tag: "light-and-pose", category: "face" },
+    { drafts: vesna, tag: "vesna", category: "face" },
+    { drafts: juno, tag: "juno", category: "face" },
+    { drafts: elodie, tag: "elodie", category: "face" },
+    { drafts: myths, tag: "myth", category: "figure" },
+    { drafts: rareAnimals, tag: "rare-animal", category: "figure" },
+    { drafts: paintingAges, tag: "painting-ages", category: "figure" },
     { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
     { drafts: tribes, tag: "world-tribes", category: "face" },
   ];

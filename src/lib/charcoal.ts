@@ -1,4 +1,5 @@
 import { blur, clamp, contours, detailMap, dragAlong, even, flatten, hatching, mix, noiseField, quantile, readRgb, smooth, strokeField, type PaintStage } from "./paint-kit";
+import { DEFAULT_TUNE, type PaintTune } from "./paint-tune";
 
 /**
  * Draws a photo in charcoal, the way the stick behaves: a light touch catches only the tops of
@@ -30,7 +31,7 @@ const LOOK: Record<CharcoalStyle, Look> = {
 const PAPER = [247, 243, 234];
 const COAL = [30, 28, 27];
 
-export function drawCharcoal(data: Uint8ClampedArray, w: number, h: number, style: CharcoalStyle, stage: PaintStage = 4): Uint8ClampedArray<ArrayBuffer> {
+export function drawCharcoal(data: Uint8ClampedArray, w: number, h: number, style: CharcoalStyle, stage: PaintStage = 4, tune: PaintTune = DEFAULT_TUNE): Uint8ClampedArray<ArrayBuffer> {
   const look = LOOK[style];
   const scale = Math.max(w, h) / 1000;
   const n = w * h;
@@ -49,7 +50,12 @@ export function drawCharcoal(data: Uint8ClampedArray, w: number, h: number, styl
   const middle = clamp((quantile(lum, 0.5) - lo) / (hi - lo), 0.06, 0.94);
   // A dark photo is opened up, so the drawing isn't one black sheet.
   const open = clamp(Math.log(style === "dramatic" ? 0.42 : 0.6) / Math.log(middle), 0.72, 1.3);
-  const tone = (l: number) => Math.pow(clamp((l - lo) / (hi - lo)), open);
+  const slope = 2 ** (tune.contrast / 100);
+  const tone = (l: number) => {
+    const plain = Math.pow(clamp((l - lo) / (hi - lo)), open * 2 ** (tune.dark / 100));
+    // Contrast pushes tones away from the middle, or pulls them toward it.
+    return tune.contrast ? (plain < 0.5 ? 0.5 * (2 * plain) ** slope : 1 - 0.5 * (2 - 2 * plain) ** slope) : plain;
+  };
 
   // 3. The sheet's own look: strokes, paper tooth, and a ragged border where the drawing stops.
   const flow = strokeField(lum, w, h, scale, look.slant, look.follow);

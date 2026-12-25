@@ -1,6 +1,7 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
 import type { CharcoalStyle } from "./charcoal";
 import type { PaintStage } from "./paint-kit";
+import { DEFAULT_TUNE, type PaintTune } from "./paint-tune";
 import type { WashStyle } from "./watercolor";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "./planar-head";
 import type { HeadFit } from "./head-fit";
@@ -289,6 +290,8 @@ export type ViewerPreset = {
   coal: CharcoalStyle;
   /** How far the drawing or painting has got: 1 is the first marks, 4 is finished. */
   stage: PaintStage;
+  /** Values, water, pigments and paper, as set on the study page. */
+  tune: PaintTune;
   gridKind: string;
   gridDark: boolean;
   paperId: string;
@@ -316,6 +319,7 @@ export const DEFAULT_VIEWER_PRESET: ViewerPreset = {
   wash: "balanced",
   coal: "soft",
   stage: 4,
+  tune: DEFAULT_TUNE,
   gridKind: "none",
   gridDark: false,
   paperId: "none",
