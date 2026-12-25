@@ -34,5 +34,6 @@ export async function renderSaved(view: View, input: ViewInput, snapshot: unknow
   const slug = typeof input?.slug === "string" ? input.slug : undefined;
   const query = input?.query && typeof input.query === "object" ? input.query : {};
   const noAi = input?.noAi === true;
-  return (await view(openStore(readSnapshot(snapshot), noAi), { slug, query, noAi })) ?? <NotFound />;
+  const lang = input?.lang === "hi" ? "hi" : "en";
+  return (await view(openStore(readSnapshot(snapshot), noAi), { slug, query, noAi, lang })) ?? <NotFound />;
 }

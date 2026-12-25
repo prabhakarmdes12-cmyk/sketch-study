@@ -29,7 +29,7 @@ import type { ViewInput } from "./types";
 
 const fmtDate = (d: Date) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(d);
 
-export async function ReferenceView(store: Store, { slug = "", query: sp }: ViewInput) {
+export async function ReferenceView(store: Store, { slug = "", query: sp, lang }: ViewInput) {
   const ref = await store.getRefBySlug(slug);
   if (!ref) return null;
 
@@ -115,6 +115,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
       <div className="mt-6">
         <StudyWorkspace
           key={`${ref.id}-${drill?.id ?? ""}`}
+          lang={lang === "hi" ? "hi" : "en"}
           drill={drill}
           refData={{ id: ref.id, slug: ref.slug, title: ref.title, alt: altFor(ref), src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
           initialTimerSec={initialTimerSec}

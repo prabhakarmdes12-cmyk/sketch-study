@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
 import { useRouter } from "next/navigation";
 import {
   Boxes,
@@ -77,6 +78,8 @@ import { frameToImage, imageToFrame, useStageGestures } from "./studio/useStageG
 import { useStudyTimer } from "./studio/useStudyTimer";
 
 type Props = {
+  /** The language of the toolbar labels. Only the labels change; the rest of the page is still English. */
+  lang?: "en" | "hi";
   refData: { id: number; slug: string; title: string; alt?: string; src: string; width: number; height: number; category: string; palette: string[]; angle?: string; fit?: HeadFit };
   initialTimerSec?: number;
   drill?: Drill;
@@ -112,8 +115,9 @@ function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile:
   );
 }
 
-export default function StudyWorkspace({ refData, initialTimerSec, drill }: Props) {
+export default function StudyWorkspace({ refData, initialTimerSec, drill, lang = "en" }: Props) {
   const router = useRouter();
+  const w = (key: StudioWordKey) => studioWord(key, lang);
   const W = refData.width;
   const H = refData.height;
   const setup = drill?.setup;
@@ -641,7 +645,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   ];
 
   const clockChip = (
-    <button type="button" onClick={toggleTimer} aria-label={timer.running ? "Pause timer" : "Start timer"} title="Timer (Space)" className={stageBtn}>
+    <button type="button" onClick={toggleTimer} aria-label={timer.running ? w("timerPause") : w("timerStart")} title={`${w("timerStart")} (Space)`} className={stageBtn}>
       {timer.running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
       <span className="font-mono text-sm tabular-nums">{formatClock(timer.shown)}</span>
     </button>
@@ -751,7 +755,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                   <button type="button" onClick={launchTimedPractice} className={stageBtn}>
                     <Timer className="h-3.5 w-3.5" /> Practice this view
                   </button>
-                  <button type="button" onClick={() => void toggleFullscreen()} className={stageBtn} aria-label="Open fullscreen studio" title="Fullscreen (F)">
+                  <button type="button" onClick={() => void toggleFullscreen()} className={stageBtn} aria-label={w("fullscreenStudio")} title={`${w("fullscreen")} (F)`}>
                     <Maximize2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -780,71 +784,71 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
           {!zen && (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <button type="button" className={toolBtn(gray && !levels)} aria-pressed={gray && !levels} onClick={() => setGray((v) => !v)} title="Grayscale (C)">
-                  <Contrast className="h-3.5 w-3.5" /> Grayscale
+                <button type="button" className={toolBtn(gray && !levels)} aria-pressed={gray && !levels} onClick={() => setGray((v) => !v)} title={`${w("grayscale")} (C)`}>
+                  <Contrast className="h-3.5 w-3.5" /> {w("grayscale")}
                 </button>
-                <button type="button" className={toolBtn(levels > 0)} aria-pressed={levels > 0} onClick={() => setLevels(nextLevel)} title="Value posterize (V)">
-                  <Layers className="h-3.5 w-3.5" /> {levels ? `${levels} values` : "Values"}
+                <button type="button" className={toolBtn(levels > 0)} aria-pressed={levels > 0} onClick={() => setLevels(nextLevel)} title={`${w("valuePosterize")} (V)`}>
+                  <Layers className="h-3.5 w-3.5" /> {levels ? `${levels} ${w("values")}` : w("values")}
                 </button>
-                <button type="button" className={toolBtn(blur > 0)} aria-pressed={blur > 0} onClick={() => setBlur((b) => (b ? 0 : 6))} title="Squint blur (B)">
-                  <Droplets className="h-3.5 w-3.5" /> Squint
+                <button type="button" className={toolBtn(blur > 0)} aria-pressed={blur > 0} onClick={() => setBlur((b) => (b ? 0 : 6))} title={`${w("squintBlur")} (B)`}>
+                  <Droplets className="h-3.5 w-3.5" /> {w("squint")}
                 </button>
-                <button type="button" className={toolBtn(flip)} aria-pressed={flip} onClick={() => setFlip((v) => !v)} title="Mirror (M)">
-                  <FlipHorizontal2 className="h-3.5 w-3.5" /> Mirror
+                <button type="button" className={toolBtn(flip)} aria-pressed={flip} onClick={() => setFlip((v) => !v)} title={`${w("mirror")} (M)`}>
+                  <FlipHorizontal2 className="h-3.5 w-3.5" /> {w("mirror")}
                 </button>
-                <select aria-label="Grid" className="tool-btn cursor-pointer" value={gridKind} onChange={(e) => setGridKind(e.target.value)} title="Grid (G cycles)">
+                <select aria-label={w("grid")} className="tool-btn cursor-pointer" value={gridKind} onChange={(e) => setGridKind(e.target.value)} title={`${w("grid")} (G)`}>
                   {GRID_KINDS.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.label === "None" ? "Grid: none" : `Grid: ${g.label}`}
+                      {g.label === "None" ? `${w("grid")}: ${w("none")}` : `${w("grid")}: ${g.label}`}
                     </option>
                   ))}
                 </select>
-                <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb} title="Plumb lines (H)">
-                  <Crosshair className="h-3.5 w-3.5" /> Plumb
+                <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb} title={`${w("plumbLines")} (H)`}>
+                  <Crosshair className="h-3.5 w-3.5" /> {w("plumbLines")}
                 </button>
-                <button type="button" className={toolBtn(angleOn)} aria-pressed={angleOn} onClick={toggleAngle} title="Angle sighting (A)">
-                  <DraftingCompass className="h-3.5 w-3.5" /> Angle
+                <button type="button" className={toolBtn(angleOn)} aria-pressed={angleOn} onClick={toggleAngle} title={`${w("angle")} (A)`}>
+                  <DraftingCompass className="h-3.5 w-3.5" /> {w("angle")}
                 </button>
-                <button type="button" className={toolBtn(guide === "loomis")} aria-pressed={guide === "loomis"} onClick={() => switchGuide(guide === "loomis" ? "none" : "loomis")} title="Head lines, the Loomis construction (L)">
-                  <ScanFace className="h-3.5 w-3.5" /> Head lines
+                <button type="button" className={toolBtn(guide === "loomis")} aria-pressed={guide === "loomis"} onClick={() => switchGuide(guide === "loomis" ? "none" : "loomis")} title={`${w("headLines")} (L)`}>
+                  <ScanFace className="h-3.5 w-3.5" /> {w("headLines")}
                 </button>
-                <button type="button" className={toolBtn(planes)} aria-pressed={planes} onClick={togglePlanes} title="Planar head (S)">
-                  <Boxes className="h-3.5 w-3.5" /> Planes
+                <button type="button" className={toolBtn(planes)} aria-pressed={planes} onClick={togglePlanes} title={`${w("planes")} (S)`}>
+                  <Boxes className="h-3.5 w-3.5" /> {w("planes")}
                 </button>
-                <button type="button" className={toolBtn(guide === "figure")} aria-pressed={guide === "figure"} onClick={() => switchGuide(guide === "figure" ? "none" : "figure")} title="Figure head-count guide">
-                  <PersonStanding className="h-3.5 w-3.5" /> Heads
+                <button type="button" className={toolBtn(guide === "figure")} aria-pressed={guide === "figure"} onClick={() => switchGuide(guide === "figure" ? "none" : "figure")} title={w("heads")}>
+                  <PersonStanding className="h-3.5 w-3.5" /> {w("heads")}
                 </button>
-                <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)} title="Terminator & core shadow (T)">
-                  <SunMoon className="h-3.5 w-3.5" /> Terminator
+                <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)} title={`${w("terminatorAndCore")} (T)`}>
+                  <SunMoon className="h-3.5 w-3.5" /> {w("terminator")}
                 </button>
-                <button type="button" className={toolBtn(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="See it as a charcoal drawing">
-                  <Brush className="h-3.5 w-3.5" /> Charcoal
+                <button type="button" className={toolBtn(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title={w("charcoal")}>
+                  <Brush className="h-3.5 w-3.5" /> {w("charcoal")}
                 </button>
-                <button type="button" className={toolBtn(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
-                  <Paintbrush className="h-3.5 w-3.5" /> Watercolor
+                <button type="button" className={toolBtn(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title={w("watercolor")}>
+                  <Paintbrush className="h-3.5 w-3.5" /> {w("watercolor")}
                 </button>
-                <button type="button" className={toolBtn(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title="See it as an oil pastel">
-                  <Highlighter className="h-3.5 w-3.5" /> Oil pastel
+                <button type="button" className={toolBtn(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title={w("oilPastel")}>
+                  <Highlighter className="h-3.5 w-3.5" /> {w("oilPastel")}
                 </button>
-                <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title="Eyedropper (P)">
-                  <Pipette className="h-3.5 w-3.5" /> Eyedropper
+                <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title={`${w("eyedropper")} (P)`}>
+                  <Pipette className="h-3.5 w-3.5" /> {w("eyedropper")}
                 </button>
-                <button type="button" className="tool-btn" onClick={() => setHelp(true)} title="Keyboard shortcuts (?)">
-                  <Keyboard className="h-3.5 w-3.5" /> Shortcuts
+                <button type="button" className="tool-btn" onClick={() => setHelp(true)} title={`${w("keyboardShortcuts")} (?)`}>
+                  <Keyboard className="h-3.5 w-3.5" /> {w("shortcuts")}
                 </button>
                 <div className="ms-auto flex items-center gap-2">
-                  <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom / 1.3)} aria-label="Zoom out">
+                  <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom / 1.3)} aria-label={w("zoomOut")}>
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <input type="range" min={1} max={6} step={0.05} value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} className="w-24 sm:w-32" aria-label="Zoom level" />
-                  <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom * 1.3)} aria-label="Zoom in">
+                  <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom * 1.3)} aria-label={w("zoomIn")}>
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                   <span className="w-11 text-center text-xs tabular-nums text-muted">{Math.round(view.zoom * 100)}%</span>
-                  <button type="button" className="tool-btn" onClick={reset} title="Fit image (0)">
+                  <button type="button" className="tool-btn" onClick={reset} title={`${w("fit")} (0)`}>
                     Fit
                   </button>
-                  <button type="button" className="tool-btn" onClick={() => zoomTo(naturalZoom)} title="Actual size, no scaling">
+                  <button type="button" className="tool-btn" onClick={() => zoomTo(naturalZoom)} title={w("actualSize")}>
                     1:1
                   </button>
                 </div>
