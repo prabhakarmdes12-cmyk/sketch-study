@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { Boxes, Brush, Check, ChevronLeft, ChevronRight, Contrast, Droplets, FlipHorizontal2, Keyboard, Layers, Maximize2, Minimize2, Minus, Paintbrush, Pause, Play, Plus, Rotate3d, RotateCcw, ScanFace, Square } from "lucide-react";
+import { Boxes, Brush, Check, ChevronLeft, ChevronRight, Contrast, Droplets, FlipHorizontal2, Highlighter, Keyboard, Layers, Maximize2, Minimize2, Minus, Paintbrush, Pause, Play, Plus, Rotate3d, RotateCcw, ScanFace, Square } from "lucide-react";
 import { CLASS_PHASES, DEFAULT_VIEWER_PRESET, GRID_KINDS, PAPERS, formatClock, intervalLabel, labelFor, type ClassPhase, type RefLite, type Segment, type ViewerPreset } from "@/lib/taxonomy";
 import { GridOverlay, PosterizeDefs, beep } from "../client-bits";
 import { MediaFilterDefs } from "../filters";
@@ -393,6 +393,9 @@ export default function PracticePlayer({
           </button>
           <button type="button" className={ctl(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
             <Paintbrush className="h-3.5 w-3.5" /> Wash
+          </button>
+          <button type="button" className={ctl(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title="See it as an oil pastel">
+            <Highlighter className="h-3.5 w-3.5" /> Pastel
           </button>
           <button
             type="button"

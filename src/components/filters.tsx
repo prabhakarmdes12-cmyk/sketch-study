@@ -6,6 +6,7 @@ import { memo } from "react";
  * Media simulation filters for the study viewer.
  * `charcoal`  – monochrome, boosted contrast, paper grain
  * `watercolor` – softened, flatter washes, paper texture, pigment pooling at edges
+ * `oilpastel` – waxy posterised colour, crayon wobble, paper tooth, edge ridges
  */
 export const MediaFilterDefs = memo(function MediaFilterDefs() {
   return (
@@ -59,6 +60,43 @@ export const MediaFilterDefs = memo(function MediaFilterDefs() {
         <feMerge>
           <feMergeNode in="textured" />
           <feMergeNode in="edges" />
+        </feMerge>
+      </filter>
+
+      <filter id="gw-oilpastel" colorInterpolationFilters="sRGB">
+        {/* waxy colour: saturate, gentle contrast, then posterise into flat steps */}
+        <feColorMatrix type="saturate" values="1.35" result="vivid" />
+        <feComponentTransfer in="vivid" result="graded">
+          <feFuncR type="linear" slope="1.25" intercept="-0.12" />
+          <feFuncG type="linear" slope="1.25" intercept="-0.12" />
+          <feFuncB type="linear" slope="1.25" intercept="-0.12" />
+        </feComponentTransfer>
+        <feComponentTransfer in="graded" result="wax">
+          <feFuncR type="discrete" tableValues="0.08 0.22 0.36 0.5 0.64 0.78 0.92" />
+          <feFuncG type="discrete" tableValues="0.08 0.22 0.36 0.5 0.64 0.78 0.92" />
+          <feFuncB type="discrete" tableValues="0.08 0.22 0.36 0.5 0.64 0.78 0.92" />
+        </feComponentTransfer>
+        {/* crayon wobble: the edge of every wax shape trembles a little */}
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" seed="7" result="wobbleNoise" />
+        <feDisplacementMap in="wax" in2="wobbleNoise" scale="6" xChannelSelector="R" yChannelSelector="G" result="wobbled" />
+        {/* paper tooth showing through the wax */}
+        <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="3" seed="3" result="toothNoise" />
+        <feColorMatrix in="toothNoise" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0" result="toothGray" />
+        <feComponentTransfer in="toothGray" result="tooth">
+          <feFuncR type="linear" slope="0.22" intercept="0.79" />
+          <feFuncG type="linear" slope="0.22" intercept="0.79" />
+          <feFuncB type="linear" slope="0.22" intercept="0.79" />
+        </feComponentTransfer>
+        <feBlend in="tooth" in2="wobbled" mode="overlay" result="textured" />
+        {/* a darker ridge where wax piles up at the edges of a shape */}
+        <feMorphology in="wax" operator="dilate" radius="1" result="dilated" />
+        <feComposite in="dilated" in2="wax" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="halo" />
+        <feColorMatrix in="halo" type="luminanceToAlpha" result="haloAlpha" />
+        <feFlood floodColor="#3a2f28" floodOpacity="0.3" result="ridgeInk" />
+        <feComposite in="ridgeInk" in2="haloAlpha" operator="in" result="ridges" />
+        <feMerge>
+          <feMergeNode in="textured" />
+          <feMergeNode in="ridges" />
         </feMerge>
       </filter>
     </svg>
