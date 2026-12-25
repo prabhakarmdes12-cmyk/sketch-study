@@ -282,9 +282,73 @@ const drafts: Draft[] = [
     focus: "Check the tilt against the left version: the lean should mirror it, not repeat it.",
     landmarks: ["The eye line slopes with the lean", "The hairline leans with the head", "The collar stays level under both shoulders"],
   },
+  {
+    slug: "feet-ankle-boots", title: "Feet in Ankle Boots",
+    description: "Two feet in plain dark leather ankle boots stand on a plain floor, with dark charcoal trousers falling over the boot tops, against a dark backdrop.",
+    file: "feet-ankle-boots.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["feet", "boots", "leather", "trousers", "standing", "studio"],
+    focus: "The boot is a block with a rounded toe; find its box shape before the leather detail.",
+    landmarks: ["The trouser hem falls onto the boot top", "The two feet are the same height on the floor", "The boot toe is a rounded wedge"],
+  },
+  {
+    slug: "feet-standing-bare", title: "Bare Feet Standing",
+    description: "Two bare feet stand side by side on a plain floor, with the hems of dark charcoal trousers covering the shins, against a dark backdrop.",
+    file: "feet-standing-bare.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["feet", "bare", "standing", "trousers", "studio"],
+    focus: "Draw the ankle as a column and the foot as a wedge; the toes are the last detail.",
+    landmarks: ["The heel sits flat on the floor", "The big toe is longer than the second", "The shins disappear under the trousers"],
+  },
+  {
+    slug: "hands-clasped", title: "Hands Clasped",
+    description: "Two hands are loosely clasped together in front of the body, fingers interlaced, both wrists in plain cream knit sleeve cuffs, against a dark backdrop.",
+    file: "hands-clasped.jpg", category: "hands", shot: "close-up", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["hands", "clasped", "interlaced", "cuffs", "cream-knit", "close-up"],
+    focus: "The interlaced fingers overlap in layers; draw the top hand first and let the lower one slip under it.",
+    landmarks: ["The top thumb sits over the lower hand", "The knuckles make a clear arc", "The cream cuffs frame the hands against the dark"],
+  },
+  {
+    slug: "hands-draped-cloth", title: "Hands Draping Cloth",
+    description: "Two hands in cream knit sleeve cuffs drape a plain cream cloth over the edge of a dark wooden surface, the folds falling in soft shapes.",
+    file: "hands-draped-cloth.jpg", category: "hands", shot: "close-up", angle: "front", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["hands", "cloth", "draping", "folds", "wood", "cream-knit", "close-up"],
+    focus: "Cloth falls in folds that follow gravity; draw the highest fold first, then the ones under it.",
+    landmarks: ["The cloth catches light on its top edge", "The folds fall toward the dark wood", "The fingers gather the fabric at the top"],
+  },
+  {
+    slug: "hands-fist-relaxed", title: "Relaxed Fist",
+    description: "A relaxed hand curled into a loose fist, the knuckles and thumb clearly shaped, the wrist in a plain cream knit sleeve, against a dark backdrop.",
+    file: "hands-fist-relaxed.jpg", category: "hands", shot: "close-up", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["hands", "fist", "knuckles", "thumb", "cream-knit", "close-up"],
+    focus: "A fist is a set of cylinders; block the knuckles as a row before the fingers.",
+    landmarks: ["The knuckles make a clear row across the top", "The thumb wraps over the front of the fingers", "The wrist tapers into the sleeve"],
+  },
+  {
+    slug: "hands-holding-pen", title: "Hand Holding a Pencil",
+    description: "A hand holds a pencil in a relaxed writing grip above a pale surface, the wrist in a plain cream knit sleeve, against a dark backdrop.",
+    file: "hands-holding-pen.jpg", category: "hands", shot: "close-up", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["hands", "pencil", "writing", "grip", "cream-knit", "close-up"],
+    focus: "The pencil is a straight line that crosses the fingers; keep it straight and let the hand bend around it.",
+    landmarks: ["The thumb and first finger form a small ring", "The pencil point touches the pale surface", "The sleeve lies in soft folds at the wrist"],
+  },
+  {
+    slug: "hands-open-palm", title: "Open Palm",
+    description: "A hand held open with the palm facing the camera, fingers relaxed and slightly apart, against a dark backdrop.",
+    file: "hands-open-palm.jpg", category: "hands", shot: "close-up", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["hands", "open-palm", "fingers", "close-up", "studio"],
+    focus: "The palm is a flat wedge; the fingers grow from its top edge in a fan.",
+    landmarks: ["The middle finger is about as long as the palm", "The thumb sits low on the side of the palm", "The fingers fan slightly apart"],
+  },
+  {
+    slug: "hands-reaching", title: "Arm Reaching Forward",
+    description: "An arm reaches forward with the hand open and the fingers extended, the forearm in a plain cream knit sleeve, against a dark backdrop.",
+    file: "hands-reaching.jpg", category: "hands", shot: "half-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["hands", "arm", "reaching", "cream-knit", "forearm", "close-up"],
+    focus: "The reach is one long diagonal; start with the line of the forearm and let the hand follow it.",
+    landmarks: ["The forearm slopes from the elbow to the wrist", "The fingers spread from the back of the hand", "The sleeve folds at the elbow"],
+  },
 ];
 
-/** The thirty-three angle studies as library rows, credited as AI-generated study models. */
+/** The forty-one angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
