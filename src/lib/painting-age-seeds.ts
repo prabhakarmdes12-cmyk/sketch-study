@@ -352,4 +352,11 @@ export const paintingAges: StudyDraft[] = [
     focus: "Three flat shapes only: black figure, blue door, white wall. Keep every edge crisp and let the noon shadow do the modelling.",
     landmarks: ["The folded hands make the one warm shape inside the black dress", "The door's shadow cuts a hard diagonal across the step", "The headscarf frames the face as a dark oval on white"],
   },
+  {
+    ...muse("four-generations-bread"), category: "figure" as const, featured: true, title: "Four Generations at the Bread Table",
+    description: "Four generations make bread round one big wooden table — a girl of six on a stool working the dough, a woman of thirty-four beside her, her mother of sixty-two scattering flour, and a great-grandmother of eighty-six in one red scarf smiling at them, everyone white with flour, one big window lighting the room.",
+    view: ["scene", "three-quarter", "window", "advanced"], tags: ["four-generations", "family", "bread", "baking", "dough", "flour", "table", "window", "child", "senior", "great-grandmother", "red-scarf", "white-dresses", "stool", "kneading", "hands", "warm-light", "interior", "generations", "scene", "tenderness", "wood", "stone-wall"],
+    focus: "Four heads step down in age across one window-lit table. Fix that staircase of heads first, then let the white dresses merge into one field of flour.",
+    landmarks: ["The four heads form a descending line from the great-grandmother to the child", "The red scarf is the only saturated color in a white picture", "Flour falls in a bright stream from the grandmother's hand to the board"],
+  },
 ];

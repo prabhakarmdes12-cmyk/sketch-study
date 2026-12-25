@@ -90,7 +90,9 @@ Up to ten pictures are made in one round.
 | 48 | Gardener, 69 | Pushing a barrow of dahlias | Straw hat, faded blue | Broken sun and shade |
 | 49 | Greek widow, 88 | Seated at a blue door | Black dress and scarf | White wall, hard sun |
 
-## Finale
+## Finale (done)
+
+**Status: the plan of 50 is complete** — scenes 1–50 all shipped.
 
 | No. | Who | Pose | Dress | Light |
 |---|---|---|---|---|
