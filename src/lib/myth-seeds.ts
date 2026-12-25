@@ -71,4 +71,25 @@ export const myths: StudyDraft[] = [
     focus: "Start with one fast S from the raised hand down to the front foot. Lose the outline where leaves cover it: there she becomes the tree.",
     landmarks: ["The body goes one way and the face looks the other", "The back foot is up on its toes", "Hair and shoulders have a thin bright edge from the sun behind"],
   },
+  {
+    ...scene("apsara-tribhanga-dancer"), title: "Apsara in Tribhanga",
+    description: "A celestial dancer stands in the three-bend tribhanga pose, weight on one leg, in a fitted long-sleeved bodice with a high neck and a long flower-motif skirt, pearls and a jewelled headdress.",
+    view: ["full-body", "three-quarter", "soft-studio", "intermediate"], tags: ["apsara", "india", "classical-dance", "tribhanga", "standing", "jewellery", "headdress", "pearls", "kundal", "bangles", "long-sleeves", "high-neck", "covered", "flower-motif"],
+    focus: "Tribhanga is three bends at the head, chest and hip. Find the weight leg first, then let each bend answer it.",
+    landmarks: ["The head, chest and hip each bend to a different side", "The skirt falls straight from the bent hip", "The bangles and pearls mark the rhythm of the arms"],
+  },
+  {
+    ...scene("apsara-lotus-hold"), title: "Apsara with a Lotus",
+    description: "A celestial dancer holds a single pink lotus near her chest, her head turned gently to one side, in a fitted long-sleeved bodice with a high neck and layered pearls.",
+    view: ["half-body", "three-quarter", "warm-ambient", "beginner"], tags: ["apsara", "india", "classical-dance", "lotus", "flower", "standing", "jewellery", "pearls", "headdress", "long-sleeves", "high-neck", "covered", "calm"],
+    focus: "A small flower in both hands makes a clear focal point; keep the rest of the figure in calmer values.",
+    landmarks: ["The lotus sits in both hands at chest height", "The head turns away from the hands", "The pearls fall in two rows across the chest"],
+  },
+  {
+    ...scene("apsara-veena-seated"), title: "Apsara with a Veena",
+    description: "A celestial musician sits holding a veena stringed instrument, looking to one side, in a fitted long-sleeved bodice with a high neck, pearls and a jewelled headdress.",
+    view: ["half-body", "profile", "window", "intermediate"], tags: ["apsara", "india", "music", "veena", "seated", "instrument", "jewellery", "pearls", "headdress", "long-sleeves", "high-neck", "covered", "calm"],
+    focus: "The veena is a long diagonal line across the body; find it before the hands.",
+    landmarks: ["The neck of the veena runs diagonally from the shoulder", "The hand rests on the strings", "The head faces away from the instrument"],
+  },
 ];
