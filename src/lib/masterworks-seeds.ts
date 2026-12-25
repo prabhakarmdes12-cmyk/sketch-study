@@ -164,4 +164,11 @@ export const masterworks: StudyDraft[] = [
     focus: "Two heads lean into one contact point — draw that point first; the smiles, the braid and the orange all balance around it.",
     landmarks: ["The girl's cheek meets the woman's in one small warm triangle", "The orange sits alone at the bottom right of the step", "The braid falls as one dark rope between the two figures"],
   },
+  {
+    ...muse("vesna-thistles-meadow"), category: "figure" as const, title: "Thistles in the Meadow",
+    description: "Vesna carries a laughing child piggyback through a meadow of thistles and cornflowers — her copper fringe and long braids above a linen blouse and gray skirt, the child barefoot in a cream tunic, her boots striding through the flowers.",
+    view: ["full-body", "three-quarter", "golden-hour", "intermediate"], tags: ["masterworks", "vesna", "piggyback", "child", "two-figures", "meadow", "thistle", "cornflower", "linen-blouse", "gray-skirt", "braids", "copper-fringe", "laughing", "walking", "barefoot-child", "brown-boots", "evening-light", "green", "blue-flowers", "full-length", "outdoor", "hands", "sky"],
+    focus: "The two bodies read as one column with a small X of arms at the top. Fix that shared silhouette first; the laughing faces come last.",
+    landmarks: ["The child's arms wrap the neck into a small triangle above the blouse", "Her two braids fall as dark ropes over the white linen", "The bare feet hang at two different heights on either side of the skirt"],
+  },
 ];

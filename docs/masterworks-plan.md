@@ -38,6 +38,8 @@ foreshortening of scenes 2 and 10.
 
 ## Round 2
 
+**Status: complete** — all 10 scenes shipped (20 masterworks scenes in total with Round 1), pages live, head-guide overlays checked.
+
 | No. | After | Our scene | Model | Dress | Light |
 |---|---|---|---|---|---|
 | 11 | Raphael, La Fornarina | The Orange Grove: seated, wrapped, armlet | Tarini | Draped silk, gold band | Warm afternoon |
