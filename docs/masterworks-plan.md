@@ -21,6 +21,8 @@ foreshortening of scenes 2 and 10.
 
 ## Round 1
 
+**Status: complete** — all 10 scenes plus the three portraits shipped (13 images), pages live, head-guide overlays verified on all 13 faces.
+
 | No. | After | Our scene | Model | Dress | Light |
 |---|---|---|---|---|---|
 | 1 | Botticelli, Venus (nude) | The Shell at Dawn: same S-curve, fully draped | Elodie | Ivory chiton, coral cloak | Dawn on the shore |
