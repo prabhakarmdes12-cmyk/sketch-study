@@ -45,7 +45,7 @@ Up to ten pictures are made in one round.
 | 18 | Old reader, 80 | Bent over a great book | Red wool robe, glasses | One candle |
 | 19 | Couple, 75 and 78 | Slow dance in the kitchen | Flowered dress, braces | Afternoon window |
 
-## Round 3
+## Round 3 (done)
 
 | No. | Who | Pose | Dress | Light |
 |---|---|---|---|---|

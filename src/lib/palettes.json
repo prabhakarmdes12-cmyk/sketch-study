@@ -11497,5 +11497,94 @@
   "#524333",
   "#3b2d1d",
   "#1f170f"
+ ],
+ "muse-bhanwar-puppets.jpg": [
+  "#d5af8e",
+  "#b46e36",
+  "#874923",
+  "#613417",
+  "#3b2111",
+  "#061c3d",
+  "#1b0f08"
+ ],
+ "muse-clara-boot.jpg": [
+  "#cfcac0",
+  "#b2abab",
+  "#99928f",
+  "#7e7169",
+  "#635446",
+  "#45392f",
+  "#231a12"
+ ],
+ "muse-galina-snow.jpg": [
+  "#e7e3e5",
+  "#dcd6d9",
+  "#c5c2c4",
+  "#aca6a5",
+  "#787a7d",
+  "#504b53",
+  "#281c27"
+ ],
+ "muse-haruka-kimono.jpg": [
+  "#e4dbcd",
+  "#d8cbbc",
+  "#c5b39e",
+  "#a08e7c",
+  "#6c686d",
+  "#5e413a",
+  "#33161d"
+ ],
+ "muse-iris-flora-lanterns.jpg": [
+  "#d28452",
+  "#747493",
+  "#5a505c",
+  "#363230",
+  "#222719",
+  "#141b12",
+  "#0a0e09"
+ ],
+ "muse-jacinta-wheel.jpg": [
+  "#eae9e6",
+  "#b1a396",
+  "#857360",
+  "#685643",
+  "#4c3925",
+  "#2d2113",
+  "#110c06"
+ ],
+ "muse-juno-infanta.jpg": [
+  "#b5b1ab",
+  "#847d76",
+  "#585148",
+  "#302a21",
+  "#1c120d",
+  "#050302"
+ ],
+ "muse-leon-drummer.jpg": [
+  "#e0dcd8",
+  "#d3ceca",
+  "#c9c4c0",
+  "#beb8b3",
+  "#a69386",
+  "#894f3e",
+  "#3b1a1c"
+ ],
+ "muse-lucien-conductor.jpg": [
+  "#d3b48e",
+  "#88623b",
+  "#44301d",
+  "#22170d",
+  "#120c08",
+  "#0a0605",
+  "#030304"
+ ],
+ "muse-pavel-scythe.jpg": [
+  "#d9dede",
+  "#bed6e6",
+  "#a6c4dd",
+  "#c79f64",
+  "#a47b43",
+  "#7c582c",
+  "#503619"
  ]
 }
