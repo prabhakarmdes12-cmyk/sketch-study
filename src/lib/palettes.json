@@ -12741,5 +12741,936 @@
   "#1e1e1e",
   "#161616",
   "#0e0e0e"
+ ],
+ "angle-eyelevel.jpg": [
+  "#d8c9ba",
+  "#af9a8b",
+  "#7f6a5d",
+  "#484645",
+  "#3d3d3d",
+  "#31302f",
+  "#13100d"
+ ],
+ "angle-profile-down-dark.jpg": [
+  "#474644",
+  "#3d3d3c",
+  "#2a2b2c",
+  "#15191c",
+  "#04080a"
+ ],
+ "angle-seated-linen-profile.jpg": [
+  "#cdbaad",
+  "#9b8275",
+  "#665e57",
+  "#4f4e4d",
+  "#42403e",
+  "#342e2a",
+  "#1f150d"
+ ],
+ "angle-standing-green-dress.jpg": [
+  "#554f48",
+  "#46433d",
+  "#393731",
+  "#272b25",
+  "#181f1a",
+  "#060a09"
+ ],
+ "muse-elodie-hands-fan.jpg": [
+  "#d1af8b",
+  "#ad8a69",
+  "#7e5b42",
+  "#4c2b1c",
+  "#2d120b",
+  "#170a05",
+  "#070201"
+ ],
+ "muse-elodie-hands-glove.jpg": [
+  "#d7af90",
+  "#a27358",
+  "#643d2a",
+  "#351c0f",
+  "#23140a",
+  "#160a05",
+  "#090402"
+ ],
+ "muse-elodie-hands-lap.jpg": [
+  "#ca9270",
+  "#8e5942",
+  "#461a16",
+  "#281a0b",
+  "#2b0a0b",
+  "#170906",
+  "#090202"
+ ],
+ "muse-elodie-hands-throat.jpg": [
+  "#d6a278",
+  "#af7e58",
+  "#865a3d",
+  "#5f3920",
+  "#3d1d0d",
+  "#200d07",
+  "#0b0402"
+ ],
+ "muse-elodie-profile-chin-up.jpg": [
+  "#d9b08d",
+  "#946850",
+  "#603029",
+  "#341d10",
+  "#23150c",
+  "#170d07",
+  "#0c0402"
+ ],
+ "muse-elodie-profile-down.jpg": [
+  "#c09169",
+  "#906245",
+  "#593823",
+  "#35200f",
+  "#25140a",
+  "#170c06",
+  "#0a0402"
+ ],
+ "muse-elodie-profile-hair.jpg": [
+  "#c49470",
+  "#805438",
+  "#4f2c17",
+  "#27170c",
+  "#180e07",
+  "#100704",
+  "#050201"
+ ],
+ "muse-elodie-profile-lamp.jpg": [
+  "#c8916a",
+  "#85583a",
+  "#472818",
+  "#2c170b",
+  "#1c0f08",
+  "#120904",
+  "#060201"
+ ],
+ "muse-elodie-profile-satin-cushion.jpg": [
+  "#d1a27c",
+  "#8c6247",
+  "#553520",
+  "#2a160c",
+  "#1a0e07",
+  "#100804",
+  "#070301"
+ ],
+ "muse-elodie-profile-shoulder.jpg": [
+  "#d9a377",
+  "#85553b",
+  "#3d2418",
+  "#23190e",
+  "#2f0a0c",
+  "#170c07",
+  "#0b0402"
+ ],
+ "muse-elodie-gilded-salon.jpg": [
+  "#c3996e",
+  "#80552f",
+  "#353125",
+  "#291310",
+  "#071d1e",
+  "#130909",
+  "#050507"
+ ],
+ "muse-elodie-head-bowed.jpg": [
+  "#c79e81",
+  "#916c55",
+  "#644536",
+  "#3d3d3c",
+  "#2f2e2e",
+  "#1e1c1f",
+  "#0f060c"
+ ],
+ "muse-elodie-lace-profile.jpg": [
+  "#fadd9e",
+  "#a16332",
+  "#623316",
+  "#3e1d0b",
+  "#261308",
+  "#130a05",
+  "#060301"
+ ],
+ "muse-elodie-night-garden.jpg": [
+  "#857474",
+  "#586c80",
+  "#435a6f",
+  "#46423e",
+  "#272a27",
+  "#191816",
+  "#0d0606"
+ ],
+ "muse-elodie-evening-blanket-chair.jpg": [
+  "#6d4328",
+  "#453020",
+  "#291c12",
+  "#18110b",
+  "#0e0907",
+  "#050304"
+ ],
+ "muse-elodie-evening-bookshelf.jpg": [
+  "#b3835a",
+  "#6e4c31",
+  "#3b2516",
+  "#23140d",
+  "#150c08",
+  "#0c0505",
+  "#030304"
+ ],
+ "muse-elodie-evening-flowers-window.jpg": [
+  "#b09da6",
+  "#625c61",
+  "#443c39",
+  "#29221c",
+  "#18130f",
+  "#0d0908",
+  "#030204"
+ ],
+ "muse-elodie-evening-piano.jpg": [
+  "#7d5638",
+  "#312012",
+  "#150d07",
+  "#0b0705",
+  "#050404",
+  "#010103"
+ ],
+ "muse-elodie-evening-pouring-tea.jpg": [
+  "#cb9d6a",
+  "#7f5c3f",
+  "#4d3321",
+  "#26160f",
+  "#110e0d",
+  "#130708",
+  "#070507"
+ ],
+ "muse-elodie-evening-reading-lamp.jpg": [
+  "#c59660",
+  "#755332",
+  "#3f2d1b",
+  "#271a10",
+  "#170e09",
+  "#0d0806",
+  "#040304"
+ ],
+ "muse-elodie-evening-sewing-fire.jpg": [
+  "#ad7348",
+  "#623c26",
+  "#321c10",
+  "#19120b",
+  "#1e0809",
+  "#0d0707",
+  "#050305"
+ ],
+ "muse-elodie-evening-teacup-fire.jpg": [
+  "#c38f5c",
+  "#73492c",
+  "#402413",
+  "#26160c",
+  "#160b08",
+  "#0c0505",
+  "#040304"
+ ],
+ "muse-elodie-evening-window-rain.jpg": [
+  "#a8b2b9",
+  "#7d8181",
+  "#5b5b58",
+  "#3a3733",
+  "#24211f",
+  "#150e0f",
+  "#050406"
+ ],
+ "muse-elodie-evening-writing-desk.jpg": [
+  "#b0865c",
+  "#734d30",
+  "#3b2412",
+  "#1b120a",
+  "#0f0a07",
+  "#090505",
+  "#020204"
+ ],
+ "angle-back-level.jpg": [
+  "#dbd1c1",
+  "#beb3a1",
+  "#8d8173",
+  "#3b3a3c",
+  "#313132",
+  "#262424",
+  "#0c0a09"
+ ],
+ "angle-front-chin-down.jpg": [
+  "#c1b8a8",
+  "#ab9f8f",
+  "#917c6c",
+  "#655348",
+  "#343231",
+  "#1e1916",
+  "#0a0807"
+ ],
+ "angle-front-chin-up.jpg": [
+  "#d6c9ba",
+  "#c7b4a1",
+  "#ac8d78",
+  "#7e604f",
+  "#393738",
+  "#2a2827",
+  "#0d0b09"
+ ],
+ "angle-head-tilt-shoulder.jpg": [
+  "#d2cabf",
+  "#c0b1a3",
+  "#a38876",
+  "#755c4d",
+  "#353435",
+  "#2a2a2a",
+  "#100f0d"
+ ],
+ "angle-three-quarter-back-left.jpg": [
+  "#e0d6c8",
+  "#b1a493",
+  "#85796a",
+  "#434243",
+  "#373535",
+  "#262222",
+  "#0c0a09"
+ ],
+ "angle-three-quarter-back-right.jpg": [
+  "#ccbdad",
+  "#897a6a",
+  "#64564b",
+  "#333132",
+  "#282525",
+  "#171312",
+  "#0a0807"
+ ],
+ "angle-three-quarter-high-left.jpg": [
+  "#d2c3b4",
+  "#b29b89",
+  "#82695a",
+  "#383635",
+  "#2d2d2d",
+  "#232221",
+  "#0b0a09"
+ ],
+ "angle-three-quarter-low-right.jpg": [
+  "#c3b4a3",
+  "#aa927f",
+  "#856e5f",
+  "#4e4947",
+  "#3d3a3a",
+  "#292524",
+  "#120f0d"
+ ],
+ "angle-worms-eye-front.jpg": [
+  "#d4c9b9",
+  "#c0ac99",
+  "#a18674",
+  "#7a5c4d",
+  "#47413f",
+  "#353332",
+  "#0f0c0a"
+ ],
+ "angle-back-low.jpg": [
+  "#d6cdbf",
+  "#afa394",
+  "#2e2d2d",
+  "#242323",
+  "#1a1a19",
+  "#0c0c0a"
+ ],
+ "angle-profile-chin-down-left.jpg": [
+  "#d1c8ba",
+  "#ab8f78",
+  "#7d624f",
+  "#383737",
+  "#2c2b2a",
+  "#212020",
+  "#13100e"
+ ],
+ "angle-profile-chin-up-left.jpg": [
+  "#d7ccbd",
+  "#b89f8a",
+  "#806554",
+  "#32302f",
+  "#292929",
+  "#212020",
+  "#0b0a08"
+ ],
+ "angle-three-quarter-high-right.jpg": [
+  "#dcd3c4",
+  "#c4b3a0",
+  "#aa8e78",
+  "#765a4a",
+  "#2d2c2c",
+  "#201e1d",
+  "#0e0c0a"
+ ],
+ "angle-three-quarter-level-left.jpg": [
+  "#d2c8ba",
+  "#baa695",
+  "#997a68",
+  "#625044",
+  "#2a2a2b",
+  "#1f1e1f",
+  "#0f0e0e"
+ ],
+ "angle-three-quarter-level-right.jpg": [
+  "#dacebf",
+  "#baa08c",
+  "#856755",
+  "#3b3430",
+  "#292828",
+  "#1f1e1d",
+  "#0c0a09"
+ ],
+ "angle-three-quarter-low-left.jpg": [
+  "#d7cebe",
+  "#baad9a",
+  "#9b836f",
+  "#634e40",
+  "#292523",
+  "#1d1d1c",
+  "#0f0c0a"
+ ],
+ "angle-three-quarter-tilt-shoulder-left.jpg": [
+  "#cbc1b5",
+  "#ac9788",
+  "#786255",
+  "#2f2c2c",
+  "#222223",
+  "#191819",
+  "#0b0b0a"
+ ],
+ "angle-front-tilt-shoulder-left.jpg": [
+  "#dfd8cd",
+  "#cdb7a7",
+  "#ad8e7a",
+  "#7d5a49",
+  "#333334",
+  "#2c2c2c",
+  "#12100e"
+ ],
+ "angle-front-tilt-shoulder-right.jpg": [
+  "#ddd5ca",
+  "#cebcad",
+  "#b49987",
+  "#846c5e",
+  "#363434",
+  "#272727",
+  "#0f0e0e"
+ ],
+ "muse-apsara-lotus-hold.jpg": [
+  "#ac7a5f",
+  "#7e4e3e",
+  "#553026",
+  "#32241e",
+  "#241b17",
+  "#1b1411",
+  "#120d0c"
+ ],
+ "muse-apsara-tribhanga-dancer.jpg": [
+  "#9c7650",
+  "#6e4d32",
+  "#49301f",
+  "#332116",
+  "#23160f",
+  "#170f0b",
+  "#0c0805"
+ ],
+ "muse-apsara-veena-seated.jpg": [
+  "#b4946f",
+  "#8c6948",
+  "#60432c",
+  "#3b261a",
+  "#271a11",
+  "#1b120c",
+  "#0e0906"
+ ],
+ "feet-ankle-boots.jpg": [
+  "#65605e",
+  "#565251",
+  "#3f3d3e",
+  "#343233",
+  "#282728",
+  "#1c1c1d",
+  "#0d0d0d"
+ ],
+ "feet-standing-bare.jpg": [
+  "#b58c77",
+  "#3d3a3a",
+  "#2f2f30",
+  "#232326",
+  "#1c1c1e",
+  "#141415",
+  "#0c0c0c"
+ ],
+ "hands-clasped.jpg": [
+  "#bba691",
+  "#9d7d64",
+  "#6c4f3c",
+  "#342c27",
+  "#232222",
+  "#1a1a19",
+  "#101010"
+ ],
+ "hands-draped-cloth.jpg": [
+  "#cfc0af",
+  "#a5907a",
+  "#705e4b",
+  "#372f29",
+  "#21201f",
+  "#161210",
+  "#090705"
+ ],
+ "hands-fist-relaxed.jpg": [
+  "#cab5a4",
+  "#a98d7b",
+  "#7c6455",
+  "#2d2c2c",
+  "#242424",
+  "#1c1c1c",
+  "#111111"
+ ],
+ "hands-holding-pen.jpg": [
+  "#c1b8b0",
+  "#af8c76",
+  "#835e4a",
+  "#2d2a29",
+  "#232222",
+  "#1b1b1a",
+  "#121110"
+ ],
+ "hands-open-palm.jpg": [
+  "#d6bdac",
+  "#bb917b",
+  "#826452",
+  "#383535",
+  "#29292a",
+  "#1e1e1e",
+  "#131314"
+ ],
+ "hands-reaching.jpg": [
+  "#c4b39c",
+  "#988169",
+  "#624d3d",
+  "#262625",
+  "#1d1d1c",
+  "#161716",
+  "#121211"
+ ],
+ "muse-apsara-v2-lotus.jpg": [
+  "#9c704d",
+  "#795535",
+  "#583b22",
+  "#3c2615",
+  "#281b10",
+  "#1a110a",
+  "#0c0806"
+ ],
+ "muse-apsara-v2-tribhanga.jpg": [
+  "#a0734c",
+  "#764f35",
+  "#553624",
+  "#3a2416",
+  "#2a1a10",
+  "#1c110b",
+  "#100906"
+ ],
+ "muse-apsara-v2-veena.jpg": [
+  "#a37a54",
+  "#765234",
+  "#553722",
+  "#3a2314",
+  "#28170d",
+  "#1b0f09",
+  "#0d0705"
+ ],
+ "action-arms-overhead.jpg": [
+  "#d5c9ba",
+  "#71645a",
+  "#3e3b3a",
+  "#2c2a2b",
+  "#222121",
+  "#1b1b1b",
+  "#141413"
+ ],
+ "action-crouch-leap.jpg": [
+  "#424041",
+  "#343435",
+  "#2b2b2b",
+  "#232323",
+  "#1a1a1b",
+  "#0d0d0e"
+ ],
+ "action-dance-spin.jpg": [
+  "#d8cabe",
+  "#5b5351",
+  "#323133",
+  "#222222",
+  "#171717",
+  "#0e0e0e",
+  "#070707"
+ ],
+ "action-jump-rope.jpg": [
+  "#3b3a3e",
+  "#313033",
+  "#272729",
+  "#1e1e20",
+  "#151517",
+  "#0b0b0c"
+ ],
+ "action-kick.jpg": [
+  "#d1c6bb",
+  "#85736b",
+  "#2d2c2e",
+  "#232225",
+  "#1b1b1d",
+  "#151516",
+  "#0d0e0f"
+ ],
+ "action-reach-up.jpg": [
+  "#d9cbbe",
+  "#242425",
+  "#1d1d1e",
+  "#161616",
+  "#101010",
+  "#0b0b0b"
+ ],
+ "action-run.jpg": [
+  "#464143",
+  "#2f2f31",
+  "#272727",
+  "#1f1f1f",
+  "#181818",
+  "#0c0c0d"
+ ],
+ "action-twist.jpg": [
+  "#dcd1c6",
+  "#827467",
+  "#2d2b2a",
+  "#201f20",
+  "#191919",
+  "#131313",
+  "#0b0b0a"
+ ],
+ "martial-crane-balance.jpg": [
+  "#56514f",
+  "#333335",
+  "#262627",
+  "#1c1c1e",
+  "#151516",
+  "#0e0e0f"
+ ],
+ "martial-flying-side-kick.jpg": [
+  "#3c3a3d",
+  "#2c2a2d",
+  "#222123",
+  "#1c1b1c",
+  "#151516",
+  "#0f0f0f"
+ ],
+ "martial-front-kick.jpg": [
+  "#403d3e",
+  "#303031",
+  "#282828",
+  "#202021",
+  "#181819",
+  "#0c0d0f"
+ ],
+ "martial-guard-stance.jpg": [
+  "#4b4648",
+  "#2b2b2d",
+  "#222223",
+  "#1b1b1c",
+  "#141415",
+  "#0e0e0f"
+ ],
+ "martial-horse-stance.jpg": [
+  "#424043",
+  "#2d2d31",
+  "#242428",
+  "#1c1c1f",
+  "#151517",
+  "#0e0e0f"
+ ],
+ "martial-one-inch-punch.jpg": [
+  "#3e3d3f",
+  "#363637",
+  "#2f2f30",
+  "#272728",
+  "#1e1e1f",
+  "#0f0f11"
+ ],
+ "yoga-boat.jpg": [
+  "#403734",
+  "#2d2928",
+  "#232020",
+  "#191818",
+  "#121111",
+  "#0a0a0a"
+ ],
+ "yoga-bridge.jpg": [
+  "#343339",
+  "#2b2b30",
+  "#232226",
+  "#1c1b1e",
+  "#161618",
+  "#0f0f10"
+ ],
+ "yoga-childs-pose.jpg": [
+  "#59585a",
+  "#3f3f41",
+  "#303032",
+  "#222224",
+  "#181819",
+  "#0f0f0f"
+ ],
+ "yoga-cobra.jpg": [
+  "#e0d4c2",
+  "#a98b75",
+  "#514843",
+  "#363638",
+  "#2b2b2d",
+  "#202022",
+  "#0d0d0f"
+ ],
+ "yoga-downward-dog.jpg": [
+  "#49484e",
+  "#3b3a3f",
+  "#302f34",
+  "#262629",
+  "#1c1c1e",
+  "#0b0c10"
+ ],
+ "yoga-lotus-seated.jpg": [
+  "#ddd0c3",
+  "#b39783",
+  "#765b4a",
+  "#282624",
+  "#1d1c1c",
+  "#141413",
+  "#0c0b0b"
+ ],
+ "yoga-mountain.jpg": [
+  "#ddd2c7",
+  "#a08271",
+  "#453c38",
+  "#212122",
+  "#191919",
+  "#131313",
+  "#0c0c0c"
+ ],
+ "yoga-tree.jpg": [
+  "#534e4f",
+  "#333234",
+  "#262628",
+  "#1d1d1f",
+  "#161617",
+  "#0e0e0f"
+ ],
+ "yoga-triangle.jpg": [
+  "#ddd0c2",
+  "#967f70",
+  "#3c3b3c",
+  "#2f2f30",
+  "#242425",
+  "#1b1b1b",
+  "#111112"
+ ],
+ "yoga-warrior-two.jpg": [
+  "#4e4b4b",
+  "#3a3a3d",
+  "#2e2e30",
+  "#222224",
+  "#19191a",
+  "#0e0e0e"
+ ],
+ "muse-apsara-red-lotus.jpg": [
+  "#a26d4b",
+  "#77472d",
+  "#562619",
+  "#351d10",
+  "#25140c",
+  "#190e08",
+  "#0e0806"
+ ],
+ "muse-apsara-red-tribhanga.jpg": [
+  "#976142",
+  "#713626",
+  "#4e2518",
+  "#3b190f",
+  "#29160c",
+  "#1b0e07",
+  "#0f0705"
+ ],
+ "muse-apsara-red-veena.jpg": [
+  "#a06e47",
+  "#7a482e",
+  "#5a3120",
+  "#421e13",
+  "#2d170d",
+  "#1e0f09",
+  "#110805"
+ ],
+ "div-deep-skin-man.jpg": [
+  "#e1d7cb",
+  "#c9bdad",
+  "#9a8276",
+  "#694e43",
+  "#353333",
+  "#2a2828",
+  "#1e1917"
+ ],
+ "div-deep-skin-woman.jpg": [
+  "#8b6557",
+  "#5f3f32",
+  "#2e2a2b",
+  "#242427",
+  "#1e1c1c",
+  "#151413",
+  "#090808"
+ ],
+ "div-east-asian-woman.jpg": [
+  "#caa18b",
+  "#966f5a",
+  "#593f32",
+  "#27282b",
+  "#1e1e20",
+  "#141415",
+  "#060606"
+ ],
+ "div-medium-brown-woman.jpg": [
+  "#d5cec4",
+  "#b8a291",
+  "#a27860",
+  "#76523f",
+  "#2f2d2e",
+  "#221f1e",
+  "#0e0a09"
+ ],
+ "div-older-fair-woman.jpg": [
+  "#cdc1b5",
+  "#bea99b",
+  "#a18e81",
+  "#836e62",
+  "#5c514a",
+  "#303032",
+  "#252525"
+ ],
+ "div-older-man.jpg": [
+  "#c6aa9b",
+  "#997d6e",
+  "#626060",
+  "#4e4c4d",
+  "#343131",
+  "#232325",
+  "#171718"
+ ],
+ "div-older-south-asian-man.jpg": [
+  "#e0d7cc",
+  "#c6b8a9",
+  "#b1917b",
+  "#8a6a56",
+  "#524135",
+  "#242323",
+  "#181819"
+ ],
+ "div-olive-man.jpg": [
+  "#cfa188",
+  "#9d755e",
+  "#644b3d",
+  "#313237",
+  "#2a2a2d",
+  "#222124",
+  "#151618"
+ ],
+ "div-tan-man.jpg": [
+  "#d1c6bb",
+  "#bb967c",
+  "#97725a",
+  "#62412d",
+  "#272524",
+  "#1a1a1a",
+  "#0b0b0a"
+ ],
+ "contour-back-standing.jpg": [
+  "#fffcf3",
+  "#fdf9f0",
+  "#fdf9ef",
+  "#fcf8ef",
+  "#f2efe7",
+  "#e6e3dd"
+ ],
+ "contour-crouch-side.jpg": [
+  "#fefdf8",
+  "#fbfaf5",
+  "#faf9f5",
+  "#faf9f4",
+  "#efefea",
+  "#e3e2de",
+  "#d4d3d0"
+ ],
+ "contour-hands-clasped.jpg": [
+  "#fffef3",
+  "#fefaef",
+  "#fdf9ee",
+  "#f4f1e7",
+  "#e9e6de",
+  "#dcdad3",
+  "#c6c5bf"
+ ],
+ "contour-head-profile.jpg": [
+  "#f6f2e8",
+  "#f5f0e8",
+  "#f4f0e6",
+  "#f3efe6",
+  "#f3efe4",
+  "#e5e1d9",
+  "#d6d3cb"
+ ],
+ "contour-head-three-quarter.jpg": [
+  "#fdfaf2",
+  "#faf6ef",
+  "#f9f6ed",
+  "#f8f5ec",
+  "#edeae3",
+  "#dedcd6",
+  "#cccac4"
+ ],
+ "contour-seated-crossed.jpg": [
+  "#fdfcf6",
+  "#f9f8f3",
+  "#f8f7f2",
+  "#f7f6f0",
+  "#ebeae6",
+  "#e0dfdb",
+  "#cfcecb"
+ ],
+ "contour-seated-profile.jpg": [
+  "#fffff8",
+  "#fffdf6",
+  "#fefbf4",
+  "#fcfaf3",
+  "#f0eee8",
+  "#e2e1db",
+  "#d0cfcb"
+ ],
+ "contour-standing-front.jpg": [
+  "#fdfcf8",
+  "#faf9f5",
+  "#faf9f4",
+  "#f9f8f3",
+  "#eeeeea",
+  "#e3e2df",
+  "#d2d2cf"
+ ],
+ "contour-walking-figure.jpg": [
+  "#fdfbf4",
+  "#f9f6f0",
+  "#f7f6f0",
+  "#f7f5ee",
+  "#eceae4",
+  "#deddd8",
+  "#cdcbc7"
  ]
 }

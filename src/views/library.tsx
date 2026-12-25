@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lightbulb, Plus } from "lucide-react";
+import { BookOpen, Lightbulb, Plus } from "lucide-react";
 import { LibraryFilters, type FilterValues } from "@/components/client-bits";
 import { AiSwitch } from "@/components/AiSwitch";
 import { GalleryChips } from "@/components/GalleryLinks";
@@ -128,6 +128,24 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
         {values.q === "painted-pose" && (
           <div className="mt-5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-sm text-muted">
             <b className="text-fg">Painted poses:</b> original AI-generated portraits that borrow a pose, light or palette from painting. They do not show real people. Check costume and instrument details against real sources before you copy them.
+          </div>
+        )}
+
+        {!Object.values(values).some(Boolean) && (
+          <div className="mt-5 flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/5 p-4 text-sm">
+            <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+            <div className="space-y-1 text-muted">
+              <p>
+                <b className="text-fg">New to drawing?</b> Press <b className="text-fg">Start here</b> above to see beginner references first, easiest first. Begin with a front view or a head turned slightly, then try a profile.
+              </p>
+              <p>
+                Read the basics in{" "}
+                <Link href="/learn" className="font-semibold text-brand-ink underline">
+                  Learn
+                </Link>{" "}
+                before you move on to the harder angles.
+              </p>
+            </div>
           </div>
         )}
 

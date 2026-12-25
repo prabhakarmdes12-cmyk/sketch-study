@@ -188,6 +188,19 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
         ))}
         <button
           type="button"
+          onClick={() => {
+            const on = values.difficulty === "beginner";
+            // Starting out means the easy references come first, so the order follows the same choice.
+            push({ difficulty: on ? "" : "beginner", sort: on ? "" : "difficulty" });
+          }}
+          aria-pressed={values.difficulty === "beginner"}
+          title="Show beginner references first, easiest first"
+          className={`tool-btn rounded-full px-4 py-2 text-sm ${values.difficulty === "beginner" ? "tool-btn-on" : ""}`}
+        >
+          New to drawing? Start here
+        </button>
+        <button
+          type="button"
           onClick={() => push({ favorites: values.favorites ? "" : "1" })}
           aria-pressed={Boolean(values.favorites)}
           className={`tool-btn rounded-full px-4 py-2 text-sm ${values.favorites ? "tool-btn-on" : ""}`}

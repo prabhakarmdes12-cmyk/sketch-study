@@ -1,3 +1,5 @@
+import { CANDIDATE_CREATORS } from "./candidate-creators";
+
 export type CandidateGroup = {
   id: string;
   label: string;
@@ -308,7 +310,7 @@ export const CANDIDATE_SOURCES: CandidateSource[] = CANDIDATE_GROUPS.flatMap((gr
     candidateLighting: group.candidateLighting,
     guideSlug: group.guideSlug,
     sourceUrl,
-    creator: "",
+    creator: CANDIDATE_CREATORS[sourceUrl] ?? "",
     license: "Pexels License",
     kind: "photo" as const,
   })),

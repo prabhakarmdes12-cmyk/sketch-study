@@ -26,7 +26,7 @@ const STEP_HINTS: Record<PaintTune["steps"], string> = {
 };
 
 /** Hand controls for the painted view: values for both media, and paint, water and paper for watercolor. */
-export function PaintMixer({ medium, tune, onChange }: { medium: "charcoal" | "watercolor"; tune: PaintTune; onChange: (tune: PaintTune) => void }) {
+export function PaintMixer({ medium, tune, onChange }: { medium: "charcoal" | "watercolor" | "oilpastel"; tune: PaintTune; onChange: (tune: PaintTune) => void }) {
   const set = (change: Partial<PaintTune>) => onChange({ ...tune, ...change });
   const slider = ([key, label, low, high]: [TuneSlider, string, string, string]) => (
     <label key={key} className="block text-xs">

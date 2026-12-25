@@ -69,7 +69,7 @@ export default function PracticePlayer({
   const [shift, setShift] = useState(start.shift);
   const [blur, setBlur] = useState(start.blur);
   const [media, setMedia] = useState(start.media);
-  const painted = mediaView(media, start.wash, start.coal, start.stage, start.tune);
+  const painted = mediaView(media, start.wash, start.coal, start.pastel, start.stage, start.tune);
   const [guide, setGuide] = useState(start.guide);
   const [planes, setPlanes] = useState(start.planes);
   /** Guides moved by hand, or placed on the study page, for each picture. The others start where the head is. */
