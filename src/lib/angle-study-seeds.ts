@@ -213,6 +213,14 @@ const drafts: Draft[] = [
     landmarks: ["The crown of the head is a clear rounded shape", "The nape meets the collar at one line", "The shoulders stay broad and level"],
   },
   {
+    slug: "angle-back-level", title: "Back, Head Level",
+    description: "A short-haired woman in a plain cream high-neck top is seen from directly behind with her head held level, the bob falling straight to the nape, on a dark charcoal backdrop.",
+    file: "angle-back-level.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "back-view", "level", "nape"],
+    focus: "With the head level, the back of the skull is a clean dome and the hairline is a straight horizontal edge.",
+    landmarks: ["The bob's lower edge sits level across the back of the neck", "The collar is a flat band under the nape", "The shoulders are symmetrical and square to the frame"],
+  },
+  {
     slug: "angle-profile-chin-down-left", title: "Profile, Chin Down, Left",
     description: "A short-haired woman in a plain cream high-neck top faces left in profile with her head bowed and her eyes lowered, on a dark charcoal backdrop.",
     file: "angle-profile-chin-down-left.jpg", category: "face", shot: "head-shoulders", angle: "profile", lighting: "soft-studio", difficulty: "intermediate",
@@ -614,7 +622,7 @@ const drafts: Draft[] = [
   },
 ];
 
-/** The seventy-four angle studies as library rows, credited as AI-generated study models. */
+/** The seventy-five angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
