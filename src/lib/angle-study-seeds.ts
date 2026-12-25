@@ -114,9 +114,33 @@ const drafts: Draft[] = [
     focus: "At eye level the camera and the eyes share one line: place the eye line first, then turn the head under it.",
     landmarks: ["The eyes sit on one level line across the face", "The body turns less than the head, so the shoulders stay wide", "The collar follows the turn of the neck"],
   },
+  {
+    slug: "angle-profile-down-dark", title: "Profile, Head Down",
+    description: "A dark-haired woman in a charcoal turtleneck, hair pulled back, turns to a right-facing profile with her eyes lowered, on a grey studio backdrop.",
+    file: "angle-profile-down-dark.jpg", category: "face", shot: "head-shoulders", angle: "profile", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "down", "profile", "updo", "turtleneck", "studio"],
+    focus: "A lowered head shortens the face; keep the jaw line and the back of the neck as one continuous curve.",
+    landmarks: ["The brow and nose form the top of the profile line", "The turtleneck rises straight from the shoulders", "The hair mass sits low at the back of the skull"],
+  },
+  {
+    slug: "angle-seated-linen-profile", title: "Seated, Linen Shirt, Three-Quarter",
+    description: "A woman in a linen shirt and grey tweed trousers sits on a wooden stool, turned three-quarter, one forearm resting on her knee, on a grey backdrop.",
+    file: "angle-seated-linen-profile.jpg", category: "figure", shot: "half-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "pose", "seated", "linen", "tweed", "wooden-stool", "studio"],
+    focus: "A seated figure is built from three angles: the seat, the thigh and the back. Block those before the arms.",
+    landmarks: ["The thigh and the lower leg form a clear angle at the knee", "The shirt collar lies open and sits level with the shoulders", "The forearm rests on the knee and carries the weight of the pose"],
+  },
+  {
+    slug: "angle-standing-green-dress", title: "Standing, Green Knit Dress, Three-Quarter",
+    description: "A long-haired woman in a fitted dark green knit dress stands three-quarter to the lens with one hand on her hip, on a grey studio backdrop.",
+    file: "angle-standing-green-dress.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "pose", "standing", "knit-dress", "green", "hand-on-hip", "studio"],
+    focus: "Full length is a column with a tilt: find the centre line first, then let the hip and shoulder counter-turn.",
+    landmarks: ["The shoulders and hips tilt in opposite directions", "The arm at the hip makes a closed triangle with the waist", "The knit hem falls below the knee in one clean line"],
+  },
 ];
 
-/** The eleven angle studies as library rows, credited as AI-generated study models. */
+/** The fourteen angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);

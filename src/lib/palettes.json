@@ -12750,5 +12750,29 @@
   "#3d3d3d",
   "#31302f",
   "#13100d"
+ ],
+ "angle-profile-down-dark.jpg": [
+  "#474644",
+  "#3d3d3c",
+  "#2a2b2c",
+  "#15191c",
+  "#04080a"
+ ],
+ "angle-seated-linen-profile.jpg": [
+  "#cdbaad",
+  "#9b8275",
+  "#665e57",
+  "#4f4e4d",
+  "#42403e",
+  "#342e2a",
+  "#1f150d"
+ ],
+ "angle-standing-green-dress.jpg": [
+  "#554f48",
+  "#46433d",
+  "#393731",
+  "#272b25",
+  "#181f1a",
+  "#060a09"
  ]
 }
