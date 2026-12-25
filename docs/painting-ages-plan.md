@@ -60,7 +60,7 @@ Up to ten pictures are made in one round.
 | 28 | Winter lady, 63 | Walking against the snow | Plum coat, fur-look collar | Pale snow light |
 | 29 | Bhanwar, 74 | Telling a story with puppets | White angarkha, giant turban | Desert firelight |
 
-## Round 4
+## Round 4 (done)
 
 | No. | Who | Pose | Dress | Light |
 |---|---|---|---|---|
