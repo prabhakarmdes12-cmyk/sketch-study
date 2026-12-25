@@ -166,6 +166,22 @@ export const STUDIO_WORDS = {
   tipPlaceholder: { en: "Reminder shown when this block starts", hi: "इस हिस्से के शुरू होने पर दिखने वाली याद" },
   weakSpots: { en: "Your weak spots", hi: "आपकी कमज़ोरियाँ" },
   whatToDraw: { en: "What to draw", hi: "क्या बनाएँ" },
+  gridWord: { en: "grid", hi: "ग्रिड" },
+  zoomLevel: { en: "Zoom level", hi: "ज़ूम स्तर" },
+  panHint: { en: "Drag to pan, pinch or Ctrl/⌘ + scroll to zoom. Guides and measurements stay attached to the photo.", hi: "खींचकर घुमाएँ, पिंच करें या Ctrl/⌘ + स्क्रॉल से ज़ूम करें। मार्गदर्शक और माप चित्र से जुड़े रहते हैं।" },
+  tipTerminator: { en: "Read from brightness alone, so dark hair and clothing also count as shadow. Trust your eye over the line.", hi: "सिर्फ़ चमक से पढ़ें, इसलिए गहरे बाल और कपड़े भी छाया गिने जाते हैं। रेखा से ज़्यादा अपनी नज़र पर भरोसा करें।" },
+  tipMeasure: { en: "Hang a line through one landmark, such as the tear duct, and see what else it crosses.", hi: "किसी एक बिंदु, जैसे आँसू की नली, से होकर रेखा डालें और देखें वह और क्या काटती है।" },
+  tipAngle: { en: "Put the two yellow points on any pair of landmarks to read the tilt. Guess before you look.", hi: "झुकाव पढ़ने के लिए दो पीले बिंदु किन्हीं दो प्रमुख बिंदुओं पर रखें। देखने से पहले अंदाज़ा लगाएँ।" },
+  tipHandles: { en: "After touching a handle, arrow keys nudge it by one pixel.", hi: "किसी हैंडल को छूने के बाद तीर वाले बटन उसे एक पिक्सल खिसकाते हैं।" },
+  compareLoad: { en: "Load a photo of your drawing, then pin two landmarks to check proportions.", hi: "अपने चित्र की फ़ोटो लोड करें, फिर अनुपात जाँचने के लिए दो प्रमुख बिंदु पिन करें।" },
+  compareDrag: { en: "Drag pins 1 and 2 to the same two landmarks in both images. Pupils work best. Zoom each image to place them exactly.", hi: "दोनों चित्रों में पिन 1 और 2 को एक ही दो प्रमुख बिंदुओं पर खींचें। पुतलियाँ सबसे अच्छी रहती हैं। हर चित्र को ज़ूम करके ठीक जगह रखें।" },
+  diffHint: { en: "Black means the two images agree. Bright shapes show where they differ.", hi: "काला मतलब दोनों चित्र मेल खाते हैं। चमकीले आकार दिखाते हैं कि कहाँ फ़र्क है।" },
+  paperCrop: { en: "Paper size (crop frame)", hi: "कागज़ का आकार (कट फ़्रेम)" },
+  lineColour: { en: "Line colour", hi: "रेखा का रंग" },
+  measure: { en: "Measure", hi: "माप" },
+  notesPlaceholder: { en: "What went well? What to fix next time? (e.g. eyes too high, shadows too warm)", hi: "क्या अच्छा रहा? अगली बार क्या ठीक करना है? (जैसे आँखें ऊँची, छाया बहुत गर्म)" },
+  attachPhoto: { en: "Attach a photo of your work.", hi: "अपने काम की एक फ़ोटो जोड़ें।" },
+  compareHead2: { en: "Compare with your drawing", hi: "अपने चित्र से तुलना करें" },
 } as const;
 
 /** The Hindi label for a key, or the English one when the language is not Hindi. */

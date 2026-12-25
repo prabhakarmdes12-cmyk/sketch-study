@@ -1,6 +1,7 @@
 "use client";
 
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { optionText, intervalText } from "@/lib/taxonomy-hi";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Coffee, Plus, Trash2 } from "lucide-react";
 import { CLASS_PHASES, formatDuration, presetTotalSeconds, type ClassPreset, type Segment } from "@/lib/taxonomy";
@@ -85,7 +86,7 @@ export function ClassBuilder({ draft, onSaved, onCancel, lang = "en" }: { draft:
                 <select aria-label={`${w("block")} ${i + 1} ${w("blockPhase")}`} className="field-sm w-32" value={r.phase ?? "main"} onChange={(e) => patch(r.key, { phase: e.target.value as Segment["phase"] })}>
                   {CLASS_PHASES.map((p) => (
                     <option key={p.value} value={p.value}>
-                      {p.label}
+                      {optionText("phase", p.value, p.label, lang)}
                     </option>
                   ))}
                 </select>

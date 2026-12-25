@@ -34,6 +34,7 @@ import {
 import { ClassBuilder, NEW_CLASS, type ClassDraft } from "./studio/ClassBuilder";
 import PracticePlayer, { type DrawnPose, type QueueItem } from "./studio/PracticePlayer";
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { optionText, intervalText } from "@/lib/taxonomy-hi";
 import { RubricInput } from "./studio/Rubric";
 import { saveRequest } from "@/lib/browser-store";
 
@@ -402,7 +403,7 @@ export default function PracticeSession({
                 <h3 className="mt-1 truncate font-display text-xl">{pinnedRef.title}</h3>
                 <p className="mt-1 text-xs text-muted">
                   {initialView?.paperId !== "none" ? `${PAPERS.find((p) => p.id === initialView?.paperId)?.label ?? "Paper"} ${w("lockedCrop")}` : w("originalRatio")}
-                  {initialView?.gridKind && initialView.gridKind !== "none" ? ` · ${GRID_KINDS.find((g) => g.id === initialView.gridKind)?.label} grid` : ""}
+                  {initialView?.gridKind && initialView.gridKind !== "none" ? ` · ${optionText("grid", initialView.gridKind, GRID_KINDS.find((g) => g.id === initialView.gridKind)?.label ?? "", lang)} ${w("gridWord")}` : ""}
                   {initialView?.media && initialView.media !== "none" ? ` · ${initialView.media}` : ""}
                 </p>
                 <Link href={`/library/${pinnedRef.slug}`} className="mt-1 inline-block text-xs font-semibold text-brand-ink underline">{w("returnRef")}</Link>
@@ -413,22 +414,22 @@ export default function PracticeSession({
               <div className="mt-3 flex flex-wrap gap-2">
                 {CATEGORIES.map((c) => (
                   <button key={c.value} type="button" aria-pressed={cats.includes(c.value)} onClick={() => toggleCat(c.value)} className={`tool-btn rounded-full px-3.5 py-2 text-sm ${cats.includes(c.value) ? "tool-btn-on" : ""}`}>
-                    {c.label}
+                    {optionText("category", c.value, c.label, lang)}
                   </button>
                 ))}
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <select className="field-sm" value={angle} onChange={(e) => setAngle(e.target.value)} aria-label={w("angle")}>
                   <option value="">{w("anyAngle")}</option>
-                  {ANGLES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  {ANGLES.map((a) => <option key={a.value} value={a.value}>{optionText("angle", a.value, a.label, lang)}</option>)}
                 </select>
                 <select className="field-sm" value={lighting} onChange={(e) => setLighting(e.target.value)} aria-label={w("lighting")}>
                   <option value="">{w("anyLighting")}</option>
-                  {LIGHTINGS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  {LIGHTINGS.map((a) => <option key={a.value} value={a.value}>{optionText("lighting", a.value, a.label, lang)}</option>)}
                 </select>
                 <select className="field-sm" value={gender} onChange={(e) => setGender(e.target.value)} aria-label={w("sitter")}>
                   <option value="">{w("anySitter")}</option>
-                  {GENDERS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  {GENDERS.map((a) => <option key={a.value} value={a.value}>{optionText("gender", a.value, a.label, lang)}</option>)}
                 </select>
                 <label className="flex items-center gap-2 rounded-lg border border-fg/20 bg-surface-2 px-3 py-2 text-sm">
                   <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} /> {w("favoritesOnly")}
@@ -488,7 +489,7 @@ export default function PracticeSession({
                       }}
                       className={`tool-btn rounded-full px-3 py-1.5 text-sm ${!customMin && intervalSec === s ? "tool-btn-on" : ""}`}
                     >
-                      {intervalLabel(s)}
+                      {intervalText(s, lang)}
                     </button>
                   ))}
                   <input

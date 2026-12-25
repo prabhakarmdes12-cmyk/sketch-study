@@ -36,6 +36,7 @@ function blockBanner(items: QueueItem[], i: number): string {
 }
 
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { optionText, intervalText } from "@/lib/taxonomy-hi";
 
 export default function PracticePlayer({
   lang = "en",
@@ -333,7 +334,7 @@ export default function PracticePlayer({
         <div className="min-w-0 flex-1 text-xs text-white/70 sm:flex-none sm:text-sm max-lg:landscape:max-w-40 max-lg:landscape:text-xs">
           {item.kind === "pose" ? (
             <>
-              {item.phase && <span className="me-2 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-stage">{labelFor(CLASS_PHASES, item.phase)}</span>}
+              {item.phase && <span className="me-2 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-stage">{optionText("phase", item.phase, labelFor(CLASS_PHASES, item.phase), lang)}</span>}
               Pose <b className="text-white">{poseNumber}</b> of {poses}
             </>
           ) : (
@@ -371,7 +372,7 @@ export default function PracticePlayer({
           <select aria-label={w("practiceGrid")} value={gridKind} onChange={(e) => setGridKind(e.target.value)} className={select} title="Grid (G)">
             {GRID_KINDS.map((g) => (
               <option key={g.id} value={g.id}>
-                {g.label === "None" ? `${w("grid")}: ${w("off")}` : `${w("grid")}: ${g.label}`}
+                {g.label === "None" ? `${w("grid")}: ${w("off")}` : `${w("grid")}: ${optionText("grid", g.id, g.label, lang)}`}
               </option>
             ))}
           </select>

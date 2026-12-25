@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { optionText, intervalText } from "@/lib/taxonomy-hi";
 import { useRouter } from "next/navigation";
 import {
   Boxes,
@@ -799,7 +800,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                 <select aria-label={w("grid")} className="tool-btn cursor-pointer" value={gridKind} onChange={(e) => setGridKind(e.target.value)} title={`${w("grid")} (G)`}>
                   {GRID_KINDS.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.label === "None" ? `${w("grid")}: ${w("none")}` : `${w("grid")}: ${g.label}`}
+                      {g.label === "None" ? `${w("grid")}: ${w("none")}` : `${w("grid")}: ${optionText("grid", g.id, g.label, lang)}`}
                     </option>
                   ))}
                 </select>
@@ -840,7 +841,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom / 1.3)} aria-label={w("zoomOut")}>
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <input type="range" min={1} max={6} step={0.05} value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} className="w-24 sm:w-32" aria-label="Zoom level" />
+                  <input type="range" min={1} max={6} step={0.05} value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} className="w-24 sm:w-32" aria-label={w("zoomLevel")} />
                   <button type="button" className="tool-btn" onClick={() => zoomTo(view.zoom * 1.3)} aria-label={w("zoomIn")}>
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -853,7 +854,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   </button>
                 </div>
               </div>
-              <p className="mt-2 text-xs text-muted">Drag to pan, pinch or Ctrl/⌘ + scroll to zoom. Guides and measurements stay attached to the photo.</p>
+              <p className="mt-2 text-xs text-muted">{w("panHint")}</p>
             </>
           )}
         </div>
@@ -910,7 +911,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                       <div>
                         {painted.medium === "charcoal" && <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} />}
                         {painted.medium === "watercolor" && (
-                          <div role="group" aria-label="Watercolor style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                          <div role="group" aria-label={w("styleWatercolor")} className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                             {WASH_STYLES.map((o) => (
                               <button key={o.value} type="button" className={`${toolBtn(wash === o.value)} w-full justify-center`} aria-pressed={wash === o.value} onClick={() => setWash(o.value)}>
                                 {o.label}
@@ -919,7 +920,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                           </div>
                         )}
                         {painted.medium === "oilpastel" && (
-                          <div role="group" aria-label="Oil pastel style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                          <div role="group" aria-label={w("styleOilPastel")} className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                             {OIL_PASTEL_STYLES.map((o) => (
                               <button key={o.value} type="button" className={`${toolBtn(pastel === o.value)} w-full justify-center`} aria-pressed={pastel === o.value} onClick={() => setPastel(o.value)}>
                                 {o.label}
@@ -966,7 +967,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   <input id="gw-blur" type="range" min={0} max={16} step={1} value={blur} onChange={(e) => setBlur(Number(e.target.value))} className="w-full" />
                 </section>
                 <section>
-                  <p className="label">Terminator &amp; core shadow</p>
+                  <p className="label">{w("terminatorAndCore")}</p>
                   <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)}>
                     <SunMoon className="h-3.5 w-3.5" /> {terminator ? "Hide shadow edges" : "Show shadow edges"}
                   </button>
@@ -987,12 +988,12 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                         Light/shadow split
                         <input type="range" min={-0.25} max={0.25} step={0.01} value={split} onChange={(e) => setSplit(Number(e.target.value))} className="w-full" />
                       </label>
-                      <p>Read from brightness alone, so dark hair and clothing also count as shadow. Trust your eye over the line.</p>
+                      <p>{w("tipTerminator")}</p>
                     </div>
                   )}
                 </section>
                 <section>
-                  <p className="label">Measure</p>
+                  <p className="label">{w("measure")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb}>
                       <Crosshair className="h-3.5 w-3.5" /> Plumb lines
@@ -1005,7 +1006,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     <div className="mt-2 space-y-2 rounded-xl bg-surface-2/70 p-3 text-xs text-muted">
                       {plumbOn && (
                         <>
-                          <p>Hang a line through one landmark, such as the tear duct, and see what else it crosses.</p>
+                          <p>{w("tipMeasure")}</p>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <button type="button" className="tool-btn" disabled={plumbs.length >= 8} onClick={() => addPlumb("v")}>
                               <Plus className="h-3 w-3" /> Vertical
@@ -1021,13 +1022,13 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                           </div>
                         </>
                       )}
-                      {angleOn && <p>Put the two yellow points on any pair of landmarks to read the tilt. Guess before you look.</p>}
-                      <p>After touching a handle, arrow keys nudge it by one pixel.</p>
+                      {angleOn && <p>{w("tipAngle")}</p>}
+                      <p>{w("tipHandles")}</p>
                     </div>
                   )}
                 </section>
                 <section>
-                  <p className="label">Guide lines</p>
+                  <p className="label">{w("guideLines")}</p>
                   <Segmented
                     value={guide}
                     onChange={switchGuide}
@@ -1070,7 +1071,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                       )}
                       {guide === "loomis" && (
                         <div className="space-y-2">
-                          <div className="flex items-center gap-1.5" role="group" aria-label="Line colour">
+                          <div className="flex items-center gap-1.5" role="group" aria-label={w("lineColour")}>
                             {GUIDE_COLORS.map((c) => (
                               <button
                                 key={c.value}
@@ -1134,11 +1135,11 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   )}
                 </section>
                 <section>
-                  <p className="label">Compare with your drawing</p>
+                  <p className="label">{w("compareHead2")}</p>
                   {!drawing ? (
                     <>
                       <DrawingInputs onFile={(f) => void loadDrawing(f)} />
-                      <p className="mt-1.5 text-xs text-muted">Load a photo of your drawing, then pin two landmarks to check proportions.</p>
+                      <p className="mt-1.5 text-xs text-muted">{w("compareLoad")}</p>
                     </>
                   ) : (
                     <div className="space-y-2">
@@ -1164,7 +1165,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                       {pinsOn && (
                         <div className="rounded-xl bg-surface-2/70 p-3 text-xs text-muted">
                           {compareMode === "side" ? (
-                            <p>Drag pins 1 and 2 to the same two landmarks in both images. Pupils work best. Zoom each image to place them exactly.</p>
+                            <p>{w("compareDrag")}</p>
                           ) : (
                             <p>
                               {alignment ? `Pupils (or your two landmarks) now match${Math.abs(alignment.degrees) >= 0.1 ? `, with your drawing turned ${Math.abs(alignment.degrees).toFixed(1)}°` : ""}. Anything that still doubles up is a proportion error.` : "Move the pins apart to align the images."}
@@ -1191,7 +1192,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                               { value: "multiply", label: "Multiply" },
                             ]}
                           />
-                          {blend === "difference" && <p className="text-xs text-muted">Black means the two images agree. Bright shapes show where they differ.</p>}
+                          {blend === "difference" && <p className="text-xs text-muted">{w("diffHint")}</p>}
                           <label className="block text-xs text-muted">
                             Overlay opacity · {Math.round(overlayOpacity * 100)}%
                             <input type="range" min={0} max={1} step={0.01} value={overlayOpacity} onChange={(e) => setOverlayOpacity(Number(e.target.value))} className="w-full" />
@@ -1215,11 +1216,11 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   )}
                 </section>
                 <section>
-                  <p className="label">Grid</p>
+                  <p className="label">{w("grid")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {GRID_KINDS.map((g) => (
                       <button key={g.id} type="button" aria-pressed={gridKind === g.id} onClick={() => setGridKind(g.id)} className={toolBtn(gridKind === g.id)}>
-                        {g.label}
+                        {optionText("grid", g.id, g.label, lang)}
                       </button>
                     ))}
                   </div>
@@ -1228,7 +1229,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   </label>
                 </section>
                 <section>
-                  <p className="label">Paper size (crop frame)</p>
+                  <p className="label">{w("paperCrop")}</p>
                   <div className="flex gap-1.5">
                     <select
                       className="field-sm"
@@ -1237,7 +1238,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                         setPaperId(e.target.value);
                         reset();
                       }}
-                      aria-label="Paper size"
+                      aria-label={w("paperSize")}
                     >
                       {PAPERS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -1253,7 +1254,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                         reset();
                       }}
                       disabled={paperId === "none"}
-                      title="Swap orientation"
+                      title={w("swapOrientation")}
                     >
                       {landscape ? "Landscape" : "Portrait"}
                     </button>
@@ -1303,19 +1304,19 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                 </section>
 
                 <section className="space-y-3">
-                  <p className="label">Log this study</p>
+                  <p className="label">{w("logThisStudy")}</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <select className="field-sm" value={medium} onChange={(e) => setMedium(e.target.value)} aria-label="Medium">
+                    <select className="field-sm" value={medium} onChange={(e) => setMedium(e.target.value)} aria-label={w("medium")}>
                       {STUDY_MEDIUMS.map((m) => (
                         <option key={m.value} value={m.value}>
-                          {m.label}
+                          {optionText("medium", m.value, m.label, lang)}
                         </option>
                       ))}
                     </select>
-                    <select className="field-sm" value={studyType} onChange={(e) => setStudyType(e.target.value)} aria-label="Study type">
+                    <select className="field-sm" value={studyType} onChange={(e) => setStudyType(e.target.value)} aria-label={w("studyType")}>
                       {STUDY_TYPES.map((m) => (
                         <option key={m.value} value={m.value}>
-                          {m.label}
+                          {optionText("studyType", m.value, m.label, lang)}
                         </option>
                       ))}
                     </select>
@@ -1326,17 +1327,17 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   </label>
                   <div className="rounded-xl border border-fg/10 bg-surface p-3">
                     <p className="mb-2 flex items-baseline justify-between text-xs">
-                      <span className="font-semibold">Self-critique</span>
+                      <span className="font-semibold">{w("selfCritique")}</span>
                       <span className="text-muted">{rubricAverage(rubric)?.toFixed(1) ?? "Optional, tap to rate"}</span>
                     </p>
                     <RubricInput value={rubric} onChange={setRubric} criteria={drill?.criteria} />
                   </div>
                   <textarea
                     className="field-sm min-h-24"
-                    placeholder="What went well? What to fix next time? (e.g. eyes too high, shadows too warm)"
+                    placeholder={w("notesPlaceholder")}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    aria-label="Study notes"
+                    aria-label={w("studyNotes")}
                   />
                   {drawing ? (
                     <label className="flex items-center gap-2 text-xs text-muted">
@@ -1346,7 +1347,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   ) : (
                     <div>
                       <DrawingInputs compact onFile={(f) => void loadDrawing(f)} />
-                      <p className="mt-1 text-xs text-muted">Attach a photo of your work.</p>
+                      <p className="mt-1 text-xs text-muted">{w("attachPhoto")}</p>
                     </div>
                   )}
                   <button type="button" className="btn-primary min-h-12 w-full" disabled={saving} onClick={() => void saveStudy()}>
@@ -1388,11 +1389,11 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
             ))}
           </div>
           <div className="flex gap-1.5">
-            <button type="button" onClick={() => setHelp(true)} className={`${stageBtn} max-sm:hidden`} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            <button type="button" onClick={() => setHelp(true)} className={`${stageBtn} max-sm:hidden`} aria-label={w("keyboardShortcuts")} title={`${w("keyboardShortcuts")} (?)`}>
               <Keyboard className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => void toggleFullscreen()} className={stageBtn} aria-label="Exit zen mode" title="Exit (Esc)">
-              <Minimize2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Exit</span>
+            <button type="button" onClick={() => void toggleFullscreen()} className={stageBtn} aria-label={w("exitZen")} title={`${w("exit")} (Esc)`}>
+              <Minimize2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{w("exit")}</span>
             </button>
           </div>
         </div>
