@@ -412,9 +412,57 @@ const drafts: Draft[] = [
     focus: "Twist by drawing the shoulder line and the hip line as two separate angles that lean against each other.",
     landmarks: ["The shoulders and hips turn in opposite directions", "The arm across the body crosses the torso midline", "The head turns with the shoulders"],
   },
+  {
+    slug: "martial-guard-stance", title: "Martial Guard, Side-On",
+    description: "A man in a plain charcoal training top and dark trousers stands side-on in a classic guard, fists raised before the face, weight on the back foot, against a dark backdrop.",
+    file: "martial-guard-stance.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["stance", "guard", "fists", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "A guard is a triangle: the front fist, the back fist and the back foot. Block the triangle first.",
+    landmarks: ["The front fist sits in line with the eyes", "The back foot is turned out", "The shoulders stay level and relaxed"],
+  },
+  {
+    slug: "martial-horse-stance", title: "Horse Stance, Wide Base",
+    description: "A man in a plain charcoal training top and dark trousers holds a low horse stance, knees bent wide, fists at the hips, back straight, against a dark backdrop.",
+    file: "martial-horse-stance.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["stance", "horse-stance", "wide-base", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "The horse stance is a wide rectangle under a straight column; keep the spine as the centre line.",
+    landmarks: ["The knees track over the toes", "The hips sit level under the shoulders", "The fists sit at the waist with the elbows back"],
+  },
+  {
+    slug: "martial-one-inch-punch", title: "Short Forward Punch",
+    description: "A man in a plain charcoal training top and dark trousers drives a short forward punch from a low stance, the front arm fully extended, against a dark backdrop.",
+    file: "martial-one-inch-punch.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["punch", "stance", "forward-drive", "charcoal-top", "dark-trousers", "timed-30s"],
+    focus: "A short punch comes from the legs; draw the push through the back foot before the arm.",
+    landmarks: ["The front arm extends in a straight line", "The back heel lifts as the body drives forward", "The shoulders rotate with the punch"],
+  },
+  {
+    slug: "martial-crane-balance", title: "Crane Stance, One Leg",
+    description: "A man in a plain charcoal training top and dark trousers balances on one leg in a crane stance, the other leg bent with the foot against the knee, arms held out in a calm curve, against a dark backdrop.",
+    file: "martial-crane-balance.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["balance", "crane-stance", "one-leg", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "Balance is a vertical line through the standing foot; check the hips stay above it.",
+    landmarks: ["The standing leg is straight and under the hips", "The bent leg's knee points out to the side", "The arms open in a soft curve at the shoulder height"],
+  },
+  {
+    slug: "martial-flying-side-kick", title: "Flying Side Kick",
+    description: "A man in a plain charcoal training top and dark trousers leaps in a flying side kick, body angled sideways, the kicking leg extended straight out, against a dark backdrop.",
+    file: "martial-flying-side-kick.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced", gender: "man", ageGroup: "adult",
+    tags: ["kick", "flying", "side-kick", "jump", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "Air kicks are a long diagonal from the planted foot to the kicking heel.",
+    landmarks: ["The body is nearly horizontal in the air", "The kicking leg is the longest line", "The arms guard the face and body"],
+  },
+  {
+    slug: "martial-front-kick", title: "High Front Kick",
+    description: "A man in a plain charcoal training top and dark trousers lifts one leg high in a front kick, the planted leg bent slightly, arms guarding the face, against a dark backdrop.",
+    file: "martial-front-kick.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "advanced", gender: "man", ageGroup: "adult",
+    tags: ["kick", "front-kick", "high-kick", "balance", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "A high kick sits on a planted leg; keep the hip height honest and the foot line clear.",
+    landmarks: ["The kicking leg is straight from the hip to the toe", "The planted leg bends to hold the balance", "The guard arms stay close to the chin"],
+  },
 ];
 
-/** The forty-nine angle studies as library rows, credited as AI-generated study models. */
+/** The fifty-five angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
