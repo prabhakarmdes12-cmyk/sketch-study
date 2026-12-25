@@ -12132,5 +12132,317 @@
   "#7f4c2f",
   "#564432",
   "#3b3122"
+ ],
+ "pp-blazer-dark.jpg": [
+  "#b38d60",
+  "#795d45",
+  "#28262c",
+  "#201f26",
+  "#1b1a22",
+  "#16151e",
+  "#110d18"
+ ],
+ "pp-bride-arm-up.jpg": [
+  "#dbcba7",
+  "#d97e71",
+  "#6f8e7a",
+  "#934734",
+  "#482b20",
+  "#1f1514",
+  "#0f0909"
+ ],
+ "pp-bride-front.jpg": [
+  "#ddd1b2",
+  "#c5987b",
+  "#a46049",
+  "#7c2c1c",
+  "#39281e",
+  "#1d1211",
+  "#0e0808"
+ ],
+ "pp-bride-looking-down.jpg": [
+  "#dcd3b5",
+  "#cd9d7f",
+  "#aa5f46",
+  "#3d6e5a",
+  "#78291a",
+  "#241512",
+  "#100a09"
+ ],
+ "pp-bw-duo-sequin.jpg": [
+  "#8b8b8b",
+  "#5f5f5f",
+  "#393939",
+  "#1f1f1f",
+  "#0c0c0c",
+  "#050505",
+  "#010101"
+ ],
+ "pp-children-hands.jpg": [
+  "#eae7e0",
+  "#d6c8c0",
+  "#c1b79d",
+  "#ae9687",
+  "#907766",
+  "#66584d",
+  "#3c362f"
+ ],
+ "pp-chin-on-hand.jpg": [
+  "#fffffe",
+  "#d4c5b1",
+  "#b6a387",
+  "#937f6a",
+  "#5b5458",
+  "#35303b",
+  "#191728"
+ ],
+ "pp-dark-standing.jpg": [
+  "#ffffff",
+  "#3d3d3d",
+  "#303030",
+  "#252525",
+  "#161616"
+ ],
+ "pp-fairy-lights-profile.jpg": [
+  "#636363",
+  "#414141",
+  "#2b2b2b",
+  "#1e1e1e",
+  "#1a1a1a",
+  "#161616"
+ ],
+ "pp-floral-prayer-hands.jpg": [
+  "#ebe1d7",
+  "#d9c8b8",
+  "#c9b5a2",
+  "#b99a80",
+  "#9d7a5c",
+  "#815135",
+  "#401e11"
+ ],
+ "pp-floral-rocks-lying.jpg": [
+  "#dcdce0",
+  "#d7b69b",
+  "#b6b6bb",
+  "#a08b7a",
+  "#806750",
+  "#5f4f3c",
+  "#372b21"
+ ],
+ "pp-floral-rose-hip.jpg": [
+  "#d9dcdd",
+  "#bebdae",
+  "#a1a16c",
+  "#869d29",
+  "#7b7e47",
+  "#5b6125",
+  "#383919"
+ ],
+ "pp-floral-seated-hand.jpg": [
+  "#ddcec9",
+  "#c3ada2",
+  "#9e8574",
+  "#80614b",
+  "#6c4831",
+  "#4c3824",
+  "#2e2116"
+ ],
+ "pp-floral-stairs-arm.jpg": [
+  "#f8f7f2",
+  "#c2c4c3",
+  "#b2a588",
+  "#968963",
+  "#919036",
+  "#766e3c",
+  "#534826"
+ ],
+ "pp-floral-standing-green.jpg": [
+  "#e9e8e6",
+  "#cfc1b2",
+  "#b0a08a",
+  "#9f9050",
+  "#7e7233",
+  "#62551c",
+  "#382f10"
+ ],
+ "pp-floral-wall-hand.jpg": [
+  "#e5e3e6",
+  "#d1c4bb",
+  "#baa999",
+  "#a28d70",
+  "#84704c",
+  "#5f4726",
+  "#1e1809"
+ ],
+ "pp-floral-waterfall.jpg": [
+  "#efece6",
+  "#cfcfcd",
+  "#dec6a6",
+  "#b6ad9e",
+  "#a19177",
+  "#807052",
+  "#564128"
+ ],
+ "pp-golden-neck-pose.jpg": [
+  "#fefde5",
+  "#f9f8da",
+  "#edebd0",
+  "#d3c2ac",
+  "#b99687",
+  "#8c7374",
+  "#504f5d"
+ ],
+ "pp-green-dress-arm.jpg": [
+  "#eae1d0",
+  "#d1c4aa",
+  "#ad9872",
+  "#8c5e37",
+  "#3e6861",
+  "#37362b",
+  "#171815"
+ ],
+ "pp-grey-sweater-seated.jpg": [
+  "#ffffff",
+  "#f5f5f5",
+  "#e5e5e5",
+  "#cfcfcf",
+  "#b1b1b1",
+  "#787878",
+  "#494949"
+ ],
+ "pp-pearl-earring-closeup.jpg": [
+  "#e0dbd2",
+  "#c9bbab",
+  "#a5b6c5",
+  "#919ba0",
+  "#b78a63",
+  "#555c43",
+  "#1a221c"
+ ],
+ "pp-redheads-two.jpg": [
+  "#f3e6e6",
+  "#d7d5df",
+  "#c0b3ba",
+  "#b68c7e",
+  "#906051",
+  "#5d352c",
+  "#351814"
+ ],
+ "pp-redheads-window.jpg": [
+  "#f4e7e6",
+  "#d7d5de",
+  "#c0b2b8",
+  "#b58a7c",
+  "#8d5d4e",
+  "#5b342b",
+  "#341813"
+ ],
+ "pp-scarf-portrait.jpg": [
+  "#feffff",
+  "#cedde8",
+  "#a8b3b8",
+  "#748179",
+  "#4b5855",
+  "#282f31",
+  "#0d1011"
+ ],
+ "pp-seated-chin-dark.jpg": [
+  "#e9ddcf",
+  "#a79581",
+  "#796651",
+  "#3f3a32",
+  "#141311",
+  "#0e0d0c",
+  "#050504"
+ ],
+ "pp-turtleneck-stool.jpg": [
+  "#b89d8a",
+  "#7a6454",
+  "#191919",
+  "#121313",
+  "#0d0d0d",
+  "#0b0b0b",
+  "#080808"
+ ],
+ "pp-water-bw.jpg": [
+  "#cbcbcb",
+  "#a4a4a4",
+  "#767676",
+  "#515151",
+  "#333333",
+  "#1c1c1c",
+  "#090909"
+ ],
+ "pp-white-dress-back.jpg": [
+  "#f3efd8",
+  "#c2b08a",
+  "#988947",
+  "#718876",
+  "#536435",
+  "#2c4122",
+  "#132016"
+ ],
+ "pp-white-dress-crouch.jpg": [
+  "#f3eee4",
+  "#dcc6ab",
+  "#b6a494",
+  "#b3835d",
+  "#78808c",
+  "#65523f",
+  "#1a2a1f"
+ ],
+ "pp-white-dress-hips.jpg": [
+  "#eee6ce",
+  "#d5c195",
+  "#a39b74",
+  "#69745f",
+  "#7c6d28",
+  "#484925",
+  "#212819"
+ ],
+ "pp-white-dress-lying.jpg": [
+  "#f7f1de",
+  "#ebddb8",
+  "#d0c1aa",
+  "#bea481",
+  "#a4825f",
+  "#845b31",
+  "#433022"
+ ],
+ "pp-white-dress-medium.jpg": [
+  "#e5e2c3",
+  "#ded68b",
+  "#d1cf51",
+  "#b1a68a",
+  "#948e5b",
+  "#6e653a",
+  "#403e19"
+ ],
+ "pp-white-dress-path.jpg": [
+  "#ebe9d2",
+  "#dccca2",
+  "#b5af73",
+  "#8b8a5e",
+  "#6a6732",
+  "#424f1c",
+  "#252c13"
+ ],
+ "pp-windblown-hair.jpg": [
+  "#b4b7a8",
+  "#79786f",
+  "#504e4d",
+  "#2c2c34",
+  "#1b1c27",
+  "#12121e",
+  "#0a0916"
+ ],
+ "pp-window-arm-raise.jpg": [
+  "#fdfaf2",
+  "#f0efe5",
+  "#e3d7c6",
+  "#cbbbaa",
+  "#aa9281",
+  "#7b6558",
+  "#3a3332"
  ]
 }

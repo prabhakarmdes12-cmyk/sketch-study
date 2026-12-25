@@ -46,7 +46,7 @@ const en = {
     guides: "Study guides",
     earn: "Earn from your art",
     credits: "Credits",
-    creditsText: "Stock photographs via Pexels (each reference links to its original page). Study models marked “AI-generated” were created for this atelier. Proportion canon after Andrew Loomis.",
+    creditsText: "Stock photographs via Pexels (each reference links to its original page). Study models marked “AI-generated” were created for this atelier. Proportion canon after Andrew Loomis. Prabhakar’s Perspective photographs are credited to Prabhakar’s Perspective (facebook.com/PrabhakarsPerspective).",
   },
   guide: {
     earn: "Earn from your art",

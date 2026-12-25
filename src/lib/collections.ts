@@ -43,6 +43,7 @@ export const COLLECTIONS: [string, string][] = [
   ["Indian masters", "indian-masters"],
   ["Public domain", "public-domain"],
   ["Monochrome", "monochrome"],
+  ["Prabhakar's Perspective", "prabhakar"],
 ];
 
 /** Ready-made searches in the museum archive: name, then its filters. */

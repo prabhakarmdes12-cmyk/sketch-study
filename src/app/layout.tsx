@@ -58,8 +58,11 @@ function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2">
       <LogoMark className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
-      <span className="font-display text-base font-bold tracking-tight whitespace-nowrap min-[390px]:text-lg sm:text-xl">
-        Graphite <span className="text-brand-ink">&amp;</span> Wash
+      <span className="flex flex-col leading-tight">
+        <span className="font-display text-base font-bold tracking-tight whitespace-nowrap min-[390px]:text-lg sm:text-xl">
+          Graphite <span className="text-brand-ink">&amp;</span> Wash
+        </span>
+        <span className="text-[0.65rem] tracking-wide whitespace-nowrap text-brand-ink/70 sm:text-xs">by Prabhakar&apos;s Perspective</span>
       </span>
     </Link>
   );
