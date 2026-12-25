@@ -20,6 +20,8 @@ type Draft = {
   focus: string;
   landmarks: string[];
   mediums?: string[];
+  gender?: string;
+  ageGroup?: string;
 };
 
 const both = ["pencil", "watercolor"];
@@ -346,16 +348,80 @@ const drafts: Draft[] = [
     focus: "The reach is one long diagonal; start with the line of the forearm and let the hand follow it.",
     landmarks: ["The forearm slopes from the elbow to the wrist", "The fingers spread from the back of the hand", "The sleeve folds at the elbow"],
   },
+  {
+    slug: "action-arms-overhead", title: "Arms Overhead, Full Stretch",
+    description: "A figure in a plain cream long-sleeve top and dark trousers reaches both arms straight overhead, the body stretched long, against a dark backdrop.",
+    file: "action-arms-overhead.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "none", ageGroup: "adult",
+    tags: ["action", "stretch", "arms-overhead", "cream-top", "dark-trousers", "timed-2min"],
+    focus: "Draw the reach as one line from the feet through the spine to the joined hands.",
+    landmarks: ["The hands sit above the head in one column", "The hips stay level under the stretched body", "The sleeves stretch along the arms"],
+  },
+  {
+    slug: "action-crouch-leap", title: "Low Crouch, Reaching Forward",
+    description: "A figure in a plain charcoal top and dark trousers crouches low with the weight forward, the arms reaching out to the sides, against a dark backdrop.",
+    file: "action-crouch-leap.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["action", "crouch", "reaching", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "A crouch is a stack of tilted blocks; draw the hips as one wedge and the shoulders above it.",
+    landmarks: ["The back knee sits low to the floor", "The arms balance the weight forward", "The head drops forward between the shoulders"],
+  },
+  {
+    slug: "action-dance-spin", title: "Dance Turn, Flaring Skirt",
+    description: "A woman in a cream top and a long charcoal skirt turns in a dance spin, arms open, the skirt flaring outward at the hem, against a dark backdrop.",
+    file: "action-dance-spin.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate", gender: "woman", ageGroup: "adult",
+    tags: ["action", "dance", "spin", "skirt", "cream-top", "charcoal-skirt", "timed-2min"],
+    focus: "A spinning skirt is a cone; draw the cone first and let the body sit inside it.",
+    landmarks: ["The skirt's hem makes a wide circle around the feet", "The arms open to balance the turn", "The head turns against the spin"],
+  },
+  {
+    slug: "action-jump-rope", title: "Jumping with a Rope",
+    description: "A figure in a plain charcoal top and dark trousers jumps with both feet off the floor, arms bent at the sides, a rope looping beneath, against a dark backdrop.",
+    file: "action-jump-rope.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["action", "jump", "rope", "charcoal-top", "dark-trousers", "timed-30s"],
+    focus: "Air poses are simple: find the ground line first, then lift the figure above it.",
+    landmarks: ["Both feet clear the ground together", "The arms hang bent at the sides", "The rope forms a long loop below the feet"],
+  },
+  {
+    slug: "action-kick", title: "Mid-Kick, Leg High",
+    description: "A figure in a plain cream top and dark trousers kicks one leg high to the side, arms out for balance, against a dark backdrop.",
+    file: "action-kick.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "advanced", gender: "man", ageGroup: "adult",
+    tags: ["action", "kick", "balance", "cream-top", "dark-trousers", "timed-2min"],
+    focus: "The kicking leg is the longest line; draw it straight, then check the planted leg against it.",
+    landmarks: ["The planted leg carries the weight straight down", "The arms extend out to balance the kick", "The kicking foot points past the hip line"],
+  },
+  {
+    slug: "action-reach-up", title: "Reaching Up on Tiptoe",
+    description: "A woman in a cream long-sleeve top and dark trousers stands on tiptoe, one arm reaching fully overhead, the body stretched long, against a dark backdrop.",
+    file: "action-reach-up.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "adult",
+    tags: ["action", "stretch", "reaching", "cream-top", "dark-trousers", "tiptoe", "timed-30s"],
+    focus: "A tiptoe reach lengthens the whole figure; the free arm's line runs from the shoulder past the head.",
+    landmarks: ["The foot on tiptoe carries the full weight", "The reaching arm lies close to the head", "The other hand rests at the side"],
+  },
+  {
+    slug: "action-run", title: "Running Stride",
+    description: "A figure in a plain charcoal long-sleeve top and dark trousers runs with the arms bent and swinging, one foot off the floor, against a dark backdrop.",
+    file: "action-run.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["action", "running", "stride", "charcoal-top", "dark-trousers", "timed-2min"],
+    focus: "Running is a diagonal: the front leg and the opposite arm lead the body.",
+    landmarks: ["The front knee is higher than the back knee", "The arms bend at the elbow and swing opposite the legs", "The body leans slightly forward"],
+  },
+  {
+    slug: "action-twist", title: "Torso Twist, Arm Across",
+    description: "A figure in a plain cream long-sleeve top and dark trousers twists the torso one way and the hips the other, one arm across the body, against a dark backdrop.",
+    file: "action-twist.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "advanced", gender: "none", ageGroup: "adult",
+    tags: ["action", "twist", "torso", "arm-across", "cream-top", "dark-trousers", "timed-2min"],
+    focus: "Twist by drawing the shoulder line and the hip line as two separate angles that lean against each other.",
+    landmarks: ["The shoulders and hips turn in opposite directions", "The arm across the body crosses the torso midline", "The head turns with the shoulders"],
+  },
 ];
 
-/** The forty-one angle studies as library rows, credited as AI-generated study models. */
+/** The forty-nine angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
     return {
-      ...ref,
       gender: "woman",
       ageGroup: "young-adult",
+      ...ref,
       width: (dims as Record<string, number[]>)[ref.file]?.[0] ?? 1024,
       height: (dims as Record<string, number[]>)[ref.file]?.[1] ?? 1024,
       mediums: mediums ?? both,

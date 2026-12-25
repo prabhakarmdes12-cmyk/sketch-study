@@ -5706,5 +5706,37 @@
  "muse-apsara-v2-veena.jpg": [
   832,
   1248
+ ],
+ "action-arms-overhead.jpg": [
+  720,
+  1280
+ ],
+ "action-crouch-leap.jpg": [
+  720,
+  1280
+ ],
+ "action-dance-spin.jpg": [
+  720,
+  1280
+ ],
+ "action-jump-rope.jpg": [
+  720,
+  1280
+ ],
+ "action-kick.jpg": [
+  720,
+  1280
+ ],
+ "action-reach-up.jpg": [
+  720,
+  1280
+ ],
+ "action-run.jpg": [
+  720,
+  1280
+ ],
+ "action-twist.jpg": [
+  720,
+  1280
  ]
 }
