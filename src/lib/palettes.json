@@ -13592,5 +13592,85 @@
   "#272524",
   "#1a1a1a",
   "#0b0b0a"
+ ],
+ "contour-back-standing.jpg": [
+  "#fffcf3",
+  "#fdf9f0",
+  "#fdf9ef",
+  "#fcf8ef",
+  "#f2efe7",
+  "#e6e3dd"
+ ],
+ "contour-crouch-side.jpg": [
+  "#fefdf8",
+  "#fbfaf5",
+  "#faf9f5",
+  "#faf9f4",
+  "#efefea",
+  "#e3e2de",
+  "#d4d3d0"
+ ],
+ "contour-hands-clasped.jpg": [
+  "#fffef3",
+  "#fefaef",
+  "#fdf9ee",
+  "#f4f1e7",
+  "#e9e6de",
+  "#dcdad3",
+  "#c6c5bf"
+ ],
+ "contour-head-profile.jpg": [
+  "#f6f2e8",
+  "#f5f0e8",
+  "#f4f0e6",
+  "#f3efe6",
+  "#f3efe4",
+  "#e5e1d9",
+  "#d6d3cb"
+ ],
+ "contour-head-three-quarter.jpg": [
+  "#fdfaf2",
+  "#faf6ef",
+  "#f9f6ed",
+  "#f8f5ec",
+  "#edeae3",
+  "#dedcd6",
+  "#cccac4"
+ ],
+ "contour-seated-crossed.jpg": [
+  "#fdfcf6",
+  "#f9f8f3",
+  "#f8f7f2",
+  "#f7f6f0",
+  "#ebeae6",
+  "#e0dfdb",
+  "#cfcecb"
+ ],
+ "contour-seated-profile.jpg": [
+  "#fffff8",
+  "#fffdf6",
+  "#fefbf4",
+  "#fcfaf3",
+  "#f0eee8",
+  "#e2e1db",
+  "#d0cfcb"
+ ],
+ "contour-standing-front.jpg": [
+  "#fdfcf8",
+  "#faf9f5",
+  "#faf9f4",
+  "#f9f8f3",
+  "#eeeeea",
+  "#e3e2df",
+  "#d2d2cf"
+ ],
+ "contour-walking-figure.jpg": [
+  "#fdfbf4",
+  "#f9f6f0",
+  "#f7f6f0",
+  "#f7f5ee",
+  "#eceae4",
+  "#deddd8",
+  "#cdcbc7"
  ]
 }
