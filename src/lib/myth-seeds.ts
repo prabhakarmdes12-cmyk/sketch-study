@@ -92,4 +92,25 @@ export const myths: StudyDraft[] = [
     focus: "The veena is a long diagonal; find it before the hands and the crown.",
     landmarks: ["The neck of the veena runs diagonally from the shoulder", "The hand rests on the strings", "The head faces away from the instrument"],
   },
+  {
+    ...scene("apsara-red-tribhanga"), title: "Apsara in Red, Tribhanga",
+    description: "A celestial dancer in a fully covered deep-red embroidered dress stands in the three-bend tribhanga pose, with layered necklaces, armlets and a tall gold crown.",
+    view: ["full-body", "three-quarter", "soft-studio", "intermediate"], tags: ["apsara", "india", "classical-dance", "red-dress", "gold-embroidery", "jewellery", "jewelled-choker", "layered-necklaces", "armlets", "bangles", "nose-ring", "forehead-ornament", "tall-crown", "kundal", "long-sleeves", "high-neck", "covered", "standing", "tribhanga", "red", "gold-border"],
+    focus: "Tribhanga is three bends at the head, chest and hip. Draw the bends first, then the gold border along the skirt.",
+    landmarks: ["The head, chest and hip each bend to a different side", "The red skirt falls from the bent hip", "The gold border runs down the length of the skirt"],
+  },
+  {
+    ...scene("apsara-red-lotus"), title: "Apsara in Red with a Lotus",
+    description: "A celestial dancer in a fully covered deep-red embroidered bodice holds a pink lotus near her chest, her head turned to one side, with layered pearls and a tall jewelled crown.",
+    view: ["half-body", "three-quarter", "warm-ambient", "beginner"], tags: ["apsara", "india", "classical-dance", "red-dress", "gold-embroidery", "jewellery", "jewelled-choker", "layered-necklaces", "armlets", "bangles", "nose-ring", "forehead-ornament", "tall-crown", "kundal", "long-sleeves", "high-neck", "covered", "standing", "lotus", "red", "pearls"],
+    focus: "The lotus is the one cool colour; keep the red and gold in warm, quieter values.",
+    landmarks: ["The lotus sits in both hands at chest height", "The head turns away from the hands", "The pearl strings fall in layers across the chest"],
+  },
+  {
+    ...scene("apsara-red-veena"), title: "Apsara in Red with a Veena",
+    description: "A celestial musician in a fully covered deep-red embroidered dress holds a veena, looking to one side, with layered necklaces, armlets and a tall gold crown.",
+    view: ["half-body", "profile", "window", "intermediate"], tags: ["apsara", "india", "classical-dance", "red-dress", "gold-embroidery", "jewellery", "jewelled-choker", "layered-necklaces", "armlets", "bangles", "nose-ring", "forehead-ornament", "tall-crown", "kundal", "long-sleeves", "high-neck", "covered", "seated", "veena", "red", "gold-embroidery"],
+    focus: "The veena is a long diagonal; find it before the hands and the crown.",
+    landmarks: ["The neck of the veena runs diagonally from the shoulder", "The hand rests on the strings", "The head faces away from the instrument"],
+  },
 ];
