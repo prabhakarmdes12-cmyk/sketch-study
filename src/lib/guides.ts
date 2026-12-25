@@ -41,6 +41,8 @@ export type Guide = {
   sections: GuideSection[];
   practice: { label: string; href: string }[];
   sources?: { label: string; href: string }[];
+  /** Free public-domain books on the Internet Archive that carry this guide further. */
+  reading?: { id: string; note: string }[];
 };
 
 /** How to draw. */
@@ -159,6 +161,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "features",
+    reading: [{ id: "bargue-drawing-course", note: "Copy plate by plate: the features first, then the whole head — line before shading." }],
     title: "Eyes, Nose, Lips & Ears",
     summary: "Draw features as forms, not symbols: spheres, wedges and planes that catch light.",
     topic: "Face",
@@ -207,6 +210,10 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "figure-proportions",
+    reading: [
+      { id: "bridgman-constructive-anatomy", note: "Read the chapters on tilting masses and wedging before your next figure block-in." },
+      { id: "vanderpoel-human-figure", note: "His planes of the head and trunk are the same simplification our canon uses." },
+    ],
     title: "Figure Proportions & the Head-Count Canon",
     summary: "Measure the body in head-lengths: landmarks of the 7½ and 8-head figure, arms, widths and how to check them.",
     topic: "Figure",
@@ -259,6 +266,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "gesture",
+    reading: [{ id: "bridgman-constructive-anatomy", note: "Construction and movements: how the masses tilt and counter-tilt in a living pose." }],
     title: "Gesture, Line of Action & Contrapposto",
     summary: "Capture movement and weight in seconds, then build every long drawing on top of it.",
     topic: "Figure",
@@ -308,6 +316,10 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "light-and-value",
+    reading: [
+      { id: "cross-light-and-shade", note: "Start with the charcoal chapter: one light, one shadow, and the halftone between." },
+      { id: "merrifield-handbook-light-shade", note: "An older, slower walk through tone — useful when your values keep jumping." },
+    ],
     title: "Light, Shadow & Value",
     summary: "Light family vs shadow family, the anatomy of light on form, value scales and edges.",
     topic: "Light & value",
@@ -355,6 +367,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "portrait-lighting",
+    reading: [{ id: "cross-light-and-shade", note: "Read the modelling chapters, then check the pattern on a portrait reference." }],
     title: "Portrait Lighting Patterns",
     summary: "Rembrandt, butterfly, loop, split and rim light: read a reference in seconds by its shadow shapes.",
     topic: "Light & value",
@@ -394,6 +407,10 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "pencil-workflow",
+    reading: [
+      { id: "bargue-drawing-course", note: "The model plates are the workflow: envelope first, then the line earns its darkness." },
+      { id: "cross-freehand-drawing", note: "Materials, grades and order of work — a term-long course in one slim book." },
+    ],
     title: "Graphite Portrait Workflow",
     summary: "Materials, pencil grades and a seven-step process from envelope to lifted highlights.",
     topic: "Pencil",
@@ -544,6 +561,7 @@ export const DRAWING_GUIDES: Guide[] = [
   },
   {
     slug: "drawing-hands",
+    reading: [{ id: "bridgman-hundred-hands", note: "Draw the wedges of the palm and fingers from his plates, one hand at a time." }],
     title: "Drawing Hands: Block, Wedge, Mitten",
     summary: "Build any hand from three simple shapes, then divide the fingers. Measurements, foreshortening, grips and older hands.",
     topic: "Figure",

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CircleCheck, Clock } from "lucide-react";
 import { MiniLoomis } from "@/components/diagrams";
 import { PageHeader } from "@/components/ui";
+import { SafeImage } from "@/components/SafeImage";
+import { BOOK_SHELF, bookSrc, coverSrc } from "@/lib/book-shelf";
 import { DRILLS } from "@/lib/drills";
 import { LESSON_GUIDES } from "@/lib/artist-lessons";
 import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
@@ -102,6 +104,56 @@ export async function LearnView(store: Store) {
           </p>
           <p className="mt-4 text-sm font-semibold text-brand-ink">Open the guide →</p>
         </Link>
+        <section id="books">
+          <div>
+            <h2 className="font-display text-3xl">Free books</h2>
+            <p className="mt-1 text-sm text-muted">
+              Public-domain drawing books on the Internet Archive. Open one beside a guide — every scan is free to read.
+            </p>
+          </div>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {BOOK_SHELF.map((b) => (
+              <li key={b.id}>
+                <article className="card flex h-full gap-4 p-5">
+                  <SafeImage
+                    src={coverSrc(b)}
+                    alt={`Cover of ${b.title} by ${b.author}`}
+                    width={64}
+                    height={96}
+                    sizes="64px"
+                    className="h-24 w-16 shrink-0 rounded-sm object-cover"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="font-display text-lg leading-snug">{b.title}</h3>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {b.author} · {b.year}
+                    </p>
+                    <p className="mt-2 text-sm text-muted">{b.why}</p>
+                    <p className="mt-2 text-xs text-muted">
+                      Goes with:{" "}
+                      {b.related.map((slug, i) => (
+                        <span key={slug}>
+                          <Link href={`/learn/${slug}`} className="font-medium text-brand-ink underline hover:text-brand">
+                            {DRAWING_GUIDES.find((g) => g.slug === slug)?.title ?? slug}
+                          </Link>
+                          {i < b.related.length - 1 ? ", " : ""}
+                        </span>
+                      ))}
+                    </p>
+                    <a
+                      href={bookSrc(b)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-block text-xs font-semibold text-brand-ink underline"
+                    >
+                      Open at Internet Archive ↗
+                    </a>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </section>
         {topics.map((t) => (
           <section key={t}>
             <h2 className="font-display text-2xl">{t}</h2>

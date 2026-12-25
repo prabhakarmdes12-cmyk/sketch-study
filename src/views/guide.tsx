@@ -10,6 +10,8 @@ import { OtherLanguage } from "@/components/OtherLanguage";
 import { PlanChecklist } from "@/components/PlanChecklist";
 import { PriceCalculator } from "@/components/PriceCalculator";
 import { PageHeader } from "@/components/ui";
+import { SafeImage } from "@/components/SafeImage";
+import { bookById, bookSrc, coverSrc } from "@/lib/book-shelf";
 import { LESSON_GUIDES } from "@/lib/artist-lessons";
 import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
 import { DRAWING_GUIDES } from "@/lib/guides";
@@ -155,6 +157,44 @@ export function GuideView({ slug, lang }: { slug: string; lang: Lang }) {
             </section>
           ))}
 
+          {g.reading && g.reading.length > 0 && (
+            <section data-silent className="mb-8">
+              <h2 className="label">{t.read}</h2>
+              <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+                {g.reading.map((r) => {
+                  const b = bookById(r.id);
+                  if (!b) return null;
+                  return (
+                    <li key={r.id}>
+                      <a
+                        href={bookSrc(b)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="card group flex h-full gap-3 p-4 transition hover:-translate-y-0.5"
+                      >
+                        <SafeImage
+                          src={coverSrc(b)}
+                          alt={`Cover of ${b.title} by ${b.author}`}
+                          width={56}
+                          height={80}
+                          sizes="56px"
+                          className="h-20 w-14 shrink-0 rounded-sm object-cover"
+                        />
+                        <span className="flex min-w-0 flex-col">
+                          <span className="font-display text-base leading-snug group-hover:text-brand-ink">{b.title}</span>
+                          <span className="text-xs text-muted">
+                            {b.author} · {b.year}
+                          </span>
+                          <span className="mt-1 text-sm text-muted">{r.note}</span>
+                          <span className="mt-auto pt-1.5 text-xs font-semibold text-brand-ink">{t.openArchive} ↗</span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           {g.sources && (
             <section data-silent className="mb-8 text-sm">
               <h2 className="label">{t.sources}</h2>
