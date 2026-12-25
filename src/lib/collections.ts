@@ -8,6 +8,7 @@ export const COLLECTIONS: [string, string][] = [
   ["Elodie: lace, satin and light", "elodie"],
   ["Painting scenes: every age", "painting-ages"],
   ["Famous paintings, dressed", "masterworks"],
+  ["From life: real photographs", "from-life"],
   ["Rare birds & animals", "rare-animal"],
   ["Myths & legends", "myth"],
   ["Dancers: same pose, three models", "dance-study"],

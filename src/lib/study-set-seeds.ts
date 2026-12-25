@@ -5,6 +5,7 @@ import { everyAge, muses } from "./muse-seeds";
 import { myths } from "./myth-seeds";
 import { paintingAges } from "./painting-age-seeds";
 import { masterworks } from "./masterworks-seeds";
+import { fromLife } from "./from-life-seeds";
 import { rajasthan } from "./rajasthan-seeds";
 import { elodie } from "./elodie-seeds";
 import { juno } from "./juno-seeds";
@@ -358,6 +359,7 @@ export function makeStudySetReferences() {
     { drafts: rareAnimals, tag: "rare-animal", category: "figure" },
     { drafts: paintingAges, tag: "painting-ages", category: "figure" },
     { drafts: masterworks, tag: "masterworks", category: "figure" },
+    { drafts: fromLife, tag: "from-life", category: "figure" },
     { drafts: rajasthan, tag: "rajasthan-life", category: "face" },
     { drafts: tribes, tag: "world-tribes", category: "face" },
   ];
