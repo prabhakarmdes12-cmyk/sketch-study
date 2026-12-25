@@ -13140,5 +13140,23 @@
   "#222223",
   "#191819",
   "#0b0b0a"
+ ],
+ "angle-front-tilt-shoulder-left.jpg": [
+  "#dfd8cd",
+  "#cdb7a7",
+  "#ad8e7a",
+  "#7d5a49",
+  "#333334",
+  "#2c2c2c",
+  "#12100e"
+ ],
+ "angle-front-tilt-shoulder-right.jpg": [
+  "#ddd5ca",
+  "#cebcad",
+  "#b49987",
+  "#846c5e",
+  "#363434",
+  "#272727",
+  "#0f0e0e"
  ]
 }

@@ -266,9 +266,25 @@ const drafts: Draft[] = [
     focus: "The roll and the turn must agree; keep the eye line leaning with the head.",
     landmarks: ["The eye line slopes toward the leaning shoulder", "The hairline leans with the head", "The collar stays level under both shoulders"],
   },
+  {
+    slug: "angle-front-tilt-shoulder-left", title: "Front, Tilt to Shoulder, Left",
+    description: "A short-haired woman in a plain cream high-neck top faces the camera with her head tilted sideways, the eye line sloping, on a dark charcoal backdrop.",
+    file: "angle-front-tilt-shoulder-left.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "front", "tilt", "roll", "lean"],
+    focus: "A roll tilts the whole head; keep the centre line leaning in the same direction as the head.",
+    landmarks: ["The eye line slopes with the lean", "The hairline leans with the head", "The collar stays level under both shoulders"],
+  },
+  {
+    slug: "angle-front-tilt-shoulder-right", title: "Front, Tilt to Shoulder, Right",
+    description: "A short-haired woman in a plain cream high-neck top faces the camera with her head tilted sideways the other way, the eye line sloping, on a dark charcoal backdrop.",
+    file: "angle-front-tilt-shoulder-right.jpg", category: "face", shot: "head-shoulders", angle: "front", lighting: "soft-studio", difficulty: "intermediate",
+    tags: ["angle-study", "head-turn", "bob", "cream-top", "studio", "front", "tilt", "roll", "lean"],
+    focus: "Check the tilt against the left version: the lean should mirror it, not repeat it.",
+    landmarks: ["The eye line slopes with the lean", "The hairline leans with the head", "The collar stays level under both shoulders"],
+  },
 ];
 
-/** The thirty-one angle studies as library rows, credited as AI-generated study models. */
+/** The thirty-three angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
