@@ -251,4 +251,32 @@ export const elodie: StudyDraft[] = [
     focus: "Let the cushion catch the candle light; it is the only light-coloured area near the hand.",
     landmarks: ["The hand lies flat with the fingers spread", "The cushion edge makes a straight line on the table", "The face is calm and lit from the flame side"],
   },
+  {
+    ...pose("night-garden"), title: "Elodie: Moonlit Garden",
+    description: "Seated among roses under a thin crescent moon, she rests one hand against her cheek in a burgundy velvet dress with a cream lace collar.",
+    view: ["half-body", "three-quarter", "soft-studio", "beginner"], tags: [...HER, "outdoor", "dusk", "garden", "roses", "crescent-moon", "hand-on-cheek", "velvet", "burgundy", "lace-collar", "cool-palette"],
+    focus: "Cool dusk light: keep the shadows blue and let the velvet hold a warm dark red.",
+    landmarks: ["The hand rests against the cheek with the fingers curved", "The moon is a small bright point high in the sky", "The roses frame her from the lower left"],
+  },
+  {
+    ...pose("gilded-salon"), title: "Elodie: Glance from the Gilded Chair",
+    description: "Beside an ornate gold chair in a dark room, she glances back over one shoulder with a half smile, in a burgundy velvet dress with a cream lace yoke.",
+    view: ["half-body", "three-quarter", "dramatic", "intermediate"], tags: [...HER, "indoor", "gilded-chair", "gilt-frame", "over-the-shoulder", "velvet", "burgundy", "lace-yoke", "teal-wall", "warm-palette"],
+    focus: "The gilded frame is the lightest value on the left; the velvet curtain stays nearly black.",
+    landmarks: ["The head turns over the shoulder and the body faces away", "The lace yoke frames the neck in a clear pale shape", "The gold chair curves in a strong arc behind her"],
+  },
+  {
+    ...pose("head-bowed"), title: "Elodie: Head Bowed on Grey",
+    description: "Leaning forward on a dark grey backdrop, she lets her head bow with her eyes lowered, in a burgundy velvet dress with cream lace straps.",
+    view: ["half-body", "three-quarter", "soft-studio", "intermediate"], tags: [...HER, "studio", "grey-backdrop", "head-bowed", "looking-down", "velvet", "burgundy", "lace-strap", "wavy-hair", "dark-background"],
+    focus: "A lowered head hides the eyes; let the hair carry the light down the side of the face.",
+    landmarks: ["The top of the head sits below the shoulder line", "The lace straps curve over the shoulders", "The grey backdrop has a soft, uneven texture"],
+  },
+  {
+    ...pose("lace-profile"), title: "Elodie: Profile in the Lamplight",
+    description: "Turned to the side in a dim, book-lined room, she looks away with her hair in a low bun, in a high-necked burgundy velvet dress beside a warm lamp.",
+    view: ["half-body", "profile", "window", "intermediate"], tags: [...HER, "indoor", "lamplight", "profile", "bun", "high-neck", "velvet", "burgundy", "books", "warm-palette", "looking-away"],
+    focus: "Warm lamplight from one side makes the profile a clean edge; keep the background soft.",
+    landmarks: ["The bun sits low at the back of the head", "The high collar is a plain dark band under the jaw", "The lamp is the brightest point beside the face"],
+  },
 ];
