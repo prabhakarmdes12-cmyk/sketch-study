@@ -460,9 +460,89 @@ const drafts: Draft[] = [
     focus: "A high kick sits on a planted leg; keep the hip height honest and the foot line clear.",
     landmarks: ["The kicking leg is straight from the hip to the toe", "The planted leg bends to hold the balance", "The guard arms stay close to the chin"],
   },
+  {
+    slug: "yoga-boat", title: "Yoga Boat Pose",
+    description: "A man in a plain charcoal fitted top and dark leggings balances seated with his torso and legs lifted into a V, arms reaching forward, against a dark backdrop.",
+    file: "yoga-boat.jpg", category: "figure", shot: "full-body", angle: "profile", lighting: "soft-studio", difficulty: "advanced", gender: "man", ageGroup: "adult",
+    tags: ["yoga", "asana", "boat-pose", "balance", "seated", "charcoal-top", "leggings", "timed-2min"],
+    focus: "Boat pose is a V: find the two long lines of the legs and the torso before the arms.",
+    landmarks: ["The torso and legs form a clear V", "The arms run parallel to the floor", "The weight sits on the sitting bones"],
+  },
+  {
+    slug: "yoga-bridge", title: "Yoga Bridge Pose",
+    description: "A man in a plain charcoal fitted top and dark leggings lies on his back with knees bent and hips lifted, shoulders and feet on the floor, against a dark backdrop.",
+    file: "yoga-bridge.jpg", category: "figure", shot: "full-body", angle: "profile", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["yoga", "asana", "bridge-pose", "lying", "hips-up", "charcoal-top", "leggings", "timed-2min"],
+    focus: "The bridge is an arch; draw the curve from the shoulders over the hips to the knees.",
+    landmarks: ["The hips form the top of the arch", "The feet stay flat under the knees", "The shoulders rest on the floor"],
+  },
+  {
+    slug: "yoga-childs-pose", title: "Yoga Child's Pose",
+    description: "A man in a plain charcoal fitted top and dark leggings kneels with his body folded forward, forehead low and arms stretched on the floor, against a dark backdrop.",
+    file: "yoga-childs-pose.jpg", category: "figure", shot: "half-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["yoga", "asana", "childs-pose", "kneeling", "folded", "charcoal-top", "leggings", "timed-2min"],
+    focus: "A folded body is a bowl; let the back become one soft curve from the hips to the head.",
+    landmarks: ["The hips sit back onto the heels", "The forehead rests on the floor", "The arms reach out in a straight line"],
+  },
+  {
+    slug: "yoga-cobra", title: "Yoga Cobra Pose",
+    description: "A woman in a plain cream fitted top and dark leggings lies on her front and lifts her chest, arms bent, shoulders back, the back arched gently, against a dark backdrop.",
+    file: "yoga-cobra.jpg", category: "figure", shot: "half-body", angle: "profile", lighting: "soft-studio", difficulty: "intermediate", gender: "woman", ageGroup: "adult",
+    tags: ["yoga", "asana", "cobra-pose", "backbend", "lying", "cream-top", "leggings", "timed-2min"],
+    focus: "The back arches as one long curve; the chest lifts before the head.",
+    landmarks: ["The chest lifts off the floor", "The arms stay bent and close to the body", "The head tilts back in line with the spine"],
+  },
+  {
+    slug: "yoga-downward-dog", title: "Yoga Downward Dog",
+    description: "A man in a plain charcoal fitted top and dark leggings forms an inverted V, hips high, hands and feet on the floor, head between the arms, against a dark backdrop.",
+    file: "yoga-downward-dog.jpg", category: "figure", shot: "full-body", angle: "profile", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["yoga", "asana", "downward-dog", "inverted-v", "charcoal-top", "leggings", "timed-2min"],
+    focus: "Downward dog is a triangle on the floor; draw the hips as the peak before the limbs.",
+    landmarks: ["The hips are the highest point", "The hands and feet sit flat on the floor", "The head hangs between the arms"],
+  },
+  {
+    slug: "yoga-lotus-seated", title: "Yoga Lotus Seat",
+    description: "A woman in a plain cream fitted top and dark leggings sits in a lotus position, the legs crossed high, the hands resting on the knees, upright spine, against a dark backdrop.",
+    file: "yoga-lotus-seated.jpg", category: "figure", shot: "half-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "adult",
+    tags: ["yoga", "asana", "lotus", "seated", "meditation", "cream-top", "leggings", "timed-2min"],
+    focus: "The seated figure is a pyramid; keep the spine as the centre line and let the knees spread outward.",
+    landmarks: ["The knees spread wide to the sides", "The hands rest open on the knees", "The spine stays upright under the head"],
+  },
+  {
+    slug: "yoga-mountain", title: "Yoga Mountain Pose",
+    description: "A woman in a plain cream fitted top and dark leggings stands tall in mountain pose, feet together, arms relaxed at the sides, against a dark backdrop.",
+    file: "yoga-mountain.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "adult",
+    tags: ["yoga", "asana", "mountain-pose", "standing", "cream-top", "leggings", "timed-30s"],
+    focus: "The standing pose is a column; check that the weight is even across both feet.",
+    landmarks: ["The feet are together and flat", "The shoulders are level and relaxed", "The arms hang straight at the sides"],
+  },
+  {
+    slug: "yoga-tree", title: "Yoga Tree Pose",
+    description: "A woman in a plain charcoal fitted top and dark leggings balances on one leg in tree pose, the other foot resting against the inner thigh, hands pressed at the chest, against a dark backdrop.",
+    file: "yoga-tree.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "woman", ageGroup: "adult",
+    tags: ["yoga", "asana", "tree-pose", "balance", "one-leg", "charcoal-top", "leggings", "timed-2min"],
+    focus: "Balance is a vertical line through the standing foot; hold the hips level over it.",
+    landmarks: ["The standing leg is straight and under the hips", "The lifted knee opens to the side", "The hands press together at the chest"],
+  },
+  {
+    slug: "yoga-triangle", title: "Yoga Triangle Pose",
+    description: "A woman in a plain cream fitted top and dark leggings stands with her legs wide and straight, the torso tilted to one side, one arm reaching down and one up, against a dark backdrop.",
+    file: "yoga-triangle.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "woman", ageGroup: "adult",
+    tags: ["yoga", "asana", "triangle-pose", "standing", "wide-stance", "cream-top", "leggings", "timed-2min"],
+    focus: "The triangle is the space between the legs and the arms; draw the two legs first, then the arms as the top edge.",
+    landmarks: ["The legs stay straight and wide", "The torso tilts sideways from the hips", "The top arm reaches up in line with the shoulder"],
+  },
+  {
+    slug: "yoga-warrior-two", title: "Yoga Warrior Two",
+    description: "A man in a plain charcoal fitted top and dark leggings holds a wide warrior two stance, the front knee bent, arms extended straight out to the sides, against a dark backdrop.",
+    file: "yoga-warrior-two.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["yoga", "asana", "warrior-two", "wide-stance", "arms-out", "charcoal-top", "leggings", "timed-2min"],
+    focus: "Warrior two is a T with a bent knee; draw the arms as one straight bar across the shoulders.",
+    landmarks: ["The front knee sits over the ankle", "The back leg stays straight", "The arms form one line at shoulder height"],
+  },
 ];
 
-/** The fifty-five angle studies as library rows, credited as AI-generated study models. */
+/** The sixty-five angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);
