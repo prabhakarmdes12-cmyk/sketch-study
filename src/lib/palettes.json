@@ -12651,5 +12651,95 @@
   "#121418",
   "#090b0f",
   "#040506"
+ ],
+ "painted-red-hair-front.jpg": [
+  "#b28a5f",
+  "#77512b",
+  "#482f16",
+  "#1b241c",
+  "#2c170c",
+  "#0f1916",
+  "#090b0b"
+ ],
+ "painted-red-hair-look-back.jpg": [
+  "#ae7b4f",
+  "#674120",
+  "#442814",
+  "#262319",
+  "#26100b",
+  "#0e1819",
+  "#080b0c"
+ ],
+ "painted-red-hair-profile.jpg": [
+  "#b98d60",
+  "#7f5832",
+  "#482f18",
+  "#192621",
+  "#25130c",
+  "#0c1816",
+  "#08090a"
+ ],
+ "pose-arm-to-hair-white-wall.jpg": [
+  "#eeede9",
+  "#d5d2d0",
+  "#bab8b7",
+  "#a7a29f",
+  "#8d7b6f",
+  "#4d433f",
+  "#111315"
+ ],
+ "pose-chin-on-hand-dark.jpg": [
+  "#b8927a",
+  "#7d5a47",
+  "#463229",
+  "#101a1d",
+  "#0d0e10",
+  "#08090a",
+  "#040405"
+ ],
+ "pose-hand-in-hair-teal.jpg": [
+  "#cbc7c3",
+  "#9a816e",
+  "#7f614c",
+  "#594132",
+  "#33231b",
+  "#0e2931",
+  "#0e1113"
+ ],
+ "pose-kneeling-fur.jpg": [
+  "#f3f4f4",
+  "#dedfdf",
+  "#c7c6c4",
+  "#b7afaa",
+  "#998780",
+  "#5c5b5b",
+  "#282728"
+ ],
+ "pose-legs-crossed-teal.jpg": [
+  "#ae836f",
+  "#775547",
+  "#282729",
+  "#1b1b1d",
+  "#06222d",
+  "#121316",
+  "#0b0c0e"
+ ],
+ "pose-lying-fairy-lights.jpg": [
+  "#e6e6e5",
+  "#d8d5d1",
+  "#c7c0b7",
+  "#b7a899",
+  "#a58771",
+  "#7d5d4b",
+  "#1a1717"
+ ],
+ "pose-seated-floor-lehenga.jpg": [
+  "#8e8672",
+  "#6a6d5c",
+  "#4d5042",
+  "#33332c",
+  "#1e1e1e",
+  "#161616",
+  "#0e0e0e"
  ]
 }
