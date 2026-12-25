@@ -75,7 +75,7 @@ Up to ten pictures are made in one round.
 | 38 | Weaver, 66 | Leaning into the loom | Red and cream Assam cotton | Light through threads |
 | 39 | Great-grandfather, 84, and boy, 5 | Reading a huge atlas | Brown cardigan, sailor collar | Lamp on the table |
 
-## Round 5
+## Round 5 (done)
 
 | No. | Who | Pose | Dress | Light |
 |---|---|---|---|---|
