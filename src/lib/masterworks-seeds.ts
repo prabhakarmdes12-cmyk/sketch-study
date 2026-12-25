@@ -80,4 +80,25 @@ export const masterworks: StudyDraft[] = [
     focus: "The willow strands all fall one way; the figure sits against them. Draw three strands only and let tone do the rest.",
     landmarks: ["The face turns left while the body faces the stream", "The red poppies are the only saturated color", "The cream dress is the biggest light shape in a green picture"],
   },
+  {
+    ...scene("ottoline-swing", ["woman", "young-adult"]), title: "The Fragonard Swing",
+    description: "Ottoline rides a garden swing at the top of its arc in a pink ruffled gown with silk ribbons, one slipper flying off, laughing as the golden light comes through the leaves.",
+    view: ["full-body", "three-quarter", "golden-hour", "advanced"], tags: ["masterworks", "ottoline", "swing", "garden", "motion", "mid-air", "pink", "ruffles", "ribbons", "flying-slipper", "laughing", "head-back", "ropes", "ivy", "roses", "golden-hour", "backlight", "green", "red-hair", "curly-hair", "outdoor", "dress", "hands", "feet"],
+    focus: "Two ropes, one seat, one diagonal body. Fix the ropes first — they are the only straight lines — then let the ruffles explode around them.",
+    landmarks: ["Both arms pull up into a wide V with the ropes", "The bare foot and the flying slipper make two points at different heights", "The ruffles bunch brightest where the light passes through the skirt"],
+  },
+  {
+    ...scene("rafael-white-costume", ["man", "young-adult"]), title: "The White Costume",
+    description: "Rafael stands in a white satin clown costume with a wide floppy collar and a black ribbon at the neck, arms hanging loose, gazing quietly at us out of a dim stage light.",
+    view: ["full-body", "front", "dramatic", "intermediate"], tags: ["masterworks", "rafael", "pierrot", "clown", "costume", "white-satin", "ruff-collar", "black-ribbon", "standing", "arms-loose", "dim-stage", "dark-background", "theatre", "comedy", "front", "direct-gaze", "quiet", "black-shoes", "satin", "hands"],
+    focus: "The costume is one tall white shape on a dim ground. Draw that silhouette first and the folds inside it only where the light bends.",
+    landmarks: ["The wide collar is a flat ellipse under the chin", "Both hands hang at the same height beside the thighs", "The black ribbon is the darkest mark in a pale picture"],
+  },
+  {
+    ...scene("vesna-direct-gaze", ["woman", "adult"]), title: "Direct Gaze",
+    description: "Vesna reclines propped on white pillows, fully covered by a white satin wrap and sheet drawn to her throat, a thin black ribbon at her neck, one hand resting on the sheet, looking straight at us.",
+    view: ["full-body", "three-quarter", "window", "advanced"], tags: ["masterworks", "vesna", "reclining", "bed", "pillows", "white-satin", "wrap", "sheet", "black-ribbon", "choker", "direct-gaze", "hand-on-sheet", "window-light", "plain-wall", "low-key", "braids", "copper-fringe", "pale", "interior", "hands", "foreshortening", "calm"],
+    focus: "White on white: separate the satin from the sheet only by the edges of their folds. Save your darkest dark for the ribbon at the throat.",
+    landmarks: ["The face is the only warm shape in a field of white", "The resting hand points across the body toward the pillows", "The black ribbon cuts one clean line between face and satin"],
+  },
 ];
