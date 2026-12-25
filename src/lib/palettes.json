@@ -12060,5 +12060,50 @@
   "#69543d",
   "#453221",
   "#23160b"
+ ],
+ "edition-bhanwar-charcoal.jpg": [
+  "#f5dfba",
+  "#e4cda9",
+  "#c9b595",
+  "#ac9a7f",
+  "#877963",
+  "#554b3d",
+  "#201b15"
+ ],
+ "edition-haruka-watercolour.jpg": [
+  "#fbfbf7",
+  "#f5f5f1",
+  "#efefeb",
+  "#e3e2de",
+  "#c5c1bd",
+  "#7a848b",
+  "#192c43"
+ ],
+ "edition-margarethe-graphite.jpg": [
+  "#e9e8e4",
+  "#dcdad6",
+  "#c5c3bf",
+  "#aaa8a3",
+  "#8f8d89",
+  "#686763",
+  "#3a3935"
+ ],
+ "edition-revathi-watercolour.jpg": [
+  "#eef0e7",
+  "#f7eecc",
+  "#cdd9e0",
+  "#e1d3be",
+  "#a3b9cd",
+  "#d18f7d",
+  "#ae5e4f"
+ ],
+ "edition-suhani-watercolour.jpg": [
+  "#f6f5ef",
+  "#f4df9d",
+  "#e5bd6c",
+  "#d0bbb1",
+  "#c79a60",
+  "#b68a8b",
+  "#7a595b"
  ]
 }
