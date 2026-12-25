@@ -620,9 +620,81 @@ const drafts: Draft[] = [
     focus: "Tan skin is a warm mid-tone; keep the highlights warm and the shadows cool, not grey.",
     landmarks: ["The hair has a dark value with small lighter tips", "The open collar shows the neck as one shape", "The face has a clean, warm highlight on the cheek"],
   },
+  {
+    slug: "contour-standing-front", title: "Contour, Standing Front, Long Dress",
+    description: "A young woman with long wavy hair stands front-on in a loose long dress with wide sleeves, eyes lowered, drawn as a single line on off-white paper.",
+    file: "contour-standing-front.jpg", category: "figure", shot: "full-body", angle: "front", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "young-adult",
+    tags: ["contour", "line-only", "standing", "long-dress", "front-view"],
+    focus: "A contour study uses one line weight; let the hem and the sleeve edges carry the weight, not shading.",
+    landmarks: ["The shoulder line is the widest horizontal", "The hem flares wider than the shoulders", "The hands fall to the same height at the thigh"],
+  },
+  {
+    slug: "contour-seated-profile", title: "Contour, Seated Profile, Stool",
+    description: "A man with short curly hair and a short beard sits on a wooden stool in profile, in a buttoned shirt and trousers with hands resting on his knee, drawn as a single line on off-white paper.",
+    file: "contour-seated-profile.jpg", category: "figure", shot: "full-body", angle: "profile", lighting: "soft-studio", difficulty: "beginner", gender: "man", ageGroup: "adult",
+    tags: ["contour", "line-only", "seated", "stool", "profile"],
+    focus: "In a seated profile the knee and the stool rails make the big rhythm; draw those before the clothing.",
+    landmarks: ["The back curves gently from neck to seat", "The knee is the highest point of the lower body", "The stool legs splay in one clear diagonal"],
+  },
+  {
+    slug: "contour-head-three-quarter", title: "Contour, Head Three-Quarter, Low Bun",
+    description: "A woman with hair in a low bun turns her head in three-quarter view, eyes lowered, above a high-neck top, drawn as a single line on off-white paper.",
+    file: "contour-head-three-quarter.jpg", category: "face", shot: "head-shoulders", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "young-adult",
+    tags: ["contour", "line-only", "head-turn", "bun", "high-neck"],
+    focus: "Keep the contour of the far cheek light; it is the edge that tells the turn.",
+    landmarks: ["The far eye is narrower than the near eye", "The jaw line runs from the ear to the chin", "The high neckline sits level under the chin"],
+  },
+  {
+    slug: "contour-hands-clasped", title: "Contour, Hands Clasped, Knit Cuffs",
+    description: "Two hands clasped together in front of ribbed cream knit cuffs, drawn as a single line on off-white paper.",
+    file: "contour-hands-clasped.jpg", category: "hands", shot: "close-up", angle: "front", lighting: "soft-studio", difficulty: "beginner",
+    tags: ["contour", "line-only", "clasped", "knit-cuff", "hands"],
+    focus: "Hands in contour are about the overlaps: follow where one finger passes behind another.",
+    landmarks: ["The top hand's knuckles form a row of small arches", "The ribbed cuffs read as parallel curves", "The thumb crosses the lower palm"],
+  },
+  {
+    slug: "contour-back-standing", title: "Contour, Back View, Long Skirt",
+    description: "A woman with hair in a low bun stands seen from behind in a fitted long-sleeved top and a long full skirt, drawn as a single line on off-white paper.",
+    file: "contour-back-standing.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "young-adult",
+    tags: ["contour", "line-only", "back-view", "standing", "long-skirt"],
+    focus: "From behind, the spine line and the waist are the anchors; the skirt falls from them.",
+    landmarks: ["The spine divides the back into two equal halves", "The waist is the narrowest point of the torso", "The skirt widens from the hips to a clean hem"],
+  },
+  {
+    slug: "contour-seated-crossed", title: "Contour, Seated on Floor, Flowing Dress",
+    description: "A woman sits on the floor with her legs folded to one side, her head bowed toward one shoulder and her hair in a bun, in a loose dress with soft folds, drawn as a single line on off-white paper.",
+    file: "contour-seated-crossed.jpg", category: "figure", shot: "full-body", angle: "three-quarter", lighting: "soft-studio", difficulty: "intermediate", gender: "woman", ageGroup: "young-adult",
+    tags: ["contour", "line-only", "seated", "floor", "drapery"],
+    focus: "On the floor, the drapery is the story; follow the folds that leave the body and trail on the ground.",
+    landmarks: ["The shoulder carries the head's weight to one side", "The folds fan out from the hip", "The hem spreads across the floor in loose waves"],
+  },
+  {
+    slug: "contour-crouch-side", title: "Contour, Crouching Side View",
+    description: "A man with short curly hair crouches low in side view, in a collared shirt and trousers with his forearms resting on his knees, drawn as a single line on off-white paper.",
+    file: "contour-crouch-side.jpg", category: "figure", shot: "full-body", angle: "profile", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["contour", "line-only", "crouch", "side-view", "compact"],
+    focus: "A crouch is a stack of folded shapes; find the knee, the elbow and the back as three closed masses.",
+    landmarks: ["The knees sit higher than the hips in a deep crouch", "The forearms rest on the knees with the hands hanging", "The feet stay flat with the heels down"],
+  },
+  {
+    slug: "contour-head-profile", title: "Contour, Head Profile, Low Bun",
+    description: "A woman with hair pulled back into a low bun is seen in strict profile above a plain collar, drawn as a single line on off-white paper.",
+    file: "contour-head-profile.jpg", category: "face", shot: "head-shoulders", angle: "profile", lighting: "soft-studio", difficulty: "beginner", gender: "woman", ageGroup: "young-adult",
+    tags: ["contour", "line-only", "profile", "bun", "collar"],
+    focus: "A profile contour is one unbroken edge from the brow to the chin; practise that line before the detail.",
+    landmarks: ["The brow, nose and lip form a clear stepped line", "The chin sits back under the lower lip", "The hairline curves over the ear into the bun"],
+  },
+  {
+    slug: "contour-walking-figure", title: "Contour, Walking Profile, Long Coat",
+    description: "A man with short curly hair walks in profile mid-stride, in a long open coat and boots with one hand in his pocket, drawn as a single line on off-white paper.",
+    file: "contour-walking-figure.jpg", category: "figure", shot: "full-body", angle: "profile", lighting: "soft-studio", difficulty: "intermediate", gender: "man", ageGroup: "adult",
+    tags: ["contour", "line-only", "walking", "long-coat", "profile"],
+    focus: "In a stride, the back leg and the coat hem trail the same diagonal; use that line to read the motion.",
+    landmarks: ["The front leg is straight from hip to heel", "The coat hem swings back behind the body", "The arm hangs with the hand at the pocket"],
+  },
 ];
 
-/** The seventy-five angle studies as library rows, credited as AI-generated study models. */
+/** The angle studies as library rows, credited as AI-generated study models. */
 export function makeAngleStudyReferences() {
   return drafts.map(({ focus, landmarks, mediums, ...ref }) => {
     const d = defaultNotes(ref.lighting, ref.category);

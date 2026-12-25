@@ -5850,5 +5850,41 @@
  "div-tan-man.jpg": [
   832,
   1248
+ ],
+ "contour-back-standing.jpg": [
+  832,
+  1248
+ ],
+ "contour-crouch-side.jpg": [
+  832,
+  1248
+ ],
+ "contour-hands-clasped.jpg": [
+  1248,
+  832
+ ],
+ "contour-head-profile.jpg": [
+  832,
+  1248
+ ],
+ "contour-head-three-quarter.jpg": [
+  832,
+  1248
+ ],
+ "contour-seated-crossed.jpg": [
+  832,
+  1248
+ ],
+ "contour-seated-profile.jpg": [
+  832,
+  1248
+ ],
+ "contour-standing-front.jpg": [
+  720,
+  1280
+ ],
+ "contour-walking-figure.jpg": [
+  832,
+  1248
  ]
 }
