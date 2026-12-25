@@ -1,5 +1,6 @@
 // Shared, client-safe taxonomy + types for Graphite & Wash.
 import type { CharcoalStyle } from "./charcoal";
+import type { OilPastelStyle } from "./oilpastel";
 import type { PaintStage } from "./paint-kit";
 import { DEFAULT_TUNE, type PaintTune } from "./paint-tune";
 import type { WashStyle } from "./watercolor";
@@ -288,6 +289,8 @@ export type ViewerPreset = {
   wash: WashStyle;
   /** How the charcoal view is handled. */
   coal: CharcoalStyle;
+  /** How the oil-pastel view is laid down. */
+  pastel: OilPastelStyle;
   /** How far the drawing or painting has got: 1 is the first marks, 4 is finished. */
   stage: PaintStage;
   /** Values, water, pigments and paper, as set on the study page. */
@@ -318,6 +321,7 @@ export const DEFAULT_VIEWER_PRESET: ViewerPreset = {
   media: "none",
   wash: "balanced",
   coal: "soft",
+  pastel: "bold",
   stage: 4,
   tune: DEFAULT_TUNE,
   gridKind: "none",

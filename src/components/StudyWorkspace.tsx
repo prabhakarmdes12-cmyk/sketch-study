@@ -55,6 +55,7 @@ import { CHARCOAL_STYLES, type CharcoalStyle } from "@/lib/charcoal";
 import { MEDIA_STEPS, mediaView } from "@/lib/media-view";
 import { PAINT_STAGES, type PaintStage } from "@/lib/paint-kit";
 import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
+import { OIL_PASTEL_STYLES, type OilPastelStyle } from "@/lib/oilpastel";
 import { ColorPanel } from "./studio/ColorPanel";
 import { DrawingStage, type Drawing, type PinPair } from "./studio/DrawingStage";
 import { DrillBanner } from "./studio/DrillBanner";
@@ -128,9 +129,10 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
   const [media, setMedia] = useState<MediaMode>("none");
   const [wash, setWash] = useState<WashStyle>("balanced");
   const [coal, setCoal] = useState<CharcoalStyle>("soft");
+  const [pastel, setPastel] = useState<OilPastelStyle>("bold");
   const [step, setStep] = useState<PaintStage>(4);
   const [tune, setTune] = useState<PaintTune>(DEFAULT_TUNE);
-  const painted = mediaView(media, wash, coal, step, tune);
+  const painted = mediaView(media, wash, coal, pastel, step, tune);
   const [paperId, setPaperId] = useState("none");
   const [landscape, setLandscape] = useState(false);
   const [terminator, setTerminator] = useState(setup?.terminator ?? false);
@@ -528,6 +530,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
       media,
       wash,
       coal,
+      pastel,
       stage: String(step),
       mix: tuneText(tune),
       grid: gridKind,
@@ -900,24 +903,30 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                   />
                   {painted && (
                     <div className="mt-3 space-y-3">
-                      {painted.medium === "oilpastel" ? (
-                        <p className="text-sm text-muted">A single wax-pastel filter over the photo — no styles or steps yet; the painter comes next.</p>
-                      ) : (
-                        <div>
-                          {media === "charcoal" ? (
-                            <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} />
-                          ) : (
-                            <div role="group" aria-label="Watercolor style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                              {WASH_STYLES.map((o) => (
-                                <button key={o.value} type="button" className={`${toolBtn(wash === o.value)} w-full justify-center`} aria-pressed={wash === o.value} onClick={() => setWash(o.value)}>
-                                  {o.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          <p className="mt-1.5 text-xs text-muted">{(media === "charcoal" ? CHARCOAL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.</p>
-                        </div>
-                      )}
+                      <div>
+                        {painted.medium === "charcoal" && <Segmented value={coal} onChange={setCoal} options={CHARCOAL_STYLES} />}
+                        {painted.medium === "watercolor" && (
+                          <div role="group" aria-label="Watercolor style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                            {WASH_STYLES.map((o) => (
+                              <button key={o.value} type="button" className={`${toolBtn(wash === o.value)} w-full justify-center`} aria-pressed={wash === o.value} onClick={() => setWash(o.value)}>
+                                {o.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {painted.medium === "oilpastel" && (
+                          <div role="group" aria-label="Oil pastel style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                            {OIL_PASTEL_STYLES.map((o) => (
+                              <button key={o.value} type="button" className={`${toolBtn(pastel === o.value)} w-full justify-center`} aria-pressed={pastel === o.value} onClick={() => setPastel(o.value)}>
+                                {o.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <p className="mt-1.5 text-xs text-muted">
+                          {(painted.medium === "charcoal" ? CHARCOAL_STYLES : painted.medium === "oilpastel" ? OIL_PASTEL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.
+                        </p>
+                      </div>
                       {/* Below the large layout the picture scrolls away, so a small copy stays in sight of the sliders. */}
                       <div className="sticky top-16 z-10 -mx-1 flex justify-center rounded-xl bg-stage p-2 lg:hidden" aria-hidden>
                         <div className="relative h-44 max-w-full overflow-hidden" style={{ aspectRatio: `${geometry.imageW} / ${geometry.imageH}` }}>
@@ -925,9 +934,8 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                           <PaintedLayer src={refData.src} quick {...painted} />
                         </div>
                       </div>
-                      {painted.medium !== "oilpastel" && (
-                        <>
-                          <PaintMixer medium={painted.medium} tune={tune} onChange={setTune} />
+                      <>
+                        <PaintMixer medium={painted.medium} tune={tune} onChange={setTune} />
                           <div>
                             <p className="label">Build it up in four steps</p>
                             <ol className="grid grid-cols-2 gap-1.5">
@@ -943,8 +951,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill }: Prop
                               {MEDIA_STEPS[painted.medium][step].hint}
                             </p>
                           </div>
-                        </>
-                      )}
+                      </>
                     </div>
                   )}
                 </section>

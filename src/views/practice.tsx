@@ -18,6 +18,7 @@ import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 import { WASH_STYLES } from "@/lib/watercolor";
 import { CHARCOAL_STYLES } from "@/lib/charcoal";
+import { OIL_PASTEL_STYLES } from "@/lib/oilpastel";
 import { PAINT_STAGES } from "@/lib/paint-kit";
 import { readTune } from "@/lib/paint-tune";
 
@@ -42,7 +43,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
   let initialView: ViewerPreset | undefined;
   if (hasView && pinned) {
     const level = Number(get("levels"));
-    const media = ["charcoal", "watercolor"].includes(get("media")) ? (get("media") as ViewerPreset["media"]) : "none";
+    const media = ["charcoal", "watercolor", "oilpastel"].includes(get("media")) ? (get("media") as ViewerPreset["media"]) : "none";
     const paperId = PAPERS.some((p) => p.id === get("paper")) ? get("paper") : "none";
     const gridKind = GRID_KINDS.some((g) => g.id === get("grid")) ? get("grid") : "none";
     const num = (key: string, fallback: number, min: number, max: number) => {
@@ -60,6 +61,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
       media,
       wash: WASH_STYLES.find((w) => w.value === get("wash"))?.value ?? "balanced",
       coal: CHARCOAL_STYLES.find((c) => c.value === get("coal"))?.value ?? "soft",
+      pastel: OIL_PASTEL_STYLES.find((p) => p.value === get("pastel"))?.value ?? "bold",
       stage: PAINT_STAGES.find((s) => String(s) === get("stage")) ?? 4,
       tune: readTune(get("mix")),
       gridKind,

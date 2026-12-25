@@ -20,14 +20,16 @@ let line: Promise<unknown> = Promise.resolve();
 /** One picture at a time. A slider asks for many, and those already out of date are skipped. */
 function paint(src: string, view: MediaView, size: number, wanted: () => boolean): Promise<ImageData | null> {
   const key = jobKey(src, view, size);
-  // The oil-pastel view never reaches the painter; the SVG filter alone shows it.
-  if (view.medium === "oilpastel") return Promise.resolve(null);
   const turn = line.then(async () => {
     const ready = finished.get(key);
     if (ready || !wanted()) return ready ?? null;
     const px = await getPixels(src, size, true);
     const job = { data: px.data, width: px.width, height: px.height, stage: view.stage, tune: view.tune };
-    const pixels = await (view.medium === "watercolor" ? analyzePixels({ kind: "watercolor", style: view.style, ...job }) : analyzePixels({ kind: "charcoal", style: view.style, ...job }));
+    const pixels = await (view.medium === "watercolor"
+      ? analyzePixels({ kind: "watercolor", style: view.style, ...job })
+      : view.medium === "oilpastel"
+        ? analyzePixels({ kind: "oilpastel", style: view.style, ...job })
+        : analyzePixels({ kind: "charcoal", style: view.style, ...job }));
     const image = new ImageData(pixels, px.width, px.height);
     finished.set(key, image);
     if (finished.size > KEEP) finished.delete(finished.keys().next().value as string);
@@ -38,7 +40,7 @@ function paint(src: string, view: MediaView, size: number, wanted: () => boolean
 }
 
 /**
- * The reference drawn in charcoal or painted in watercolour, laid exactly over the photo.
+ * The reference drawn in charcoal, painted in watercolour, or worked in oil pastel, laid exactly over the photo.
  * It is made once off the main thread, so panning and zooming stay smooth. `quick` stops at the small version.
  */
 export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, stage, tune, filter, quick }: { src: string; filter?: string; quick?: boolean } & MediaView) {
@@ -48,7 +50,6 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
   const [shownSrc, setShownSrc] = useState("");
 
   useEffect(() => {
-    if (medium === "oilpastel") return;
     let stale = false;
     const view = { medium, style, stage, tune } as MediaView;
     const show = (image: ImageData | null) => {
@@ -79,10 +80,6 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
     };
   }, [src, medium, style, stage, tune, job, quick]);
 
-  // The oil-pastel view is the SVG filter alone; its painter arrives later.
-  if (medium === "oilpastel") {
-    return <img src={src} alt="" draggable={false} data-testid="painted" data-status="ready" className="pointer-events-none absolute inset-0 block h-full w-full max-w-none" style={{ filter: `url(#gw-oilpastel)${filter ? ` ${filter}` : ""}` }} />;
-  }
   const status = done?.job !== job ? "working" : done.ok ? "ready" : "failed";
   // Pictures the browser won't let us read still get the simpler built-in filter.
   if (status === "failed") {
@@ -93,7 +90,7 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
       <canvas ref={canvasRef} aria-hidden data-testid="painted" data-status={status} className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 motion-reduce:transition-none ${shownSrc === src ? "opacity-100" : "opacity-0"}`} style={{ filter }} />
       {status === "working" && !quick && (
         <span role="status" className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-3 py-1 text-xs font-semibold whitespace-nowrap text-white">
-          {medium === "watercolor" ? "Painting…" : "Drawing…"}
+          {medium === "watercolor" ? "Painting…" : medium === "oilpastel" ? "Layering pastel…" : "Drawing…"}
         </span>
       )}
     </>
