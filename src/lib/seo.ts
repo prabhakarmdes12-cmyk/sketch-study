@@ -11,7 +11,7 @@ import { AGE_GROUPS, ANGLES, CATEGORIES, DIFFICULTIES, GENDERS, LIGHTINGS, MEDIU
  * What search engines and link previews read: titles, descriptions, preferred addresses, share
  * pictures and structured data. Set SITE_URL when the site moves to its own domain.
  */
-export const SITE_NAME = "Graphite & Wash";
+export const SITE_NAME = "Graphite & Wash by Prabhakar's Perspective";
 export const SITE_URL = (process.env.SITE_URL || "https://sketch-study-one.vercel.app").replace(/\/+$/, "");
 export const SITE_DESCRIPTION =
   "Face, figure and hand references for pencil and watercolor artists, with Loomis head guides, value tools, timed practice and thousands of museum portraits to draw.";
@@ -29,7 +29,7 @@ const SHARE_IMAGE = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Graphite & Wash. A portrait of a woman in a red head wrap, beside the same portrait reduced to three values.",
+  alt: "Graphite & Wash by Prabhakar's Perspective. A portrait of a woman in a red head wrap, beside the same portrait reduced to three values.",
 };
 
 type PageMeta = { title: string; description: string; path: string; image?: { url: string; width?: number; height?: number; alt: string }; type?: "website" | "article"; index?: boolean; lang?: Lang };
