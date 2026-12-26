@@ -1,5 +1,6 @@
 "use client";
 
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
 import { useState } from "react";
 import { CircleAlert, CircleCheck, Download, Loader2, Upload } from "lucide-react";
 import { makeBackup, restoreBackup, type RestoreResult } from "@/lib/browser-store";
@@ -19,7 +20,8 @@ function summary(added: RestoreResult): string {
 }
 
 /** Saves the journal in this browser as one file, and brings such a file back. */
-export function JournalBackup() {
+export function JournalBackup({ lang = "en" }: { lang?: "en" | "hi" } = {}) {
+  const w = (key: StudioWordKey) => studioWord(key, lang);
   const [busy, setBusy] = useState<"save" | "restore" | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -29,7 +31,7 @@ export function JournalBackup() {
     try {
       setMessage({ ok: true, text: await work() });
     } catch (err) {
-      const text = err instanceof Error && err.constructor === Error ? err.message : kind === "save" ? "We couldn’t make the backup file. Close other tabs to free memory, then try again." : "We couldn’t read this backup. Nothing was changed. Try again.";
+      const text = err instanceof Error && err.constructor === Error ? err.message : kind === "save" ? w("backupSaveError") : w("backupRestoreError");
       setMessage({ ok: false, text });
     }
     setBusy(null);
@@ -53,10 +55,10 @@ export function JournalBackup() {
     <div className="mt-4">
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-primary" disabled={busy !== null} onClick={() => void run("save", save)}>
-          {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download my journal
+          {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {w("downloadJournal")}
         </button>
         <label className={`btn-outline cursor-pointer focus-within:ring-2 focus-within:ring-brand ${busy ? "pointer-events-none opacity-50" : ""}`}>
-          {busy === "restore" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Restore a backup
+          {busy === "restore" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {w("restoreBackup")}
           <input
             type="file"
             accept=".json,application/json"

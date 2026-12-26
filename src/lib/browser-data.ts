@@ -5,7 +5,8 @@ import { cleanRubric } from "./rubric";
 // a page rendered, and the changes the API routes hand back for it to apply. Client-safe.
 
 /** Dates travel as ISO strings, in localStorage and in requests. */
-type Stored<T> = { [K in keyof T]: T[K] extends Date ? string : T[K] };
+/** Browser copies never carry the owner mark: it only exists on the server, where the visitor key is checked. */
+type Stored<T> = { [K in Exclude<keyof T, "ownerKey">]: T[K] extends Date ? string : T[K] };
 
 export type BrowserData = {
   refs: Stored<RefRow>[];

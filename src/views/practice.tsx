@@ -22,7 +22,7 @@ import { OIL_PASTEL_STYLES } from "@/lib/oilpastel";
 import { PAINT_STAGES } from "@/lib/paint-kit";
 import { readTune } from "@/lib/paint-tune";
 
-export async function PracticeView(store: Store, { query: sp, noAi = false }: ViewInput) {
+export async function PracticeView(store: Store, { query: sp, noAi = false, lang }: ViewInput) {
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
   const preset = get("preset") || undefined;
   const requestedCategory = isOption(CATEGORIES, get("category")) ? get("category") : undefined;
@@ -108,6 +108,7 @@ export async function PracticeView(store: Store, { query: sp, noAi = false }: Vi
         savedPresets={presets.map((p) => ({ id: `custom-${p.id}`, label: p.label, description: p.description, segments: p.segments }))}
         drill={drill}
         noAi={noAi}
+        lang={lang === "hi" ? "hi" : "en"}
         initialAngle={isOption(ANGLES, get("angle")) ? get("angle") : ""}
         initialLighting={isOption(LIGHTINGS, get("lighting")) ? get("lighting") : ""}
         initialFocus={get("focus") === "weak"}

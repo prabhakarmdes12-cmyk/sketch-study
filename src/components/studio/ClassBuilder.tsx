@@ -1,5 +1,7 @@
 "use client";
 
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { optionText, intervalText } from "@/lib/taxonomy-hi";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Coffee, Plus, Trash2 } from "lucide-react";
 import { CLASS_PHASES, formatDuration, presetTotalSeconds, type ClassPreset, type Segment } from "@/lib/taxonomy";
@@ -22,7 +24,8 @@ export const NEW_CLASS: ClassDraft = {
 };
 
 /** Builds a warm-up → main study → cool-down class and saves it. */
-export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; onSaved: (preset: ClassPreset) => void; onCancel: () => void }) {
+export function ClassBuilder({ draft, onSaved, onCancel, lang = "en" }: { draft: ClassDraft; onSaved: (preset: ClassPreset) => void; onCancel: () => void; lang?: "en" | "hi" }) {
+  const w = (key: StudioWordKey) => studioWord(key, lang);
   const [label, setLabel] = useState(draft.label);
   const [description, setDescription] = useState(draft.description);
   const [rows, setRows] = useState<Row[]>(() => draft.segments.map((s, key) => ({ ...s, key })));
@@ -63,12 +66,12 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
     <div className="mt-4 rounded-2xl border border-brand/30 bg-brand/5 p-4" data-testid="class-builder">
       <div className="grid gap-3 sm:grid-cols-2">
         <label>
-          <span className="label">Class name</span>
-          <input className="field-sm" value={label} maxLength={80} placeholder="Tuesday portrait hour" onChange={(e) => setLabel(e.target.value)} />
+          <span className="label">{w("className")}</span>
+          <input className="field-sm" value={label} maxLength={80} placeholder={w("classNamePlaceholder")} onChange={(e) => setLabel(e.target.value)} />
         </label>
         <label>
-          <span className="label">Goal (optional)</span>
-          <input className="field-sm" value={description} maxLength={200} placeholder="Cleaner shadow shapes" onChange={(e) => setDescription(e.target.value)} />
+          <span className="label">{w("goal")}</span>
+          <input className="field-sm" value={description} maxLength={200} placeholder={w("goalPlaceholder")} onChange={(e) => setDescription(e.target.value)} />
         </label>
       </div>
       <ol className="mt-4 space-y-2">
@@ -80,15 +83,15 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
               </span>
             ) : (
               <>
-                <select aria-label={`Block ${i + 1} phase`} className="field-sm w-32" value={r.phase ?? "main"} onChange={(e) => patch(r.key, { phase: e.target.value as Segment["phase"] })}>
+                <select aria-label={`${w("block")} ${i + 1} ${w("blockPhase")}`} className="field-sm w-32" value={r.phase ?? "main"} onChange={(e) => patch(r.key, { phase: e.target.value as Segment["phase"] })}>
                   {CLASS_PHASES.map((p) => (
                     <option key={p.value} value={p.value}>
-                      {p.label}
+                      {optionText("phase", p.value, p.label, lang)}
                     </option>
                   ))}
                 </select>
                 <input
-                  aria-label={`Block ${i + 1} number of poses`}
+                  aria-label={`${w("block")} ${i + 1} ${w("blockPoses")}`}
                   type="number"
                   min={1}
                   max={50}
@@ -99,7 +102,7 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
                 <span className="text-sm text-muted">×</span>
               </>
             )}
-            <select aria-label={`Block ${i + 1} time`} className="field-sm w-24" value={r.seconds} onChange={(e) => patch(r.key, { seconds: Number(e.target.value) })}>
+            <select aria-label={`${w("block")} ${i + 1} ${w("blockTime")}`} className="field-sm w-24" value={r.seconds} onChange={(e) => patch(r.key, { seconds: Number(e.target.value) })}>
               {[...new Set([...TIMES, r.seconds])]
                 .sort((a, b) => a - b)
                 .map((s) => (
@@ -109,21 +112,21 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
                 ))}
             </select>
             {r.kind !== "break" && (
-              <select aria-label={`Block ${i + 1} view`} className="field-sm w-28" value={r.view ?? ""} onChange={(e) => patch(r.key, { view: (e.target.value || undefined) as Segment["view"] })}>
-                <option value="">Full color</option>
-                <option value="gray">Grayscale</option>
-                <option value="values3">3 values</option>
+              <select aria-label={`${w("block")} ${i + 1} ${w("blockView")}`} className="field-sm w-28" value={r.view ?? ""} onChange={(e) => patch(r.key, { view: (e.target.value || undefined) as Segment["view"] })}>
+                <option value="">{w("fullColor")}</option>
+                <option value="gray">{w("grayscaleOpt")}</option>
+                <option value="values3">{w("threeValues")}</option>
               </select>
             )}
-            <input aria-label={`Block ${i + 1} tip`} className="field-sm min-w-40 flex-1" maxLength={200} placeholder="Reminder shown when this block starts" value={r.tip ?? ""} onChange={(e) => patch(r.key, { tip: e.target.value })} />
+            <input aria-label={`${w("block")} ${i + 1} ${w("blockTip")}`} className="field-sm min-w-40 flex-1" maxLength={200} placeholder={w("tipPlaceholder")} value={r.tip ?? ""} onChange={(e) => patch(r.key, { tip: e.target.value })} />
             <div className="flex">
-              <button type="button" className={iconBtn} disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move block ${i + 1} up`}>
+              <button type="button" className={iconBtn} disabled={i === 0} onClick={() => move(i, -1)} aria-label={`${w("moveUp")} ${w("block")} ${i + 1}`}>
                 <ArrowUp className="h-4 w-4" />
               </button>
-              <button type="button" className={iconBtn} disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label={`Move block ${i + 1} down`}>
+              <button type="button" className={iconBtn} disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label={`${w("moveDown")} ${w("block")} ${i + 1}`}>
                 <ArrowDown className="h-4 w-4" />
               </button>
-              <button type="button" className={iconBtn} disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={`Remove block ${i + 1}`}>
+              <button type="button" className={iconBtn} disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={`${w("removeBlock")} ${w("block")} ${i + 1}`}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -132,7 +135,7 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
       </ol>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="tool-btn" disabled={rows.length >= 20} onClick={() => add({ phase: rows.at(-1)?.phase ?? "main", count: 1, seconds: 300 })}>
-          <Plus className="h-3.5 w-3.5" /> Drawing block
+          <Plus className="h-3.5 w-3.5" /> {w("drawingBlock")}
         </button>
         <button type="button" className="tool-btn" disabled={rows.length >= 20} onClick={() => add({ kind: "break", seconds: 300 })}>
           <Coffee className="h-3.5 w-3.5" /> Break
@@ -140,10 +143,10 @@ export function ClassBuilder({ draft, onSaved, onCancel }: { draft: ClassDraft; 
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button type="button" className="btn-primary" disabled={busy || !label.trim()} onClick={() => void save()}>
-          {busy ? "Saving…" : draft.id ? "Save changes" : "Save class"}
+          {busy ? w("saving") : draft.id ? w("saveChanges") : w("saveClass")}
         </button>
         <button type="button" className="btn-ghost" onClick={onCancel}>
-          Cancel
+          {w("cancel")}
         </button>
         <span className="ms-auto text-sm text-muted">Total {formatDuration(total)}</span>
       </div>

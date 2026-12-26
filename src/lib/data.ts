@@ -479,11 +479,11 @@ export function uploadFields(u: NewUpload) {
   };
 }
 
-export async function createUploadRef(u: NewUpload) {
+export async function createUploadRef(u: NewUpload, owner: string | null) {
   await ensureReady();
   const imageId = await storeImage(u.image, u.width, u.height);
   const fields = uploadFields(u);
-  await db.insert(refs).values({ ...fields, src: `/api/images/${imageId}`, imageId });
+  await db.insert(refs).values({ ...fields, src: `/api/images/${imageId}`, imageId, ownerKey: owner });
   return fields.slug;
 }
 
@@ -498,11 +498,13 @@ export async function findUploadByCreditUrl(creditUrl: string): Promise<string |
   return row?.slug;
 }
 
-export async function deleteUploadRef(id: number): Promise<boolean> {
+/** Removes an upload only for the visitor who made it. A null owner matches nothing. */
+export async function deleteUploadRef(id: number, owner: string | null): Promise<boolean> {
+  if (!owner) return false;
   await ensureReady();
   const [row] = await db
     .delete(refs)
-    .where(and(eq(refs.id, id), eq(refs.source, "upload")))
+    .where(and(eq(refs.id, id), eq(refs.source, "upload"), eq(refs.ownerKey, owner)))
     .returning({ imageId: refs.imageId });
   if (!row) return false;
   if (row.imageId) await db.delete(images).where(eq(images.id, row.imageId));
@@ -528,6 +530,7 @@ export async function createStudy(s: {
   drillId: string | null;
   notes: string;
   image: { mime: string; base64: string; width: number; height: number } | null;
+  owner: string | null;
 }) {
   await ensureReady();
   await keepArchiveRefs([s.refId]);
@@ -543,15 +546,21 @@ export async function createStudy(s: {
       rubric: s.rubric,
       drillId: s.drillId,
       notes: s.notes,
+      ownerKey: s.owner,
       imageId,
     })
     .returning({ id: studies.id });
   return row.id;
 }
 
-export async function deleteStudy(id: number): Promise<boolean> {
+/** Removes a study only for the visitor who logged it. A null owner matches nothing. */
+export async function deleteStudy(id: number, owner: string | null): Promise<boolean> {
+  if (!owner) return false;
   await ensureReady();
-  const [row] = await db.delete(studies).where(eq(studies.id, id)).returning({ imageId: studies.imageId });
+  const [row] = await db
+    .delete(studies)
+    .where(and(eq(studies.id, id), eq(studies.ownerKey, owner)))
+    .returning({ imageId: studies.imageId });
   if (!row) return false;
   if (row.imageId) await db.delete(images).where(eq(images.id, row.imageId));
   return true;
@@ -579,23 +588,27 @@ export async function listClassPresets() {
 
 export type NewClassPreset = { label: string; description: string; segments: PresetSegment[] };
 
-export async function createClassPreset(p: NewClassPreset) {
+export async function createClassPreset(p: NewClassPreset, owner: string | null) {
   await ensureReady();
-  const [row] = await db.insert(classPresets).values(p).returning();
+  const [row] = await db.insert(classPresets).values({ ...p, ownerKey: owner }).returning();
   return row;
 }
 
-export async function updateClassPreset(id: number, p: NewClassPreset) {
+/** Edits a class only for the visitor who made it. Returns undefined for anyone else. */
+export async function updateClassPreset(id: number, p: NewClassPreset, owner: string | null) {
+  if (!owner) return undefined;
   await ensureReady();
   const [row] = await db
     .update(classPresets)
     .set({ ...p, updatedAt: new Date() })
-    .where(eq(classPresets.id, id))
+    .where(and(eq(classPresets.id, id), eq(classPresets.ownerKey, owner)))
     .returning();
   return row;
 }
 
-export async function deleteClassPreset(id: number): Promise<boolean> {
+/** Removes a class only for the visitor who made it. A null owner matches nothing. */
+export async function deleteClassPreset(id: number, owner: string | null): Promise<boolean> {
+  if (!owner) return false;
   await ensureReady();
-  return (await db.delete(classPresets).where(eq(classPresets.id, id)).returning({ id: classPresets.id })).length > 0;
+  return (await db.delete(classPresets).where(and(eq(classPresets.id, id), eq(classPresets.ownerKey, owner))).returning({ id: classPresets.id })).length > 0;
 }

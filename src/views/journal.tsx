@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
 import { SafeThumb } from "@/components/SafeImage";
 import Link from "next/link";
 import { Clock, Flame, GraduationCap, Layers, NotebookPen, Star, Target, Timer, TrendingDown, TrendingUp } from "lucide-react";
@@ -13,13 +14,16 @@ import { hasImageFile } from "@/lib/ref-files";
 import { DRILLS, getDrill } from "@/lib/drills";
 import { buildInsights } from "@/lib/insights";
 import { RUBRIC } from "@/lib/rubric";
+import { optionText, rubricLabel } from "@/lib/taxonomy-hi";
 import { ANGLES, STUDY_MEDIUMS, STUDY_TYPES, formatDuration, labelFor } from "@/lib/taxonomy";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
-const fmtDate = (d: Date) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(d);
+const fmtDate = (d: Date, lang: "en" | "hi" = "en") => new Intl.DateTimeFormat(lang === "hi" ? "hi-IN" : "en", { month: "short", day: "numeric" }).format(d);
 
-export async function JournalView(store: Store, { query: sp }: ViewInput) {
+export async function JournalView(store: Store, { query: sp, lang }: ViewInput) {
+  const L = lang === "hi" ? "hi" : "en";
+  const w = (key: StudioWordKey) => studioWord(key, L);
   const facets = await store.getJournalFacets();
   const pick = (key: string, choices: { value: string | null }[]) => (choices.some((c) => c.value === sp[key]) ? (sp[key] as string) : undefined);
   const filter: JournalFilter = { ref: pick("ref", facets.refs), drill: pick("drill", facets.drills), angle: pick("angle", facets.angles) };
@@ -28,50 +32,58 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
   const mostDrawn = facets.refs[0]?.n >= 2 ? facets.refs[0].value : undefined;
   const stripFilter = filtered ? filter : mostDrawn ? { ref: mostDrawn } : null;
   const [j, evolution, profile, trends, library] = await Promise.all([store.getJournal(filter), stripFilter ? store.getEvolution(stripFilter) : [], store.getPracticeProfile(), store.getRubricTrends(), store.listRefs()]);
-  const insights = buildInsights(profile, trends, library.filter(hasImageFile));
+  const insights = buildInsights(profile, trends, library.filter(hasImageFile), L);
   const rated = trends.filter((t) => t.count > 0);
-  const stripRef = stripFilter?.ref && evolution[0]?.refSrc ? { src: evolution[0].refSrc, title: evolution[0].refTitle ?? "Reference", slug: stripFilter.ref } : undefined;
-  const stripLabel = [stripRef?.title, stripFilter?.angle && labelFor(ANGLES, stripFilter.angle), stripFilter?.drill && getDrill(stripFilter.drill)?.title].filter(Boolean).join(" · ");
+  const stripRef = stripFilter?.ref && evolution[0]?.refSrc ? { src: evolution[0].refSrc, title: evolution[0].refTitle ?? studioWord("referenceWord", L), slug: stripFilter.ref } : undefined;
+  const stripLabel = [stripRef?.title, stripFilter?.angle && optionText("angle", stripFilter.angle, labelFor(ANGLES, stripFilter.angle), L), stripFilter?.drill && getDrill(stripFilter.drill)?.title].filter(Boolean).join(" · ");
   const max = Math.max(1, ...j.last28.map((d) => d.sec));
   const mediumMax = Math.max(1, ...j.byMedium.map((m) => m.n));
 
   const stats = [
-    { label: "Total study time", value: formatDuration(j.stats.totalSec), icon: Clock },
-    { label: "Studies logged", value: String(j.stats.studyCount), icon: NotebookPen },
-    { label: "Timed sessions", value: `${j.stats.sessionCount} · ${j.stats.poses} poses`, icon: Timer },
-    { label: "Day streak", value: `${j.stats.streak} day${j.stats.streak === 1 ? "" : "s"}`, icon: Flame },
+    { label: w("totalStudyTime"), value: formatDuration(j.stats.totalSec), icon: Clock },
+    { label: w("studiesLogged"), value: String(j.stats.studyCount), icon: NotebookPen },
+    { label: w("timedSessions"), value: `${j.stats.sessionCount} · ${j.stats.poses} ${w("poses")}`, icon: Timer },
+    { label: w("dayStreak"), value: `${j.stats.streak} ${lang === "hi" ? w("days") : `day${j.stats.streak === 1 ? "" : "s"}`}`, icon: Flame },
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow="Study journal"
+        eyebrow={w("studyJournal")}
         title={
           <>
-            Your <span className="text-brand-ink">sketchbook</span> of progress
+            {lang === "hi" ? (
+              <>
+                आपकी <span className="text-brand-ink">स्केचबुक</span> प्रगति की
+              </>
+            ) : (
+              <>
+                Your <span className="text-brand-ink">sketchbook</span> of progress
+              </>
+            )}
           </>
         }
         actions={
           <>
             <Link href="/practice" className="btn-primary">
-              <Timer className="h-4 w-4" /> Timed practice
+              <Timer className="h-4 w-4" /> {w("timedPractice")}
             </Link>
             <Link href="/library" className="btn-outline">
-              Find a reference
+              {w("findReference")}
             </Link>
           </>
         }
       >
-        Every study you log and every timed session you finish lands here. Review your drawings side by side with the references and watch the hours add up.
+        {w("journalIntro")}
       </PageHeader>
 
       <div className="mx-auto max-w-shell space-y-12 px-4 py-10 sm:px-6">
         {store.savedInBrowser && (
           <div className="rounded-xl border border-info/25 bg-info/5 p-4 text-sm text-muted">
             <p>
-              <b className="text-fg">Saved in this browser.</b> Your studies, photos, favorites, classes and uploads stay on this device. They don’t appear in other browsers, and clearing this site’s data deletes them. Download a backup now and then, or to move your journal to another device.
+              <b className="text-fg">{w("savedInBrowser")}</b> {w("savedInBrowserRest")}
             </p>
-            <JournalBackup />
+            <JournalBackup lang={lang === "hi" ? "hi" : "en"} />
           </div>
         )}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -86,7 +98,7 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
 
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="card p-6">
-            <h2 className="font-display text-xl">Last 28 days</h2>
+            <h2 className="font-display text-xl">{w("last28")}</h2>
             <div className="mt-4 grid grid-cols-14 gap-1.5" style={{ gridTemplateColumns: "repeat(14, minmax(0, 1fr))" }}>
               {j.last28.map((d) => (
                 <div
@@ -98,21 +110,21 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted">
-              {j.stats.activeDays} active day{j.stats.activeDays === 1 ? "" : "s"} in total. Short daily sessions beat long weekly ones.
+              {L === "hi" ? `${j.stats.activeDays} सक्रिय दिन कुल मिलाकर। रोज़ थोड़ा अभ्यास, हफ़्ते में एक लंबे सत्र से बेहतर है।` : `${j.stats.activeDays} active day${j.stats.activeDays === 1 ? "" : "s"} in total. Short daily sessions beat long weekly ones.`}
             </p>
           </div>
           <div className="card p-6">
             <h2 className="flex items-center gap-2 font-display text-xl">
-              <Layers className="h-4 w-4 text-brand-ink" /> By medium
+              <Layers className="h-4 w-4 text-brand-ink" /> {w("byMedium")}
             </h2>
             {j.byMedium.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Log a study to see your pencil vs watercolor balance.</p>
+              <p className="mt-3 text-sm text-muted">{w("byMediumHint")}</p>
             ) : (
               <ul className="mt-4 space-y-3">
                 {j.byMedium.map((m) => (
                   <li key={m.medium}>
                     <div className="flex justify-between text-sm">
-                      <span className="font-medium">{labelFor(STUDY_MEDIUMS, m.medium)}</span>
+                      <span className="font-medium">{optionText("medium", m.medium, labelFor(STUDY_MEDIUMS, m.medium), L)}</span>
                       <span className="text-muted">
                         {m.n} · {formatDuration(m.sec)}
                       </span>
@@ -130,25 +142,25 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
             <h2 className="flex items-center gap-2 font-display text-2xl">
-              <Target className="h-5 w-5 text-brand-ink" /> What to work on
+              <Target className="h-5 w-5 text-brand-ink" /> {w("whatToWorkOn")}
             </h2>
             {insights.length === 0 ? (
               <div className="card mt-4 p-5 text-sm text-muted">
                 {j.stats.studyCount < 3 ? (
                   <>
-                    Log at least three studies and this section will point out your gaps. Until then,{" "}
+                    {w("logThreeFirst")}{" "}
                     <Link href="/learn#drills" className="text-brand-ink underline">
-                      start with the first drill
+                      {w("startFirstDrill")}
                     </Link>
                     .
                   </>
                 ) : (
                   <>
-                    Your practice is well balanced so far.{" "}
+                    {w("balancedSoFar")}{" "}
                     <Link href="/practice?focus=weak" className="text-brand-ink underline">
-                      Run a Focus weaknesses session
+                      {w("runFocusWeak")}
                     </Link>{" "}
-                    to keep it that way.
+                    {w("keepItThatWay")}
                   </>
                 )}
               </div>
@@ -167,19 +179,19 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
             )}
           </div>
           <div className="card h-fit p-5">
-            <h2 className="font-display text-xl">Self-critique</h2>
+            <h2 className="font-display text-xl">{w("selfCritique")}</h2>
             {rated.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Rate proportions, values, edges or likeness when you log a study to see which one lags.</p>
+              <p className="mt-3 text-sm text-muted">{w("selfCritiqueHint")}</p>
             ) : (
               <ul className="mt-4 space-y-3">
                 {rated.map((t) => (
                   <li key={t.key}>
                     <div className="flex justify-between gap-2 text-sm">
-                      <span className="font-medium">{RUBRIC.find((r) => r.key === t.key)?.label}</span>
+                      <span className="font-medium">{rubricLabel(t.key, RUBRIC.find((r) => r.key === t.key)?.label ?? "", L)}</span>
                       <span className="flex items-center gap-1.5 text-muted">
                         {t.average.toFixed(1)}
                         {t.change !== null && Math.abs(t.change) >= 0.1 && (
-                          <span className={`flex items-center gap-0.5 text-xs font-semibold ${t.change > 0 ? "text-success" : "text-error"}`} title="Last 5 ratings compared with earlier ones">
+                          <span className={`flex items-center gap-0.5 text-xs font-semibold ${t.change > 0 ? "text-success" : "text-error"}`} title={w("lastFiveTitle")}>
                             {t.change > 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
                             {t.change > 0 ? "+" : "−"}
                             {Math.abs(t.change).toFixed(1)}
@@ -199,16 +211,16 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
 
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-2xl">Logged studies</h2>
+            <h2 className="font-display text-2xl">{w("loggedStudies")}</h2>
             {j.stats.studyCount > 0 && (
               <JournalFilters
                 groups={[
-                  { name: "ref", label: "Filter by reference", all: "All references", value: filter.ref ?? "", choices: facets.refs },
-                  { name: "angle", label: "Filter by angle", all: "All angles", value: filter.angle ?? "", choices: facets.angles.map((a) => ({ ...a, label: labelFor(ANGLES, a.value) })) },
+                  { name: "ref", label: w("filterRef"), all: w("allRefs"), value: filter.ref ?? "", choices: facets.refs },
+                  { name: "angle", label: w("filterAngle"), all: w("allAngles"), value: filter.angle ?? "", choices: facets.angles.map((a) => ({ ...a, label: optionText("angle", a.value, labelFor(ANGLES, a.value), L) })) },
                   {
                     name: "drill",
-                    label: "Filter by drill",
-                    all: "All drills",
+                    label: w("filterDrill"),
+                    all: w("allDrills"),
                     value: filter.drill ?? "",
                     choices: facets.drills.flatMap((d) => {
                       const drill = DRILLS.find((x) => x.id === d.value);
@@ -221,25 +233,25 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
           </div>
           {filtered && (
             <p className="mt-2 text-sm text-muted">
-              {j.studies.length} {j.studies.length === 1 ? "study" : "studies"} for {stripLabel}.{" "}
+              {L === "hi" ? <>{j.studies.length} अभ्यास {stripLabel} के लिए।{" "}</> : <>{j.studies.length} {j.studies.length === 1 ? "study" : "studies"} for {stripLabel}.{" "}</>}
               <Link href="/journal" scroll={false} className="text-brand-ink underline">
-                Clear filters
+                {w("clearFilters")}
               </Link>
             </p>
           )}
           {evolution.length > 1 && (
             <div className="card mt-5 p-5">
-              <h3 className="font-display text-xl">Evolution: {stripLabel}</h3>
-              <EvolutionStrip studies={evolution} reference={stripRef} imageSrc={store.imageSrc} />
+              <h3 className="font-display text-xl">{w("evolution")}: {stripLabel}</h3>
+              <EvolutionStrip studies={evolution} reference={stripRef} imageSrc={store.imageSrc} lang={L} />
             </div>
           )}
           {j.studies.length === 0 ? (
             <div className="mt-5">
               {filtered ? (
-                <EmptyState title="No studies match">Clear a filter to see more.</EmptyState>
+                <EmptyState title={w("noStudiesMatch")}>{w("clearFilter")}</EmptyState>
               ) : (
-                <EmptyState title="No studies yet">
-                  Open any reference, run the timer in <b>Timer &amp; log</b>, and save your study with a photo of your drawing.
+                <EmptyState title={w("noStudiesYet")}>
+                  {w("noStudiesHint1")} <b>{w("timerLog")}</b>{w("noStudiesHint2")}
                 </EmptyState>
               )}
             </div>
@@ -249,21 +261,21 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
                 <div key={s.id} className="card overflow-hidden">
                   <div className="grid grid-cols-2 gap-px bg-fg/10">
                     {s.imageId ? (
-                      <img src={store.imageSrc(s.imageId)} alt="Your study" className="aspect-[4/5] w-full bg-surface-2 object-cover" loading="lazy" />
+                      <img src={store.imageSrc(s.imageId)} alt={w("yourStudy")} className="aspect-[4/5] w-full bg-surface-2 object-cover" loading="lazy" />
                     ) : (
-                      <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 p-3 text-center text-xs text-muted">No photo attached</div>
+                      <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 p-3 text-center text-xs text-muted">{w("noPhoto")}</div>
                     )}
                     {s.refSrc ? (
-                      <SafeThumb src={s.refSrc} alt={s.refTitle ?? "Reference"} className="aspect-[4/5] w-full bg-surface-2 object-cover" />
+                      <SafeThumb src={s.refSrc} alt={s.refTitle ?? w("referenceWord")} className="aspect-[4/5] w-full bg-surface-2 object-cover" />
                     ) : (
-                      <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 text-xs text-muted">Reference removed</div>
+                      <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 text-xs text-muted">{w("refRemoved")}</div>
                     )}
                   </div>
                   <div className="p-4 text-sm">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold">
-                          {labelFor(STUDY_MEDIUMS, s.medium)} · {labelFor(STUDY_TYPES, s.studyType)}
+                          {optionText("medium", s.medium, labelFor(STUDY_MEDIUMS, s.medium), L)} · {optionText("studyType", s.studyType, labelFor(STUDY_TYPES, s.studyType), L)}
                         </p>
                         {s.refSlug && (
                           <Link href={`/library/${s.refSlug}`} className="text-xs text-brand-ink hover:underline">
@@ -272,9 +284,9 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
                         )}
                       </div>
                       {s.rating === null ? (
-                        <span className="shrink-0 text-xs text-muted">Not rated</span>
+                        <span className="shrink-0 text-xs text-muted">{w("notRated")}</span>
                       ) : (
-                        <span className="flex shrink-0" role="img" aria-label={`${s.rating} of 5`}>
+                        <span className="flex shrink-0" role="img" aria-label={lang === "hi" ? `5 में से ${s.rating}` : `${s.rating} of 5`}>
                           {Array.from({ length: 5 }, (_, i) => (
                             <Star key={i} className={`h-3.5 w-3.5 ${i < (s.rating ?? 0) ? "fill-amber text-amber" : "text-fg/20"}`} />
                           ))}
@@ -282,17 +294,17 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
                       )}
                     </div>
                     <p className="mt-1 text-xs text-muted">
-                      {formatDuration(s.durationSec)} · {fmtDate(s.createdAt)}
+                      {formatDuration(s.durationSec)} · {fmtDate(s.createdAt, L)}
                     </p>
                     {getDrill(s.drillId) && (
                       <Link href={`/learn/drills/${s.drillId}`} className="chip mt-2 hover:text-brand-ink">
                         <GraduationCap className="h-3.5 w-3.5" /> {getDrill(s.drillId)?.title}
                       </Link>
                     )}
-                    {s.rubric && <RubricBars rubric={s.rubric} className="mt-3" />}
+                    {s.rubric && <RubricBars rubric={s.rubric} className="mt-3" lang={L} />}
                     {s.notes && <p className="mt-2 text-sm text-muted">{s.notes}</p>}
                     <div className="mt-2 flex justify-end">
-                      <DeleteButton url={`/api/studies?id=${s.id}`} title="Delete this study?" label="Delete study" confirmText="Its photo, notes and ratings will be removed from your journal. This can’t be undone." />
+                      <DeleteButton url={`/api/studies?id=${s.id}`} title={w("deleteStudyTitle")} label={w("deleteStudy")} confirmText={w("deleteStudyBody")} lang={L} />
                     </div>
                   </div>
                 </div>
@@ -302,28 +314,28 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl">Timed sessions</h2>
+          <h2 className="font-display text-2xl">{w("timedSessions")}</h2>
           {j.sessions.length === 0 ? (
             <p className="mt-3 text-sm text-muted">
-              No sessions yet. <Link href="/practice" className="text-brand-ink underline">Start a warm-up</Link>.
+              {w("noSessions")} <Link href="/practice" className="text-brand-ink underline">{w("startWarmup")}</Link>.
             </p>
           ) : (
             <div className="card mt-4 overflow-x-auto">
               <table className="w-full text-start text-sm">
                 <thead className="border-b border-fg/10 text-xs text-muted uppercase">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Date</th>
-                    <th className="px-4 py-3 font-semibold">Session</th>
-                    <th className="px-4 py-3 font-semibold">Poses</th>
-                    <th className="px-4 py-3 font-semibold">Time</th>
+                    <th className="px-4 py-3 font-semibold">{w("date")}</th>
+                    <th className="px-4 py-3 font-semibold">{w("session")}</th>
+                    <th className="px-4 py-3 font-semibold">{w("poses")}</th>
+                    <th className="px-4 py-3 font-semibold">{w("time")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {j.sessions.map((s) => (
                     <tr key={s.id} className="border-b border-fg/5 last:border-0">
-                      <td className="px-4 py-3 text-muted">{fmtDate(s.createdAt)}</td>
+                      <td className="px-4 py-3 text-muted">{fmtDate(s.createdAt, L)}</td>
                       <td className="px-4 py-3">
-                        <span className="chip me-2">{s.mode === "class" ? "Class" : "Fixed"}</span>
+                        <span className="chip me-2">{s.mode === "class" ? w("sessionClass") : w("sessionFixed")}</span>
                         {s.label}
                       </td>
                       <td className="px-4 py-3">{s.poses}</td>
@@ -337,13 +349,13 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl">Favorites</h2>
+          <h2 className="font-display text-2xl">{w("favorites")}</h2>
           {j.favorites.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Tap “Favorite” on any reference to collect it here, then practice only your favorites.</p>
+            <p className="mt-3 text-sm text-muted">{w("favoritesHint")}</p>
           ) : (
             <div className="mt-5 columns-2 gap-5 md:columns-4">
               {j.favorites.map((r) => (
-                <RefCard key={r.id} r={r} favorite />
+                <RefCard key={r.id} r={r} favorite lang={L} />
               ))}
             </div>
           )}
@@ -351,20 +363,20 @@ export async function JournalView(store: Store, { query: sp }: ViewInput) {
 
         <section>
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-2xl">Your uploaded references</h2>
+            <h2 className="font-display text-2xl">{w("uploadedRefs")}</h2>
             <Link href="/upload" className="text-sm text-brand-ink hover:underline">
-              + Add reference
+              {w("addReference")}
             </Link>
           </div>
           {j.uploads.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Upload your own photos or AI-generated study references to use them with every tool.</p>
+            <p className="mt-3 text-sm text-muted">{w("uploadsHint")}</p>
           ) : (
             <div className="mt-5 columns-2 gap-5 md:columns-4">
               {j.uploads.map((r) => (
                 <div key={r.id} className="break-inside-avoid">
-                  <RefCard r={r} />
+                  <RefCard r={r} lang={L} />
                   <div className="-mt-4 mb-6 flex justify-end">
-                    <DeleteButton url={`/api/refs?id=${r.id}`} title="Delete this reference?" label="Delete reference" confirmText="The image leaves the library. Studies you made from it stay in your journal. This can’t be undone." />
+                    <DeleteButton url={`/api/refs?id=${r.id}`} title={w("deleteUploadTitle")} label={w("deleteReference")} confirmText={w("deleteUploadBody")} lang={L} />
                   </div>
                 </div>
               ))}
