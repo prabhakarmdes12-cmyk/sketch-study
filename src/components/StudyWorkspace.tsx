@@ -38,6 +38,7 @@ import {
   SunMoon,
   Timer,
   X,
+  PenLine,
 } from "lucide-react";
 import type { StudyRubric } from "@/db/schema";
 import { celebrate, errorPulse } from "@/lib/feedback";
@@ -54,6 +55,7 @@ import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./c
 import { MediaFilterDefs } from "./filters";
 import { Segmented } from "./Segmented";
 import { CHARCOAL_STYLES, type CharcoalStyle } from "@/lib/charcoal";
+import { DEFAULT_INK, PEN_INKS, PEN_STYLES, type PenStyle } from "@/lib/pen";
 import { MEDIA_STEPS, mediaView } from "@/lib/media-view";
 import { PAINT_STAGES, type PaintStage } from "@/lib/paint-kit";
 import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
@@ -135,9 +137,11 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
   const [wash, setWash] = useState<WashStyle>("balanced");
   const [coal, setCoal] = useState<CharcoalStyle>("soft");
   const [pastel, setPastel] = useState<OilPastelStyle>("bold");
+  const [pen, setPen] = useState<PenStyle>("hatch");
+  const [ink, setInk] = useState(DEFAULT_INK);
   const [step, setStep] = useState<PaintStage>(4);
   const [tune, setTune] = useState<PaintTune>(DEFAULT_TUNE);
-  const painted = mediaView(media, wash, coal, pastel, step, tune);
+  const painted = mediaView(media, wash, coal, pastel, step, tune, pen, ink);
   const [paperId, setPaperId] = useState("none");
   const [landscape, setLandscape] = useState(false);
   const [terminator, setTerminator] = useState(setup?.terminator ?? false);
@@ -831,6 +835,9 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                 <button type="button" className={toolBtn(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title={w("oilPastel")}>
                   <Highlighter className="h-3.5 w-3.5" /> {w("oilPastel")}
                 </button>
+                <button type="button" className={toolBtn(media === "pen")} aria-pressed={media === "pen"} onClick={() => setMedia((m) => (m === "pen" ? "none" : "pen"))} title="Pen">
+                  <PenLine className="h-3.5 w-3.5" /> Pen
+                </button>
                 <button type="button" className={toolBtn(picker)} aria-pressed={picker} onClick={() => setPicker((p) => !p)} title={`${w("eyedropper")} (P)`}>
                   <Pipette className="h-3.5 w-3.5" /> {w("eyedropper")}
                 </button>
@@ -904,6 +911,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                       { value: "charcoal", label: "Charcoal" },
                       { value: "watercolor", label: "Watercolor" },
                       { value: "oilpastel", label: "Oil pastel" },
+                      { value: "pen", label: "Pen" },
                     ]}
                   />
                   {painted && (
@@ -919,6 +927,26 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                             ))}
                           </div>
                         )}
+                        {painted.medium === "pen" && (
+                          <>
+                            <div role="group" aria-label="Pen style" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                              {PEN_STYLES.map((o) => (
+                                <button key={o.value} type="button" className={`${toolBtn(pen === o.value)} w-full justify-center`} aria-pressed={pen === o.value} onClick={() => setPen(o.value)}>
+                                  {o.label}
+                                </button>
+                              ))}
+                            </div>
+                            <div role="group" aria-label="Ink colour" className="mt-2 flex flex-wrap items-center gap-2">
+                              {PEN_INKS.map((o) => (
+                                <button key={o.value} type="button" title={o.label} aria-label={`${o.label} ink`} aria-pressed={ink === o.value} onClick={() => setInk(o.value)} className={`h-7 w-7 rounded-full border-2 ${ink === o.value ? "border-fg" : "border-transparent"}`} style={{ background: o.value }} />
+                              ))}
+                              <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+                                Custom
+                                <input type="color" value={ink} onChange={(e) => setInk(e.target.value)} aria-label="Custom ink colour" className="h-7 w-9 cursor-pointer rounded border border-fg bg-transparent" />
+                              </label>
+                            </div>
+                          </>
+                        )}
                         {painted.medium === "oilpastel" && (
                           <div role="group" aria-label={w("styleOilPastel")} className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                             {OIL_PASTEL_STYLES.map((o) => (
@@ -929,7 +957,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                           </div>
                         )}
                         <p className="mt-1.5 text-xs text-muted">
-                          {(painted.medium === "charcoal" ? CHARCOAL_STYLES : painted.medium === "oilpastel" ? OIL_PASTEL_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.
+                          {(painted.medium === "charcoal" ? CHARCOAL_STYLES : painted.medium === "oilpastel" ? OIL_PASTEL_STYLES : painted.medium === "pen" ? PEN_STYLES : WASH_STYLES).find((o) => o.value === painted.style)?.hint}.
                         </p>
                       </div>
                       {/* Below the large layout the picture scrolls away, so a small copy stays in sight of the sliders. */}
