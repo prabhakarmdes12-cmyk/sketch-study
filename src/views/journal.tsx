@@ -14,14 +14,16 @@ import { hasImageFile } from "@/lib/ref-files";
 import { DRILLS, getDrill } from "@/lib/drills";
 import { buildInsights } from "@/lib/insights";
 import { RUBRIC } from "@/lib/rubric";
+import { optionText, rubricLabel } from "@/lib/taxonomy-hi";
 import { ANGLES, STUDY_MEDIUMS, STUDY_TYPES, formatDuration, labelFor } from "@/lib/taxonomy";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
-const fmtDate = (d: Date) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(d);
+const fmtDate = (d: Date, lang: "en" | "hi" = "en") => new Intl.DateTimeFormat(lang === "hi" ? "hi-IN" : "en", { month: "short", day: "numeric" }).format(d);
 
 export async function JournalView(store: Store, { query: sp, lang }: ViewInput) {
-  const w = (key: StudioWordKey) => studioWord(key, lang === "hi" ? "hi" : "en");
+  const L = lang === "hi" ? "hi" : "en";
+  const w = (key: StudioWordKey) => studioWord(key, L);
   const facets = await store.getJournalFacets();
   const pick = (key: string, choices: { value: string | null }[]) => (choices.some((c) => c.value === sp[key]) ? (sp[key] as string) : undefined);
   const filter: JournalFilter = { ref: pick("ref", facets.refs), drill: pick("drill", facets.drills), angle: pick("angle", facets.angles) };
@@ -30,10 +32,10 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
   const mostDrawn = facets.refs[0]?.n >= 2 ? facets.refs[0].value : undefined;
   const stripFilter = filtered ? filter : mostDrawn ? { ref: mostDrawn } : null;
   const [j, evolution, profile, trends, library] = await Promise.all([store.getJournal(filter), stripFilter ? store.getEvolution(stripFilter) : [], store.getPracticeProfile(), store.getRubricTrends(), store.listRefs()]);
-  const insights = buildInsights(profile, trends, library.filter(hasImageFile));
+  const insights = buildInsights(profile, trends, library.filter(hasImageFile), L);
   const rated = trends.filter((t) => t.count > 0);
-  const stripRef = stripFilter?.ref && evolution[0]?.refSrc ? { src: evolution[0].refSrc, title: evolution[0].refTitle ?? "Reference", slug: stripFilter.ref } : undefined;
-  const stripLabel = [stripRef?.title, stripFilter?.angle && labelFor(ANGLES, stripFilter.angle), stripFilter?.drill && getDrill(stripFilter.drill)?.title].filter(Boolean).join(" · ");
+  const stripRef = stripFilter?.ref && evolution[0]?.refSrc ? { src: evolution[0].refSrc, title: evolution[0].refTitle ?? studioWord("referenceWord", L), slug: stripFilter.ref } : undefined;
+  const stripLabel = [stripRef?.title, stripFilter?.angle && optionText("angle", stripFilter.angle, labelFor(ANGLES, stripFilter.angle), L), stripFilter?.drill && getDrill(stripFilter.drill)?.title].filter(Boolean).join(" · ");
   const max = Math.max(1, ...j.last28.map((d) => d.sec));
   const mediumMax = Math.max(1, ...j.byMedium.map((m) => m.n));
 
@@ -108,7 +110,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
               ))}
             </div>
             <p className="mt-3 text-xs text-muted">
-              {j.stats.activeDays} active day{j.stats.activeDays === 1 ? "" : "s"} in total. Short daily sessions beat long weekly ones.
+              {L === "hi" ? `${j.stats.activeDays} सक्रिय दिन कुल मिलाकर। रोज़ थोड़ा अभ्यास, हफ़्ते में एक लंबे सत्र से बेहतर है।` : `${j.stats.activeDays} active day${j.stats.activeDays === 1 ? "" : "s"} in total. Short daily sessions beat long weekly ones.`}
             </p>
           </div>
           <div className="card p-6">
@@ -122,7 +124,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                 {j.byMedium.map((m) => (
                   <li key={m.medium}>
                     <div className="flex justify-between text-sm">
-                      <span className="font-medium">{labelFor(STUDY_MEDIUMS, m.medium)}</span>
+                      <span className="font-medium">{optionText("medium", m.medium, labelFor(STUDY_MEDIUMS, m.medium), L)}</span>
                       <span className="text-muted">
                         {m.n} · {formatDuration(m.sec)}
                       </span>
@@ -140,25 +142,25 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
             <h2 className="flex items-center gap-2 font-display text-2xl">
-              <Target className="h-5 w-5 text-brand-ink" /> What to work on
+              <Target className="h-5 w-5 text-brand-ink" /> {w("whatToWorkOn")}
             </h2>
             {insights.length === 0 ? (
               <div className="card mt-4 p-5 text-sm text-muted">
                 {j.stats.studyCount < 3 ? (
                   <>
-                    Log at least three studies and this section will point out your gaps. Until then,{" "}
+                    {w("logThreeFirst")}{" "}
                     <Link href="/learn#drills" className="text-brand-ink underline">
-                      start with the first drill
+                      {w("startFirstDrill")}
                     </Link>
                     .
                   </>
                 ) : (
                   <>
-                    Your practice is well balanced so far.{" "}
+                    {w("balancedSoFar")}{" "}
                     <Link href="/practice?focus=weak" className="text-brand-ink underline">
-                      Run a Focus weaknesses session
+                      {w("runFocusWeak")}
                     </Link>{" "}
-                    to keep it that way.
+                    {w("keepItThatWay")}
                   </>
                 )}
               </div>
@@ -185,7 +187,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                 {rated.map((t) => (
                   <li key={t.key}>
                     <div className="flex justify-between gap-2 text-sm">
-                      <span className="font-medium">{RUBRIC.find((r) => r.key === t.key)?.label}</span>
+                      <span className="font-medium">{rubricLabel(t.key, RUBRIC.find((r) => r.key === t.key)?.label ?? "", L)}</span>
                       <span className="flex items-center gap-1.5 text-muted">
                         {t.average.toFixed(1)}
                         {t.change !== null && Math.abs(t.change) >= 0.1 && (
@@ -214,7 +216,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
               <JournalFilters
                 groups={[
                   { name: "ref", label: w("filterRef"), all: w("allRefs"), value: filter.ref ?? "", choices: facets.refs },
-                  { name: "angle", label: w("filterAngle"), all: w("allAngles"), value: filter.angle ?? "", choices: facets.angles.map((a) => ({ ...a, label: labelFor(ANGLES, a.value) })) },
+                  { name: "angle", label: w("filterAngle"), all: w("allAngles"), value: filter.angle ?? "", choices: facets.angles.map((a) => ({ ...a, label: optionText("angle", a.value, labelFor(ANGLES, a.value), L) })) },
                   {
                     name: "drill",
                     label: w("filterDrill"),
@@ -231,16 +233,16 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
           </div>
           {filtered && (
             <p className="mt-2 text-sm text-muted">
-              {j.studies.length} {j.studies.length === 1 ? "study" : "studies"} for {stripLabel}.{" "}
+              {L === "hi" ? <>{j.studies.length} अभ्यास {stripLabel} के लिए।{" "}</> : <>{j.studies.length} {j.studies.length === 1 ? "study" : "studies"} for {stripLabel}.{" "}</>}
               <Link href="/journal" scroll={false} className="text-brand-ink underline">
-                Clear filters
+                {w("clearFilters")}
               </Link>
             </p>
           )}
           {evolution.length > 1 && (
             <div className="card mt-5 p-5">
-              <h3 className="font-display text-xl">Evolution: {stripLabel}</h3>
-              <EvolutionStrip studies={evolution} reference={stripRef} imageSrc={store.imageSrc} />
+              <h3 className="font-display text-xl">{w("evolution")}: {stripLabel}</h3>
+              <EvolutionStrip studies={evolution} reference={stripRef} imageSrc={store.imageSrc} lang={L} />
             </div>
           )}
           {j.studies.length === 0 ? (
@@ -264,7 +266,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                       <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 p-3 text-center text-xs text-muted">{w("noPhoto")}</div>
                     )}
                     {s.refSrc ? (
-                      <SafeThumb src={s.refSrc} alt={s.refTitle ?? "Reference"} className="aspect-[4/5] w-full bg-surface-2 object-cover" />
+                      <SafeThumb src={s.refSrc} alt={s.refTitle ?? w("referenceWord")} className="aspect-[4/5] w-full bg-surface-2 object-cover" />
                     ) : (
                       <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 text-xs text-muted">{w("refRemoved")}</div>
                     )}
@@ -273,7 +275,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold">
-                          {labelFor(STUDY_MEDIUMS, s.medium)} · {labelFor(STUDY_TYPES, s.studyType)}
+                          {optionText("medium", s.medium, labelFor(STUDY_MEDIUMS, s.medium), L)} · {optionText("studyType", s.studyType, labelFor(STUDY_TYPES, s.studyType), L)}
                         </p>
                         {s.refSlug && (
                           <Link href={`/library/${s.refSlug}`} className="text-xs text-brand-ink hover:underline">
@@ -292,17 +294,17 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                       )}
                     </div>
                     <p className="mt-1 text-xs text-muted">
-                      {formatDuration(s.durationSec)} · {fmtDate(s.createdAt)}
+                      {formatDuration(s.durationSec)} · {fmtDate(s.createdAt, L)}
                     </p>
                     {getDrill(s.drillId) && (
                       <Link href={`/learn/drills/${s.drillId}`} className="chip mt-2 hover:text-brand-ink">
                         <GraduationCap className="h-3.5 w-3.5" /> {getDrill(s.drillId)?.title}
                       </Link>
                     )}
-                    {s.rubric && <RubricBars rubric={s.rubric} className="mt-3" />}
+                    {s.rubric && <RubricBars rubric={s.rubric} className="mt-3" lang={L} />}
                     {s.notes && <p className="mt-2 text-sm text-muted">{s.notes}</p>}
                     <div className="mt-2 flex justify-end">
-                      <DeleteButton url={`/api/studies?id=${s.id}`} title="Delete this study?" label="Delete study" confirmText="Its photo, notes and ratings will be removed from your journal. This can’t be undone." />
+                      <DeleteButton url={`/api/studies?id=${s.id}`} title={w("deleteStudyTitle")} label={w("deleteStudy")} confirmText={w("deleteStudyBody")} lang={L} />
                     </div>
                   </div>
                 </div>
@@ -331,9 +333,9 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                 <tbody>
                   {j.sessions.map((s) => (
                     <tr key={s.id} className="border-b border-fg/5 last:border-0">
-                      <td className="px-4 py-3 text-muted">{fmtDate(s.createdAt)}</td>
+                      <td className="px-4 py-3 text-muted">{fmtDate(s.createdAt, L)}</td>
                       <td className="px-4 py-3">
-                        <span className="chip me-2">{s.mode === "class" ? "Class" : "Fixed"}</span>
+                        <span className="chip me-2">{s.mode === "class" ? w("sessionClass") : w("sessionFixed")}</span>
                         {s.label}
                       </td>
                       <td className="px-4 py-3">{s.poses}</td>
@@ -353,7 +355,7 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
           ) : (
             <div className="mt-5 columns-2 gap-5 md:columns-4">
               {j.favorites.map((r) => (
-                <RefCard key={r.id} r={r} favorite />
+                <RefCard key={r.id} r={r} favorite lang={L} />
               ))}
             </div>
           )}
@@ -372,9 +374,9 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
             <div className="mt-5 columns-2 gap-5 md:columns-4">
               {j.uploads.map((r) => (
                 <div key={r.id} className="break-inside-avoid">
-                  <RefCard r={r} />
+                  <RefCard r={r} lang={L} />
                   <div className="-mt-4 mb-6 flex justify-end">
-                    <DeleteButton url={`/api/refs?id=${r.id}`} title="Delete this reference?" label="Delete reference" confirmText="The image leaves the library. Studies you made from it stay in your journal. This can’t be undone." />
+                    <DeleteButton url={`/api/refs?id=${r.id}`} title={w("deleteUploadTitle")} label={w("deleteReference")} confirmText={w("deleteUploadBody")} lang={L} />
                   </div>
                 </div>
               ))}

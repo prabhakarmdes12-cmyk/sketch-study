@@ -205,7 +205,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp, lang }
                   <p className="mt-0.5">
                     {formatDuration(s.durationSec)} · {fmtDate(s.createdAt)}
                   </p>
-                  {s.rubric && <RubricBars rubric={s.rubric} className="mt-2" />}
+                  {s.rubric && <RubricBars rubric={s.rubric} className="mt-2" lang={lang === "hi" ? "hi" : "en"} />}
                   {s.notes && <p className="mt-1 line-clamp-3 text-muted">{s.notes}</p>}
                 </div>
               </div>

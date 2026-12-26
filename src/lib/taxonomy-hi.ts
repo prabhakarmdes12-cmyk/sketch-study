@@ -101,3 +101,17 @@ export function intervalText(sec: number, lang: "en" | "hi" = "en"): string {
   if (lang !== "hi") return intervalLabel(sec);
   return sec < 60 ? `${sec} सेकंड` : `${Math.round((sec / 60) * 100) / 100} मिनट`;
 }
+
+/** Hindi names for the four study-rubric lines. */
+const RUBRIC_LABEL_HI: Record<string, string> = {
+  proportions: "अनुपात",
+  values: "मान / छाया के आकार",
+  edges: "किनारे",
+  likeness: "समानता / मुद्रा",
+};
+
+/** The rubric line's name in the chosen language. */
+export function rubricLabel(key: string, english: string, lang: "en" | "hi" = "en"): string {
+  if (lang !== "hi") return english;
+  return RUBRIC_LABEL_HI[key] ?? english;
+}
