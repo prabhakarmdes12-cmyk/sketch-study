@@ -50,6 +50,25 @@ export const TAXONOMY_HI = {
     diag: "विकर्ण",
     cross: "क्रॉस",
   },
+  shot: {
+    "close-up": "क्लोज़-अप",
+    "head-shoulders": "सिर और कंधे",
+    "half-body": "आधा शरीर",
+    "full-body": "पूरा शरीर",
+    sheet: "कई दृश्यों की शीट",
+    scene: "चौड़ा दृश्य",
+  },
+  difficulty: {
+    beginner: "शुरुआती",
+    intermediate: "मध्यम",
+    advanced: "उन्नत",
+  },
+  ageGroup: {
+    child: "बच्चे या किशोर",
+    "young-adult": "युवा वयस्क",
+    adult: "वयस्क",
+    senior: "वरिष्ठ",
+  },
   medium: {
     pencil: "पेंसिल",
     watercolor: "जलरंग",

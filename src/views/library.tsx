@@ -1,3 +1,4 @@
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
 import Link from "next/link";
 import { BookOpen, Lightbulb, Plus } from "lucide-react";
 import { LibraryFilters, type FilterValues } from "@/components/client-bits";
@@ -12,7 +13,8 @@ import { libraryLanding } from "@/lib/seo";
 import type { Store } from "@/lib/store";
 import type { ViewInput } from "./types";
 
-export async function LibraryView(store: Store, { query: sp, noAi = false }: ViewInput) {
+export async function LibraryView(store: Store, { query: sp, noAi = false, lang }: ViewInput) {
+  const w = (key: StudioWordKey) => studioWord(key, lang === "hi" ? "hi" : "en");
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const valid = (k: string, opts: Option[]) => (isOption(opts, get(k)) ? get(k) : "");
 
@@ -44,26 +46,26 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
   return (
     <>
       <PageHeader
-        eyebrow="Reference library"
+        eyebrow={w("referenceLibrary")}
         title={
           libraryLanding(sp).heading ?? (
             <>
-              Faces &amp; figures <span className="text-brand-ink">to study</span>
+              {w("libTitleLead")} <span className="text-brand-ink">{w("libTitleEm")}</span>
             </>
           )
         }
         actions={
           <Link href="/upload" className="btn-outline">
-            <Plus className="h-4 w-4" /> Add your own reference
+            <Plus className="h-4 w-4" /> {w("addOwnRef")}
           </Link>
         }
       >
-        Portrait, figure and hand references tagged by angle, lighting pattern and difficulty. Each one opens in a study workspace with value filters, proportion guides and watercolor mixes.
+        {w("libIntro")}
       </PageHeader>
 
       <div className="mx-auto max-w-shell px-4 py-8 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="label me-1 mb-0">Collections</span>
+          <span className="label me-1 mb-0">{w("collections")}</span>
           {collections.map(([label, q]) => (
             <Link
               key={q}
@@ -82,7 +84,7 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
           </Link>{" "}
           has {archiveSize().toLocaleString("en")} open access paintings, drawings, prints and photographs.
         </p>
-        <LibraryFilters values={values} total={rows.length} noAi={noAi} />
+        <LibraryFilters values={values} total={rows.length} noAi={noAi} lang={lang === "hi" ? "hi" : "en"} />
 
         {values.q === "soft-light-atelier" && (
           <div className="mt-5 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3 text-sm text-muted">
@@ -136,7 +138,7 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
             <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
             <div className="space-y-1 text-muted">
               <p>
-                <b className="text-fg">New to drawing?</b> Press <b className="text-fg">Start here</b> above to see beginner references first, easiest first. Begin with a front view or a head turned slightly, then try a profile.
+                <b className="text-fg">{w("newToDrawing")}</b> {w("pressWord")} <b className="text-fg">{w("startHere")}</b> {w("beginnerRest")}
               </p>
               <p>
                 Read the basics in{" "}
@@ -175,8 +177,8 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
               <section key={String(ready)} className={ready ? "mt-8" : "mt-12 border-t border-fg/10 pt-8"}>
                 {!ready && (
                   <>
-                    <h2 className="font-display text-2xl font-semibold">Waiting for pictures</h2>
-                    <p className="mt-1 text-muted">Study notes are ready for these {group.length}. Open one to follow the link to its original photo.</p>
+                    <h2 className="font-display text-2xl font-semibold">{w("waitingPictures")}</h2>
+                    <p className="mt-1 text-muted">{w("noteA")} {group.length}{w("noteB")}</p>
                   </>
                 )}
                 <div className={ready ? "columns-2 gap-5 md:columns-3 xl:columns-4" : "mt-6 columns-2 gap-5 md:columns-3 xl:columns-4"}>
@@ -189,17 +191,17 @@ export async function LibraryView(store: Store, { query: sp, noAi = false }: Vie
           })
         ) : (
           <div className="mt-12">
-            <EmptyState title="No references match these filters">
+            <EmptyState title={w("noRefsMatch")}>
               <p>
-                Try removing a filter, or{" "}
+                {w("tryRemoving")}{" "}
                 <Link href="/upload" className="font-semibold text-brand-ink underline">
-                  upload your own reference
+                  {w("uploadOwnRef")}
                 </Link>
                 .
               </p>
               {noAi && (
                 <div className="mt-4 flex flex-col items-center gap-2">
-                  <p>AI pictures are hidden, and one of them may match.</p>
+                  <p>{w("aiHidden")}</p>
                   <AiSwitch on />
                 </div>
               )}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ANGLES, CATEGORIES, CLASS_PHASES, GENDERS, GRID_KINDS, LIGHTINGS, STUDY_MEDIUMS, STUDY_TYPES } from "../src/lib/taxonomy";
+import { AGE_GROUPS, ANGLES, CATEGORIES, CLASS_PHASES, DIFFICULTIES, GENDERS, GRID_KINDS, LIGHTINGS, SHOTS, STUDY_MEDIUMS, STUDY_TYPES } from "../src/lib/taxonomy";
 import { TAXONOMY_HI, intervalText, optionText } from "../src/lib/taxonomy-hi";
 
 const groups: [keyof typeof TAXONOMY_HI, { value: string; label: string }[]][] = [
@@ -11,6 +11,9 @@ const groups: [keyof typeof TAXONOMY_HI, { value: string; label: string }[]][] =
   ["phase", CLASS_PHASES],
   ["medium", STUDY_MEDIUMS],
   ["studyType", STUDY_TYPES],
+  ["shot", SHOTS],
+  ["difficulty", DIFFICULTIES],
+  ["ageGroup", AGE_GROUPS],
 ];
 
 test("every shared option has a Hindi label", () => {
