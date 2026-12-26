@@ -99,6 +99,7 @@ function toRef(r: ArchiveRecord, view = 0): RefRow {
   const [uuid, width, height] = view ? r.v![view - 1] : [r.u, r.w, r.h];
   const how = APPROACH[r.m];
   return {
+    ownerKey: null,
     id: FIRST_ID + view * VIEW_STEP + r.i,
     slug: slugOf(r, view),
     title: r.t,

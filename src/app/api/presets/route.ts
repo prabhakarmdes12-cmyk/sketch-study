@@ -2,6 +2,7 @@ import { db } from "@/db";
 import type { PresetSegment } from "@/db/schema";
 import { saveInBrowser } from "@/lib/browser-response";
 import { createClassPreset, deleteClassPreset, updateClassPreset, type NewClassPreset } from "@/lib/data";
+import { visitorKey } from "@/lib/visitor-key";
 import { CLASS_PHASES } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
@@ -56,8 +57,10 @@ async function save(req: Request, update: boolean) {
   if (typeof preset === "string") return Response.json({ error: preset }, { status: 400 });
   if (!db) return saveInBrowser({ type: "save-preset", id, preset });
   try {
-    const row = id === null ? await createClassPreset(preset) : await updateClassPreset(id, preset);
-    return row ? Response.json({ preset: row }) : Response.json({ error: "That class no longer exists." }, { status: 404 });
+    const row = id === null
+      ? await createClassPreset(preset, await visitorKey(true))
+      : await updateClassPreset(id, preset, await visitorKey(false));
+    return row ? Response.json({ preset: row }) : Response.json({ error: "This class can’t be changed from this browser. Only the browser that made it can change it, or it may no longer exist." }, { status: 404 });
   } catch (err) {
     console.error("class preset save failed", err);
     return Response.json({ error: "We couldn’t save this class because the database did not respond. Wait a moment and try again." }, { status: 500 });
@@ -71,5 +74,5 @@ export async function DELETE(req: Request) {
   const id = whole(new URL(req.url).searchParams.get("id"), 1, 2 ** 31 - 1);
   if (id === null) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
   if (!db) return saveInBrowser({ type: "delete-preset", id });
-  return (await deleteClassPreset(id)) ? Response.json({ ok: true }) : Response.json({ error: "This class was already deleted. Reload the page to update the list." }, { status: 404 });
+  return (await deleteClassPreset(id, await visitorKey(false))) ? Response.json({ ok: true }) : Response.json({ error: "This class can’t be deleted from this browser. Only the browser that made it can delete it. It may already be gone, so reload the page to update the list." }, { status: 404 });
 }
