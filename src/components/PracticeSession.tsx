@@ -435,7 +435,7 @@ export default function PracticeSession({
                   <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} /> {w("favoritesOnly")}
                 </label>
               </div>
-              <AiSwitch on={noAi} className="mt-3" />
+              <AiSwitch on={noAi} className="mt-3" lang={lang} />
             </>
           )}
           {!pinnedRef && (

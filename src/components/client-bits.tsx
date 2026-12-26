@@ -80,6 +80,7 @@ export function DeleteButton({
   confirmText,
   label = "Delete",
   redirectTo,
+  lang = "en",
 }: {
   url: string;
   /** What is being deleted, as a question. */
@@ -87,6 +88,7 @@ export function DeleteButton({
   confirmText: string;
   label?: string;
   redirectTo?: string;
+  lang?: "en" | "hi";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -100,7 +102,7 @@ export function DeleteButton({
     setBusy(false);
     // A 404 means it is already gone, which is what was asked for.
     if (!res?.ok && res?.status !== 404) {
-      setError("We couldn’t delete this because the server did not respond. Check your connection and try again.");
+      setError(studioWord("deleteFailed", lang));
       errorPulse();
       return;
     }
@@ -121,7 +123,7 @@ export function DeleteButton({
       >
         <Trash2 className="h-3.5 w-3.5" /> {label}
       </button>
-      {open && <ConfirmDialog title={title} body={confirmText} action={label} busy={busy} error={error} onConfirm={() => void remove()} onClose={() => setOpen(false)} />}
+      {open && <ConfirmDialog title={title} body={confirmText} action={label} busy={busy} error={error} onConfirm={() => void remove()} onClose={() => setOpen(false)} lang={lang} />}
     </>
   );
 }
@@ -213,9 +215,9 @@ export function LibraryFilters({ values, total, noAi, lang = "en" }: { values: F
           aria-pressed={Boolean(values.favorites)}
           className={`tool-btn rounded-full px-4 py-2 text-sm ${values.favorites ? "tool-btn-on" : ""}`}
         >
-          <Heart className="h-3.5 w-3.5" /> Favorites
+          <Heart className="h-3.5 w-3.5" /> {studioWord("favorites", lang)}
         </button>
-        <AiSwitch on={noAi} />
+        <AiSwitch on={noAi} lang={lang} />
       </div>
 
       <div className="card grid gap-3 p-4">

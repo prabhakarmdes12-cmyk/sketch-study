@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { studioWord } from "@/lib/studio-words";
 
 /** Asks before something is deleted. The native modal traps focus and closes on Esc. */
 export function ConfirmDialog({
@@ -11,6 +12,7 @@ export function ConfirmDialog({
   error,
   onConfirm,
   onClose,
+  lang = "en",
 }: {
   title: string;
   body: string;
@@ -20,6 +22,7 @@ export function ConfirmDialog({
   error?: string;
   onConfirm: () => void;
   onClose: () => void;
+  lang?: "en" | "hi";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -50,10 +53,10 @@ export function ConfirmDialog({
         )}
         <div className="mt-6 flex flex-wrap justify-end gap-2">
           <button type="button" className="btn-outline" onClick={onClose} disabled={busy}>
-            Keep it
+            {studioWord("keepIt", lang)}
           </button>
           <button type="button" className="btn-danger" onClick={onConfirm} disabled={busy}>
-            {busy ? "Deleting…" : action}
+            {busy ? studioWord("deleting", lang) : action}
           </button>
         </div>
       </div>

@@ -90,7 +90,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp, lang }
             <Timer className="h-4 w-4" /> {w("timedPractice")}
           </Link>
           {ref.source === "upload" && (
-            <DeleteButton url={`/api/refs?id=${ref.id}`} title="Delete this reference?" confirmText="The image leaves the library. Studies you made from it stay in your journal. This can’t be undone." label="Delete upload" redirectTo="/library" />
+            <DeleteButton url={`/api/refs?id=${ref.id}`} title={w("deleteUploadTitle")} confirmText={w("deleteUploadBody")} label={w("deleteUpload")} redirectTo="/library" lang={lang === "hi" ? "hi" : "en"} />
           )}
         </div>
       </div>
@@ -224,7 +224,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp, lang }
           </div>
           <div className="mt-5 columns-2 gap-5 md:columns-4">
             {pickFor(ref.slug, twins, 4).map((r) => (
-              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
+              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} lang={lang === "hi" ? "hi" : "en"} />
             ))}
           </div>
         </section>
@@ -235,7 +235,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp, lang }
           <h2 className="font-display text-2xl">{w("keepStudying")}</h2>
           <div className="mt-5 columns-2 gap-5 md:columns-4">
             {related.map((r) => (
-              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
+              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} lang={lang === "hi" ? "hi" : "en"} />
             ))}
           </div>
         </section>
