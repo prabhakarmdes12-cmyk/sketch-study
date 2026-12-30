@@ -16,6 +16,7 @@ import { makeRareArchiveReferences } from "./rare-archive-seeds";
 import { makeShowpieceReferences } from "./showpiece-seeds";
 import { makeTurnaroundReferences } from "./turnaround-seeds";
 import { makeWorldFaceReferences } from "./world-face-seeds";
+import { makeAiPeopleReferences } from "./ai-people-seeds";
 
 export type SeedRef = {
   slug: string;
@@ -896,7 +897,7 @@ const paletteMap = palettes as Record<string, string[]>;
 const dimMap = dims as Record<string, number[]>;
 
 export function seedRows() {
-  const rows = [...SEED_REFS, ...makeExtendedReferences(), ...makeMastersReferences(), ...makeDiverseReferences(), ...makeReplacementReferences(), ...makeInterpretationReferences(), ...makeRareArchiveReferences(), ...makePaintedPoseReferences(), ...makeShowpieceReferences(), ...makeWorldFaceReferences(), ...makeTurnaroundReferences(), ...makeMyPickReferences(), ...makeStudySetReferences(), ...makePrabhakarReferences(), ...makeAngleStudyReferences(), ...makeRoundTwoStudyReferences()].map((r, i) => ({
+  const rows = [...SEED_REFS, ...makeAiPeopleReferences(), ...makeExtendedReferences(), ...makeMastersReferences(), ...makeDiverseReferences(), ...makeReplacementReferences(), ...makeInterpretationReferences(), ...makeRareArchiveReferences(), ...makePaintedPoseReferences(), ...makeShowpieceReferences(), ...makeWorldFaceReferences(), ...makeTurnaroundReferences(), ...makeMyPickReferences(), ...makeStudySetReferences(), ...makePrabhakarReferences(), ...makeAngleStudyReferences(), ...makeRoundTwoStudyReferences()].map((r, i) => ({
     slug: r.slug,
     title: r.title,
     description: r.description,
