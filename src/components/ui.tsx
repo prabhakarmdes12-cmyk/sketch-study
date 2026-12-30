@@ -5,6 +5,8 @@ import type { RefRow } from "@/db/schema";
 import { SafeImage } from "@/components/SafeImage";
 import { EmptyMark } from "@/components/Logo";
 import { ANGLES, DIFFICULTIES, LIGHTINGS, isAiCredit, labelFor } from "@/lib/taxonomy";
+import { optionText } from "@/lib/taxonomy-hi";
+import { studioWord } from "@/lib/studio-words";
 
 export type CardRef = Pick<
   RefRow,
@@ -53,21 +55,24 @@ export function PaletteStrip({ colors, className = "" }: { colors: string[]; cla
   );
 }
 
-export function RefCard({ r, favorite = false }: { r: CardRef; favorite?: boolean }) {
+export function RefCard({ r, favorite = false, lang = "en" }: { r: CardRef; favorite?: boolean; lang?: "en" | "hi" }) {
+  const w = (key: Parameters<typeof studioWord>[0]) => studioWord(key, lang);
+  const angleText = optionText("angle", r.angle ?? "", labelFor(ANGLES, r.angle), lang);
+  const lightingText = optionText("lighting", r.lighting ?? "", labelFor(LIGHTINGS, r.lighting), lang);
   return (
     <Link href={`/library/${r.slug}`} className="group mb-6 block break-inside-avoid animate-in">
       <div className="relative overflow-hidden rounded-xl bg-surface-3 ring-1 ring-fg/5">
         <RefImage
           src={r.src}
-          alt={r.source !== "archive" && r.angle && r.angle !== "multi" ? `${r.title}, ${labelFor(ANGLES, r.angle).toLowerCase()} view` : r.title}
+          alt={r.source !== "archive" && r.angle && r.angle !== "multi" ? (lang === "hi" ? `${r.title}, ${angleText}` : `${r.title}, ${labelFor(ANGLES, r.angle).toLowerCase()} view`) : r.title}
           width={r.width}
           height={r.height}
           className="h-auto w-full transition duration-300 group-hover:scale-[1.03]"
         />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/65 via-black/20 to-transparent p-3 opacity-0 transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-          <span className="text-xs font-semibold tracking-wide text-white">Open study →</span>
+          <span className="text-xs font-semibold tracking-wide text-white">{w("openStudy")}</span>
           <span className="rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-stage">
-            {labelFor(DIFFICULTIES, r.difficulty)}
+            {optionText("difficulty", r.difficulty ?? "", labelFor(DIFFICULTIES, r.difficulty), lang)}
           </span>
         </div>
         {favorite && (
@@ -76,18 +81,18 @@ export function RefCard({ r, favorite = false }: { r: CardRef; favorite?: boolea
           </span>
         )}
         {r.source !== "upload" && isAiCredit(r.credit) && (
-          <span className="absolute start-2 top-2 rounded-full bg-stage/85 px-2 py-0.5 text-xs font-semibold text-white">AI-generated</span>
+          <span className="absolute start-2 top-2 rounded-full bg-stage/85 px-2 py-0.5 text-xs font-semibold text-white">{w("aiGenerated")}</span>
         )}
         {r.source === "upload" && (
           <span className="absolute start-2 top-2 rounded-full bg-stage/85 px-2 py-0.5 text-xs font-semibold text-white">
-            {isAiCredit(r.credit) ? "Your upload · AI" : "Your upload"}
+            {isAiCredit(r.credit) ? w("yourUploadAi") : w("yourUpload")}
           </span>
         )}
       </div>
       <PaletteStrip colors={r.palette} className="mt-2" />
       <h3 className="mt-2 font-display text-lg leading-snug text-fg group-hover:text-brand-ink">{r.title}</h3>
       <p className="text-xs text-muted">
-        {r.source === "archive" ? r.credit.split(" · ")[0] : `${labelFor(ANGLES, r.angle)} · ${labelFor(LIGHTINGS, r.lighting)}`}
+        {r.source === "archive" ? r.credit.split(" · ")[0] : `${angleText} · ${lightingText}`}
       </p>
     </Link>
   );

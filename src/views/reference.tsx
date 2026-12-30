@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import { optionText } from "@/lib/taxonomy-hi";
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
 import Link from "next/link";
 import { ArrowLeft, Crosshair, ExternalLink, Lightbulb, Paintbrush, Pencil, Star, Timer } from "lucide-react";
 import StudyWorkspace from "@/components/StudyWorkspace";
@@ -29,7 +31,8 @@ import type { ViewInput } from "./types";
 
 const fmtDate = (d: Date) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(d);
 
-export async function ReferenceView(store: Store, { slug = "", query: sp }: ViewInput) {
+export async function ReferenceView(store: Store, { slug = "", query: sp, lang }: ViewInput) {
+  const w = (key: StudioWordKey) => studioWord(key, lang === "hi" ? "hi" : "en");
   const ref = await store.getRefBySlug(slug);
   if (!ref) return null;
 
@@ -46,28 +49,28 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
   const find = async (slugs: string[]) => (await Promise.all(slugs.map((s) => store.getRefBySlug(s)))).filter((r) => r !== undefined && r !== null);
   const [person, editions] = await Promise.all([find(samePerson(ref.slug)), find(editionsOf(ref.slug))]);
   const sides = museum
-    ? { list: views, title: `The same sculpture, ${views.length} photographs`, text: "Draw it from one side, then turn it. These are the museum’s own photographs of one object, so its shape never changes between views." }
+    ? { list: views, title: `${w("sculptureA")} ${views.length} ${w("photographsWord")}`, text: w("sculptureText") }
     : editions.length > 1
-    ? { list: editions, title: "Reference and finished study", text: "The same picture twice: first as you would see it, then as a drawing or painting. Compare what was simplified, then try your own version from the first one." }
-    : { list: person, title: `The same person, ${person.length} photographs`, text: "Draw one, then the next. The features stay the same and only the angle changes, so you can see what turning a head really does." };
+    ? { list: editions, title: w("editionsTitle"), text: w("editionsText") }
+    : { list: person, title: `${w("personA")} ${person.length} ${w("photographsWord")}`, text: w("personText") };
   // Paintings, prints and photographs of a head at the same angle, for a face that has one.
   const twins = !museum && ref.category === "face" ? archiveSearch({ angle: ref.angle, shot: "head-shoulders", gender: ref.gender }) : [];
 
   return (
     <div className="mx-auto max-w-shell px-4 py-6 sm:px-6">
       <Link href={museum ? "/archive" : "/library"} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-brand-ink">
-        <ArrowLeft className="h-4 w-4" /> {museum ? "Museum archive" : "Library"}
+        <ArrowLeft className="h-4 w-4" /> {museum ? w("museumArchive") : w("library")}
       </Link>
 
       <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="max-w-3xl">
           <div className="flex flex-wrap gap-1.5">
-            <span className="chip">{labelFor(CATEGORIES, ref.category)}</span>
-            {ref.shot && <span className="chip">{labelFor(SHOTS, ref.shot)}</span>}
-            {ref.angle && <span className="chip">{labelFor(ANGLES, ref.angle)}</span>}
-            {ref.lighting && <span className="chip">{/light$/i.test(lighting?.label ?? "") ? lighting?.label : `${labelFor(LIGHTINGS, ref.lighting)} light`}</span>}
-            {ref.ageGroup !== "none" && <span className="chip">{labelFor(AGE_GROUPS, ref.ageGroup)}</span>}
-            <span className="chip border-brand/30 text-brand-ink">{labelFor(DIFFICULTIES, ref.difficulty)}</span>
+            <span className="chip">{optionText("category", ref.category, labelFor(CATEGORIES, ref.category), lang)}</span>
+            {ref.shot && <span className="chip">{optionText("shot", ref.shot, labelFor(SHOTS, ref.shot), lang)}</span>}
+            {ref.angle && <span className="chip">{optionText("angle", ref.angle, labelFor(ANGLES, ref.angle), lang)}</span>}
+            {ref.lighting && <span className="chip">{lang === "hi" ? optionText("lighting", ref.lighting, labelFor(LIGHTINGS, ref.lighting), "hi") : /light$/i.test(lighting?.label ?? "") ? lighting?.label : `${labelFor(LIGHTINGS, ref.lighting)} light`}</span>}
+            {ref.ageGroup !== "none" && <span className="chip">{optionText("ageGroup", ref.ageGroup, labelFor(AGE_GROUPS, ref.ageGroup), lang)}</span>}
+            <span className="chip border-brand/30 text-brand-ink">{optionText("difficulty", ref.difficulty, labelFor(DIFFICULTIES, ref.difficulty), lang)}</span>
           </div>
           <h1 className="mt-3 font-display text-3xl sm:text-4xl">{ref.title}</h1>
           {ref.description && <p className="mt-2 text-muted">{ref.description}</p>}
@@ -84,17 +87,17 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
         <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton refId={ref.id} initial={favSet.has(ref.id)} />
           <Link href={museum ? `/practice?${new URLSearchParams({ archive: "1", ...(ref.shot && { shot: ref.shot }), ...(ref.angle && { angle: ref.angle }) })}` : `/practice?category=${ref.category}`} className="btn-outline">
-            <Timer className="h-4 w-4" /> Timed practice
+            <Timer className="h-4 w-4" /> {w("timedPractice")}
           </Link>
           {ref.source === "upload" && (
-            <DeleteButton url={`/api/refs?id=${ref.id}`} title="Delete this reference?" confirmText="The image leaves the library. Studies you made from it stay in your journal. This can’t be undone." label="Delete upload" redirectTo="/library" />
+            <DeleteButton url={`/api/refs?id=${ref.id}`} title={w("deleteUploadTitle")} confirmText={w("deleteUploadBody")} label={w("deleteUpload")} redirectTo="/library" lang={lang === "hi" ? "hi" : "en"} />
           )}
         </div>
       </div>
 
       {initialTimerSec && !drill && (
         <div className="mt-4 rounded-xl border border-brand/25 bg-brand/10 px-4 py-3 text-sm text-brand-ink">
-          <b>Daily challenge:</b> a {Math.round(initialTimerSec / 60)}-minute countdown is ready in <i>Timer &amp; log</i>. Press Space to start.
+          <b>{w("dailyChallenge")}:</b> {lang === "hi" ? <>{Math.round(initialTimerSec / 60)}{w("countdownHi")} <i>{w("timerLog")}</i> {w("countdownHiEnd")} {w("pressSpace")}</> : <>a {Math.round(initialTimerSec / 60)}-minute countdown is ready in <i>{w("timerLog")}</i>. {w("pressSpace")}</>}
         </div>
       )}
 
@@ -115,6 +118,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
       <div className="mt-6">
         <StudyWorkspace
           key={`${ref.id}-${drill?.id ?? ""}`}
+          lang={lang === "hi" ? "hi" : "en"}
           drill={drill}
           refData={{ id: ref.id, slug: ref.slug, title: ref.title, alt: altFor(ref), src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
           initialTimerSec={initialTimerSec}
@@ -126,7 +130,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
           <div className="card relative overflow-hidden p-6">
             <div className="wash -top-16 -right-10 h-48 w-48 bg-amber/40" />
             <p className="eyebrow flex items-center gap-1.5">
-              <Crosshair className="h-3.5 w-3.5" /> Study focus
+              <Crosshair className="h-3.5 w-3.5" /> {w("studyFocus")}
             </p>
             <p className="relative mt-2 font-display text-xl leading-relaxed sm:text-2xl">{notes.focus}</p>
             {lighting && (
@@ -140,9 +144,9 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
           </div>
           <div className="mt-5 grid gap-5 md:auto-cols-fr md:grid-flow-col">
             {[
-              { title: "Key landmarks", icon: Crosshair, items: notes.landmarks, tint: "bg-info/10 text-info" },
-              { title: "Pencil approach", icon: Pencil, items: notes.pencil, tint: "bg-fg/10 text-fg" },
-              { title: "Watercolor approach", icon: Paintbrush, items: notes.watercolor, tint: "bg-brand/10 text-brand-ink" },
+              { title: w("keyLandmarks"), icon: Crosshair, items: notes.landmarks, tint: "bg-info/10 text-info" },
+              { title: w("pencilApproach"), icon: Pencil, items: notes.pencil, tint: "bg-fg/10 text-fg" },
+              { title: w("watercolorApproach"), icon: Paintbrush, items: notes.watercolor, tint: "bg-brand/10 text-brand-ink" },
             ].filter((col) => col.items.length > 0).map((col) => (
               <div key={col.title} className="card p-6">
                 <h2 className="flex items-center gap-2 font-display text-lg">
@@ -169,28 +173,28 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
 
       <section className="mt-12">
         <div className="flex items-end justify-between">
-          <h2 className="font-display text-2xl">Your studies of this reference</h2>
+          <h2 className="font-display text-2xl">{w("yourStudiesRef")}</h2>
           <Link href={myStudies.length > 1 ? `/journal?ref=${ref.slug}` : "/journal"} className="text-sm text-brand-ink hover:underline">
-            {myStudies.length > 1 ? "See how it evolved" : "Open journal"} →
+            {myStudies.length > 1 ? w("seeEvolved") : w("openJournal")} →
           </Link>
         </div>
         {myStudies.length === 0 ? (
           <p className="mt-3 text-sm text-muted">
-            Nothing logged yet. Use <b>Timer &amp; log</b> above to record your first study and attach a photo of your drawing.
+            {w("nothingLogged1")} <b>{w("timerLog")}</b>{w("nothingLogged2")}
           </p>
         ) : (
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {myStudies.map((s) => (
               <div key={s.id} className="card overflow-hidden">
                 {s.imageId ? (
-                  <img src={store.imageSrc(s.imageId)} alt="Study" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+                  <img src={store.imageSrc(s.imageId)} alt={w("studyAlt")} className="aspect-[4/5] w-full object-cover" loading="lazy" />
                 ) : (
-                  <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 text-xs text-muted">No photo attached</div>
+                  <div className="flex aspect-[4/5] items-center justify-center bg-surface-2 text-xs text-muted">{w("noPhoto")}</div>
                 )}
                 <div className="p-3 text-xs text-muted">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-fg">
-                      {labelFor(STUDY_MEDIUMS, s.medium)} · {labelFor(STUDY_TYPES, s.studyType)}
+                      {optionText("medium", s.medium, labelFor(STUDY_MEDIUMS, s.medium), lang)} · {optionText("studyType", s.studyType, labelFor(STUDY_TYPES, s.studyType), lang)}
                     </span>
                     <span className="flex">
                       {Array.from({ length: s.rating ?? 0 }, (_, i) => (
@@ -201,7 +205,7 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
                   <p className="mt-0.5">
                     {formatDuration(s.durationSec)} · {fmtDate(s.createdAt)}
                   </p>
-                  {s.rubric && <RubricBars rubric={s.rubric} className="mt-2" />}
+                  {s.rubric && <RubricBars rubric={s.rubric} className="mt-2" lang={lang === "hi" ? "hi" : "en"} />}
                   {s.notes && <p className="mt-1 line-clamp-3 text-muted">{s.notes}</p>}
                 </div>
               </div>
@@ -213,14 +217,14 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
       {twins.length > 0 && (
         <section className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 className="font-display text-2xl">How past artists drew this angle</h2>
+            <h2 className="font-display text-2xl">{w("pastArtists")}</h2>
             <Link href={`/archive?angle=${ref.angle}&shot=head-shoulders${ref.gender === "none" ? "" : `&gender=${ref.gender}`}`} className="text-sm text-brand-ink hover:underline">
-              See all {twins.length.toLocaleString("en")} →
+              {w("seeAll")} {twins.length.toLocaleString(lang === "hi" ? "hi" : "en")} →
             </Link>
           </div>
           <div className="mt-5 columns-2 gap-5 md:columns-4">
             {pickFor(ref.slug, twins, 4).map((r) => (
-              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
+              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} lang={lang === "hi" ? "hi" : "en"} />
             ))}
           </div>
         </section>
@@ -228,10 +232,10 @@ export async function ReferenceView(store: Store, { slug = "", query: sp }: View
 
       {related.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-2xl">Keep studying</h2>
+          <h2 className="font-display text-2xl">{w("keepStudying")}</h2>
           <div className="mt-5 columns-2 gap-5 md:columns-4">
             {related.map((r) => (
-              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} />
+              <RefCard key={r.id} r={r} favorite={favSet.has(r.id)} lang={lang === "hi" ? "hi" : "en"} />
             ))}
           </div>
         </section>

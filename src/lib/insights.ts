@@ -1,6 +1,10 @@
 import { DRILLS } from "./drills";
 import { RUBRIC, type RubricKey } from "./rubric";
 import { ANGLES, CATEGORIES, LIGHTINGS, labelFor, type Option } from "./taxonomy";
+import { optionText, rubricLabel } from "./taxonomy-hi";
+
+type Lang = "en" | "hi";
+const pluralHi = (n: number) => `${n} अभ्यास`;
 
 // Pure, client-safe reasoning about what a student should practice next.
 
@@ -88,7 +92,7 @@ export type Insight = { id: string; title: string; detail: string; href: string;
 const plural = (n: number) => `${n} ${n === 1 ? "study" : "studies"}`;
 
 /** "12 front studies but only 1 profile": the biggest imbalance in one dimension. */
-function balanceInsight(dimension: "angle" | "lighting", options: Option[], profile: PracticeProfile, available: Subject[]): Insight | null {
+function balanceInsight(dimension: "angle" | "lighting", options: Option[], profile: PracticeProfile, available: Subject[], lang: Lang): Insight | null {
   const present = new Set(available.map((r) => r[dimension]));
   const counts = options
     .filter((o) => present.has(o.value) && !NOT_A_SKILL.has(o.value))
@@ -101,15 +105,17 @@ function balanceInsight(dimension: "angle" | "lighting", options: Option[], prof
   const name = (label: string) => (label.toLowerCase().endsWith("light") ? label.toLowerCase() : `${label.toLowerCase()} ${noun}`);
   return {
     id: `${dimension}-balance`,
-    title: `${labelFor(options, low.value)} is your gap`,
-    detail: `You’ve logged ${plural(top.p.studies)} in ${name(top.label)} but ${low.p.studies ? `only ${low.p.studies}` : "none"} in ${name(low.label)}. ${low.description ?? ""}`.trim(),
+    title: lang === "hi" ? `${optionText(dimension, low.value, labelFor(options, low.value), "hi")} में आपकी कमी है` : `${labelFor(options, low.value)} is your gap`,
+    detail: lang === "hi"
+      ? `आपने ${optionText(dimension, top.value, top.label, "hi")} पर ${pluralHi(top.p.studies)} दर्ज किए हैं, लेकिन ${optionText(dimension, low.value, low.label, "hi")} पर ${low.p.studies ? `केवल ${low.p.studies}` : "कोई नहीं"}।`
+      : `You’ve logged ${plural(top.p.studies)} in ${name(top.label)} but ${low.p.studies ? `only ${low.p.studies}` : "none"} in ${name(low.label)}. ${low.description ?? ""}`.trim(),
     href: `/practice?${dimension}=${low.value}`,
-    action: "Practice this now",
+    action: lang === "hi" ? "अभी इस पर अभ्यास करें" : "Practice this now",
   };
 }
 
-export function buildInsights(profile: PracticeProfile, trends: { key: RubricKey; count: number; average: number; change: number | null }[], available: Subject[]): Insight[] {
-  const out: (Insight | null)[] = [balanceInsight("angle", ANGLES, profile, available), balanceInsight("lighting", LIGHTINGS, profile, available)];
+export function buildInsights(profile: PracticeProfile, trends: { key: RubricKey; count: number; average: number; change: number | null }[], available: Subject[], lang: Lang = "en"): Insight[] {
+  const out: (Insight | null)[] = [balanceInsight("angle", ANGLES, profile, available, lang), balanceInsight("lighting", LIGHTINGS, profile, available, lang)];
 
   const rated = trends.filter((t) => t.count >= 3).sort((a, b) => a.average - b.average);
   const weakest = rated[0];
@@ -119,10 +125,12 @@ export function buildInsights(profile: PracticeProfile, trends: { key: RubricKey
     if (info && drill) {
       out.push({
         id: "rubric-weakest",
-        title: `${info.label} need${info.key === "likeness" ? "s" : ""} the most work`,
-        detail: `You average ${weakest.average.toFixed(1)}/5 over ${plural(weakest.count)}. “${drill.title}” trains exactly this in ${drill.minutes} minutes.`,
+        title: lang === "hi" ? `${rubricLabel(info.key, info.label, "hi")} पर सबसे ज़्यादा काम चाहिए` : `${info.label} need${info.key === "likeness" ? "s" : ""} the most work`,
+        detail: lang === "hi"
+          ? `आपका औसत ${weakest.average.toFixed(1)}/5 है ${pluralHi(weakest.count)} में। “${drill.title}” इसी पर ${drill.minutes} मिनट में अभ्यास कराता है।`
+          : `You average ${weakest.average.toFixed(1)}/5 over ${plural(weakest.count)}. “${drill.title}” trains exactly this in ${drill.minutes} minutes.`,
         href: `/learn/drills/${drill.id}`,
-        action: "Open the drill",
+        action: lang === "hi" ? "अभ्यास खोलें" : "Open the drill",
       });
     }
   }
@@ -135,10 +143,12 @@ export function buildInsights(profile: PracticeProfile, trends: { key: RubricKey
     const label = labelFor(low.key === "angle" ? ANGLES : LIGHTINGS, low.value);
     out.push({
       id: "lowest-rated",
-      title: `${label} is where you struggle`,
-      detail: `Your ${plural(low.p.rated)} there average ${(low.p.average ?? 0).toFixed(1)}/5. A few short repeats will help more than one long piece.`,
+      title: lang === "hi" ? `${optionText(low.key, low.value, label, "hi")} में आपको कठिनाई होती है` : `${label} is where you struggle`,
+      detail: lang === "hi"
+        ? `वहाँ आपके ${low.p.rated} अभ्यासों का औसत ${(low.p.average ?? 0).toFixed(1)}/5 है। कुछ छोटे दोहराव एक लंबे टुकड़े से ज़्यादा मदद करेंगे।`
+        : `Your ${plural(low.p.rated)} there average ${(low.p.average ?? 0).toFixed(1)}/5. A few short repeats will help more than one long piece.`,
       href: `/practice?${low.key}=${low.value}`,
-      action: "Practice this now",
+      action: lang === "hi" ? "अभी इस पर अभ्यास करें" : "Practice this now",
     });
   }
   return out.filter((i): i is Insight => i !== null);

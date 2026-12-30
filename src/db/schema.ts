@@ -72,6 +72,8 @@ export const refs = pgTable(
     creditUrl: text("credit_url"),
     featured: boolean("featured").notNull().default(false),
     source: text("source").notNull().default("seed"),
+    /** The visitor who uploaded or imported this reference (their browser key). Null for curated references. */
+    ownerKey: text("owner_key"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -93,6 +95,8 @@ export const studies = pgTable(
     /** Curriculum drill (lib/drills) this study was logged for. */
     drillId: text("drill_id"),
     notes: text("notes").notNull().default(""),
+    /** The visitor who logged this study (their browser key). Null for studies saved before keys existed. */
+    ownerKey: text("owner_key"),
     imageId: integer("image_id").references(() => images.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -130,6 +134,8 @@ export const classPresets = pgTable("class_presets", {
   label: text("label").notNull(),
   description: text("description").notNull().default(""),
   segments: jsonb("segments").$type<PresetSegment[]>().notNull(),
+  /** The visitor who created this class (their browser key). Null for classes saved before keys existed. */
+  ownerKey: text("owner_key"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -2,6 +2,7 @@ import { userMessage } from "@/lib/user-error";
 import { db } from "@/db";
 import { saveInBrowser, saveUpload } from "@/lib/browser-response";
 import { deleteUploadRef, parseDataUrl } from "@/lib/data";
+import { visitorKey } from "@/lib/visitor-key";
 import { prepareStudyImage } from "@/lib/image-import";
 import { isShared } from "@/lib/store";
 import {
@@ -140,6 +141,6 @@ export async function DELETE(req: Request) {
   const id = Number(new URL(req.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "We couldn’t read this request. Reload the page and try again." }, { status: 400 });
   if (!db) return saveInBrowser({ type: "delete-ref", id });
-  const ok = await deleteUploadRef(id);
+  const ok = await deleteUploadRef(id, await visitorKey(false));
   return ok ? Response.json({ ok: true }) : Response.json({ error: "Only your own uploads can be deleted." }, { status: 404 });
 }

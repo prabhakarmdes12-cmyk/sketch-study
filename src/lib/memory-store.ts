@@ -30,7 +30,7 @@ let seeds: RefRow[] | undefined;
 function seedRefs(): RefRow[] {
   if (!seeds) {
     const taken = new Set<number>();
-    seeds = seedRows().map((r) => ({ ...r, id: slugId(r.slug, taken), imageId: null, createdAt: SEED_DATE }));
+    seeds = seedRows().map((r) => ({ ...r, id: slugId(r.slug, taken), imageId: null, createdAt: SEED_DATE, ownerKey: null }));
   }
   return seeds;
 }
@@ -48,7 +48,7 @@ function tally<T extends string>(values: T[]): { value: T; n: number }[] {
 
 /** The store without a database: built-in references plus whatever the visitor's browser sent. */
 export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
-  const refs: RefRow[] = [...seedRefs(), ...snapshot.refs.map((r) => ({ ...r, createdAt: new Date(r.createdAt) }))];
+  const refs: RefRow[] = [...seedRefs(), ...snapshot.refs.map((r) => ({ ...r, createdAt: new Date(r.createdAt), ownerKey: null }))];
   const studies = snapshot.studies.map((s) => ({ ...s, createdAt: new Date(s.createdAt) })).sort(byDate);
   const sessions = snapshot.sessions.map((s) => ({ ...s, createdAt: new Date(s.createdAt) })).sort(byDate);
   const favorites = [...snapshot.favorites].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
@@ -207,7 +207,7 @@ export function memoryStore(snapshot: BrowserSnapshot = EMPTY_SNAPSHOT): Store {
 
     async listClassPresets() {
       return snapshot.presets
-        .map((p) => ({ ...p, createdAt: new Date(p.createdAt), updatedAt: new Date(p.updatedAt) }))
+        .map((p) => ({ ...p, createdAt: new Date(p.createdAt), updatedAt: new Date(p.updatedAt), ownerKey: null }))
         .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id - b.id);
     },
   };

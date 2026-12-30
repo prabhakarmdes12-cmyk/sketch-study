@@ -1,5 +1,7 @@
 "use client";
 
+import { optionText, type TaxonomyGroup } from "@/lib/taxonomy-hi";
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
 import { useRouter } from "next/navigation";
 import { memo, useState, useTransition } from "react";
 import { Heart, Search, Trash2, X } from "lucide-react";
@@ -78,6 +80,7 @@ export function DeleteButton({
   confirmText,
   label = "Delete",
   redirectTo,
+  lang = "en",
 }: {
   url: string;
   /** What is being deleted, as a question. */
@@ -85,6 +88,7 @@ export function DeleteButton({
   confirmText: string;
   label?: string;
   redirectTo?: string;
+  lang?: "en" | "hi";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -98,7 +102,7 @@ export function DeleteButton({
     setBusy(false);
     // A 404 means it is already gone, which is what was asked for.
     if (!res?.ok && res?.status !== 404) {
-      setError("We couldn’t delete this because the server did not respond. Check your connection and try again.");
+      setError(studioWord("deleteFailed", lang));
       errorPulse();
       return;
     }
@@ -119,7 +123,7 @@ export function DeleteButton({
       >
         <Trash2 className="h-3.5 w-3.5" /> {label}
       </button>
-      {open && <ConfirmDialog title={title} body={confirmText} action={label} busy={busy} error={error} onConfirm={() => void remove()} onClose={() => setOpen(false)} />}
+      {open && <ConfirmDialog title={title} body={confirmText} action={label} busy={busy} error={error} onConfirm={() => void remove()} onClose={() => setOpen(false)} lang={lang} />}
     </>
   );
 }
@@ -139,10 +143,16 @@ const SELECTS: { key: string; label: string; options: Option[] }[] = [
 ];
 
 /** The label a visitor sees for a filter value, not the stored key. */
-const filterLabel = (key: string, value: string) =>
-  [{ key: "category", options: CATEGORIES }, ...SELECTS].find((s) => s.key === key)?.options.find((o) => o.value === value)?.label ?? value;
+const filterLabel = (key: string, value: string, lang: "en" | "hi") => {
+  const option = [{ key: "category", options: CATEGORIES }, ...SELECTS].find((s) => s.key === key)?.options.find((o) => o.value === value);
+  return option ? optionText(key as TaxonomyGroup, value, option.label, lang) : value;
+};
 
-export function LibraryFilters({ values, total, noAi }: { values: FilterValues; total: number; noAi: boolean }) {
+/** The word a filter group is named by, in each language. */
+const GROUP_WORD: Record<string, StudioWordKey> = { angle: "angle", lighting: "lighting", shot: "framing", difficulty: "level", medium: "medium", gender: "sitter", ageGroup: "age" };
+
+export function LibraryFilters({ values, total, noAi, lang = "en" }: { values: FilterValues; total: number; noAi: boolean; lang?: "en" | "hi" }) {
+  const w = (key: StudioWordKey) => studioWord(key, lang);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(values.q ?? "");
@@ -173,7 +183,7 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
           aria-pressed={!values.category}
           className={`tool-btn rounded-full px-4 py-2 text-sm ${!values.category ? "tool-btn-on" : ""}`}
         >
-          All subjects
+          {w("allSubjects")}
         </button>
         {CATEGORIES.map((c) => (
           <button
@@ -194,10 +204,10 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
             push({ difficulty: on ? "" : "beginner", sort: on ? "" : "difficulty" });
           }}
           aria-pressed={values.difficulty === "beginner"}
-          title="Show beginner references first, easiest first"
+          title={w("beginnerTitle")}
           className={`tool-btn rounded-full px-4 py-2 text-sm ${values.difficulty === "beginner" ? "tool-btn-on" : ""}`}
         >
-          New to drawing? Start here
+          {w("newToDrawing")} {w("startHere")}
         </button>
         <button
           type="button"
@@ -205,9 +215,9 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
           aria-pressed={Boolean(values.favorites)}
           className={`tool-btn rounded-full px-4 py-2 text-sm ${values.favorites ? "tool-btn-on" : ""}`}
         >
-          <Heart className="h-3.5 w-3.5" /> Favorites
+          <Heart className="h-3.5 w-3.5" /> {studioWord("favorites", lang)}
         </button>
-        <AiSwitch on={noAi} />
+        <AiSwitch on={noAi} lang={lang} />
       </div>
 
       <div className="card grid gap-3 p-4">
@@ -225,8 +235,8 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
             onChange={(e) => setQ(e.target.value)}
             type="search"
             enterKeyHint="search"
-            aria-label="Search references"
-            placeholder="Try jewelry, profile, beard, satin or hands"
+            aria-label={w("searchRefs")}
+            placeholder={w("searchPlaceholder")}
             className="field-sm ps-9"
           />
         </form>
@@ -234,35 +244,35 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
           {SELECTS.map((s) => (
             <select
               key={s.key}
-              aria-label={s.label}
+              aria-label={w(GROUP_WORD[s.key])}
               value={values[s.key] ?? ""}
               onChange={(e) => push({ [s.key]: e.target.value })}
               className="field-sm"
             >
-              <option value="">{s.label}: any</option>
+              <option value="">{`${w(GROUP_WORD[s.key])}: ${w("any")}`}</option>
               {s.options.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {optionText(s.key as TaxonomyGroup, o.value, o.label, lang)}
                 </option>
               ))}
             </select>
           ))}
           <select
-            aria-label="Sort"
+            aria-label={w("sort")}
             value={values.sort ?? ""}
             onChange={(e) => push({ sort: e.target.value })}
             className="field-sm"
           >
-            <option value="">Sort: curated</option>
-            <option value="newest">Sort: newest</option>
-            <option value="difficulty">Sort: easiest first</option>
+            <option value="">{w("sortCurated")}</option>
+            <option value="newest">{w("sortNewest")}</option>
+            <option value="difficulty">{w("sortEasiest")}</option>
           </select>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <span role="status" aria-busy={pending} className={pending ? "opacity-60" : ""}>
-          {pending ? "Updating…" : `${total} reference${total === 1 ? "" : "s"}`}
+          {pending ? w("updating") : lang === "hi" ? `${total} ${w("refsWord")}` : `${total} reference${total === 1 ? "" : "s"}`}
         </span>
         {active.map(([k, v]) => (
           <button
@@ -274,8 +284,8 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
             }}
             className="chip hover:border-brand hover:text-brand-ink"
           >
-            <span className="sr-only">Remove filter: </span>
-            {k === "favorites" ? "Favorites" : filterLabel(k, v)} <X className="h-3 w-3" />
+            <span className="sr-only">{w("removeFilter")}</span>
+            {k === "favorites" ? w("favorites") : filterLabel(k, v, lang)} <X className="h-3 w-3" />
           </button>
         ))}
         {active.length > 0 && (
@@ -287,7 +297,7 @@ export function LibraryFilters({ values, total, noAi }: { values: FilterValues; 
               startTransition(() => router.push("/library", { scroll: false }));
             }}
           >
-            Clear all
+            {w("clearAll")}
           </button>
         )}
       </div>

@@ -14,7 +14,7 @@ const KEEP = 12;
 /** A quick small version, shown while the full one is being made. */
 const SKETCH_SIZE = 420;
 
-const jobKey = (src: string, view: MediaView, size: number) => `${size}:${view.medium}:${view.style}:${view.stage}:${tuneText(view.tune)}:${src}`;
+const jobKey = (src: string, view: MediaView, size: number) => `${size}:${view.medium}:${view.style}:${view.medium === "pen" ? view.ink : ""}:${view.stage}:${tuneText(view.tune)}:${src}`;
 
 let line: Promise<unknown> = Promise.resolve();
 /** One picture at a time. A slider asks for many, and those already out of date are skipped. */
@@ -29,7 +29,9 @@ function paint(src: string, view: MediaView, size: number, wanted: () => boolean
       ? analyzePixels({ kind: "watercolor", style: view.style, ...job })
       : view.medium === "oilpastel"
         ? analyzePixels({ kind: "oilpastel", style: view.style, ...job })
-        : analyzePixels({ kind: "charcoal", style: view.style, ...job }));
+        : view.medium === "pen"
+          ? analyzePixels({ kind: "pen", style: view.style, ink: view.ink, ...job })
+          : analyzePixels({ kind: "charcoal", style: view.style, ...job }));
     const image = new ImageData(pixels, px.width, px.height);
     finished.set(key, image);
     if (finished.size > KEEP) finished.delete(finished.keys().next().value as string);
@@ -43,15 +45,16 @@ function paint(src: string, view: MediaView, size: number, wanted: () => boolean
  * The reference drawn in charcoal, painted in watercolour, or worked in oil pastel, laid exactly over the photo.
  * It is made once off the main thread, so panning and zooming stay smooth. `quick` stops at the small version.
  */
-export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, stage, tune, filter, quick }: { src: string; filter?: string; quick?: boolean } & MediaView) {
+export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, stage, tune, filter, quick, ...rest }: { src: string; filter?: string; quick?: boolean } & MediaView) {
+  const ink = "ink" in rest ? rest.ink : "";
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const job = jobKey(src, { medium, style, stage, tune } as MediaView, quick ? SKETCH_SIZE : PAINT_SIZE);
+  const job = jobKey(src, { medium, style, stage, tune, ink } as MediaView, quick ? SKETCH_SIZE : PAINT_SIZE);
   const [done, setDone] = useState<{ job: string; ok: boolean } | null>(null);
   const [shownSrc, setShownSrc] = useState("");
 
   useEffect(() => {
     let stale = false;
-    const view = { medium, style, stage, tune } as MediaView;
+    const view = { medium, style, stage, tune, ink } as MediaView;
     const show = (image: ImageData | null) => {
       const canvas = canvasRef.current;
       if (stale || !canvas || !image) return false;
@@ -78,7 +81,7 @@ export const PaintedLayer = memo(function PaintedLayer({ src, medium, style, sta
     return () => {
       stale = true;
     };
-  }, [src, medium, style, stage, tune, job, quick]);
+  }, [src, medium, style, stage, tune, ink, job, quick]);
 
   const status = done?.job !== job ? "working" : done.ok ? "ready" : "failed";
   // Pictures the browser won't let us read still get the simpler built-in filter.

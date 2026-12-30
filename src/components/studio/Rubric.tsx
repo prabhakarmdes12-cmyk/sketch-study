@@ -1,5 +1,6 @@
 import type { StudyRubric } from "@/db/schema";
 import { RUBRIC, SCORE_WORDS, type RubricKey } from "@/lib/rubric";
+import { rubricLabel } from "@/lib/taxonomy-hi";
 
 /** Quick-tap 1–5 for each line. Tapping the current score clears it, so every line stays optional. */
 export function RubricInput({ value, onChange, criteria }: { value: StudyRubric; onChange: (next: StudyRubric) => void; criteria?: Partial<Record<RubricKey, string>> }) {
@@ -38,12 +39,12 @@ export function RubricInput({ value, onChange, criteria }: { value: StudyRubric;
 }
 
 /** Read-only scores. Shows only the lines the student rated. */
-export function RubricBars({ rubric, className = "" }: { rubric: StudyRubric; className?: string }) {
+export function RubricBars({ rubric, className = "", lang = "en" }: { rubric: StudyRubric; className?: string; lang?: "en" | "hi" }) {
   return (
     <dl className={`space-y-1 ${className}`}>
       {RUBRIC.filter(({ key }) => rubric[key]).map(({ key, label }) => (
         <div key={key} className="grid grid-cols-[1fr_64px_1rem] items-center gap-2 text-xs text-muted">
-          <dt className="truncate">{label}</dt>
+          <dt className="truncate">{rubricLabel(key, label, lang)}</dt>
           <dd className="h-1.5 overflow-hidden rounded-full bg-fg/10" aria-hidden>
             <div className="h-full rounded-full bg-amber" style={{ width: `${((rubric[key] ?? 0) / 5) * 100}%` }} />
           </dd>

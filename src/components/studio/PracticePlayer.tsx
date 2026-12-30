@@ -6,6 +6,9 @@ import { CLASS_PHASES, DEFAULT_VIEWER_PRESET, GRID_KINDS, PAPERS, formatClock, i
 import { GridOverlay, PosterizeDefs, beep } from "../client-bits";
 import { MediaFilterDefs } from "../filters";
 import { mediaView } from "@/lib/media-view";
+import { CHARCOAL_STYLES, type CharcoalStyle } from "@/lib/charcoal";
+import { OIL_PASTEL_STYLES, type OilPastelStyle } from "@/lib/oilpastel";
+import { WASH_STYLES, type WashStyle } from "@/lib/watercolor";
 import type { Pt } from "@/lib/align";
 import { startingHead, type HeadFit } from "@/lib/head-fit";
 import { GuideSliders } from "./GuideSliders";
@@ -32,7 +35,11 @@ function blockBanner(items: QueueItem[], i: number): string {
   return `${phase}${count} × ${time}${item.tip ? `: ${item.tip}` : ""}`;
 }
 
+import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { optionText, intervalText } from "@/lib/taxonomy-hi";
+
 export default function PracticePlayer({
+  lang = "en",
   items,
   label,
   isClass,
@@ -43,6 +50,8 @@ export default function PracticePlayer({
   initialView,
   onFinish,
 }: {
+  /** The language of the labels on this screen. */
+  lang?: "en" | "hi";
   items: QueueItem[];
   label: string;
   isClass: boolean;
@@ -53,6 +62,7 @@ export default function PracticePlayer({
   initialView?: ViewerPreset;
   onFinish: (drawn: DrawnPose[]) => void;
 }) {
+  const w = (key: StudioWordKey) => studioWord(key, lang);
   const start = initialView ?? { ...DEFAULT_VIEWER_PRESET, gray: startGray };
   const viewFor = (item: QueueItem, fallback: number) => (item.kind === "pose" && item.view === "values3" ? 3 : item.kind === "pose" && item.view === "gray" ? 0 : isClass ? 0 : fallback);
 
@@ -69,7 +79,11 @@ export default function PracticePlayer({
   const [shift, setShift] = useState(start.shift);
   const [blur, setBlur] = useState(start.blur);
   const [media, setMedia] = useState(start.media);
-  const painted = mediaView(media, start.wash, start.coal, start.pastel, start.stage, start.tune);
+  // The styles can be changed during the session, so they live in state rather than in the preset.
+  const [wash, setWash] = useState<WashStyle>(start.wash);
+  const [coal, setCoal] = useState<CharcoalStyle>(start.coal);
+  const [pastel, setPastel] = useState<OilPastelStyle>(start.pastel);
+  const painted = mediaView(media, wash, coal, pastel, start.stage, start.tune);
   const [guide, setGuide] = useState(start.guide);
   const [planes, setPlanes] = useState(start.planes);
   /** Guides moved by hand, or placed on the study page, for each picture. The others start where the head is. */
@@ -313,28 +327,28 @@ export default function PracticePlayer({
   );
 
   return (
-    <div ref={rootRef} role="region" aria-label="Timed practice player" className="on-stage fixed inset-0 z-50 flex flex-col overflow-hidden bg-stage text-white" data-testid="player">
+    <div ref={rootRef} role="region" aria-label={w("timedPlayer")} className="on-stage fixed inset-0 z-50 flex flex-col overflow-hidden bg-stage text-white" data-testid="player">
       <PosterizeDefs id="gw-practice-values" levels={levels || 3} shift={shift} />
       <MediaFilterDefs />
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3 max-lg:landscape:flex-nowrap max-lg:landscape:py-1.5">
         <div className="min-w-0 flex-1 text-xs text-white/70 sm:flex-none sm:text-sm max-lg:landscape:max-w-40 max-lg:landscape:text-xs">
           {item.kind === "pose" ? (
             <>
-              {item.phase && <span className="me-2 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-stage">{labelFor(CLASS_PHASES, item.phase)}</span>}
+              {item.phase && <span className="me-2 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-stage">{optionText("phase", item.phase, labelFor(CLASS_PHASES, item.phase), lang)}</span>}
               Pose <b className="text-white">{poseNumber}</b> of {poses}
             </>
           ) : (
-            <b className="text-white">Break</b>
+            <b className="text-white">{w("break")}</b>
           )}{" "}
           · {label}
-          {pinned && <span className="ms-2 rounded-full bg-brand/80 px-2 py-0.5 text-xs text-white max-lg:landscape:hidden">One reference</span>}
+          {pinned && <span className="ms-2 rounded-full bg-brand/80 px-2 py-0.5 text-xs text-white max-lg:landscape:hidden">{w("oneReference")}</span>}
         </div>
         {endButton("sm:hidden max-lg:landscape:order-last max-lg:landscape:inline-flex")}
         <div className="flex w-full items-center gap-1.5 overflow-x-auto sm:w-auto sm:flex-wrap sm:overflow-visible max-lg:landscape:min-w-0 max-lg:landscape:flex-1 max-lg:landscape:flex-nowrap max-lg:landscape:overflow-x-auto">
-          <button type="button" className={ctl(gray && !levels)} aria-pressed={gray && !levels} onClick={() => setGray((v) => !v)} title="Grayscale (C)">
-            <Contrast className="h-3.5 w-3.5" /> Gray
+          <button type="button" className={ctl(gray && !levels)} aria-pressed={gray && !levels} onClick={() => setGray((v) => !v)} title={`${w("grayscale")} (C)`}>
+            <Contrast className="h-3.5 w-3.5" /> {w("gray")}
           </button>
-          <button type="button" className={ctl(levels > 0)} aria-pressed={levels > 0} onClick={cycleLevels} title="Values (V)">
+          <button type="button" className={ctl(levels > 0)} aria-pressed={levels > 0} onClick={cycleLevels} title={`${w("values")} (V)`}>
             <Layers className="h-3.5 w-3.5" /> {levels ? `${levels} values` : "Values"}
           </button>
           {levels > 0 && (
@@ -343,27 +357,27 @@ export default function PracticePlayer({
               Shift
             </label>
           )}
-          <button type="button" className={ctl(blur > 0)} aria-pressed={blur > 0} onClick={() => setBlur((b) => (b ? 0 : 6))} title="Squint blur (B)">
-            <Droplets className="h-3.5 w-3.5" /> Squint
+          <button type="button" className={ctl(blur > 0)} aria-pressed={blur > 0} onClick={() => setBlur((b) => (b ? 0 : 6))} title={`${w("squintBlur")} (B)`}>
+            <Droplets className="h-3.5 w-3.5" /> {w("squint")}
           </button>
-          <button type="button" className={ctl(guide !== "none")} aria-pressed={guide !== "none"} onClick={toggleGuide} title="Proportion guide (L)">
-            <ScanFace className="h-3.5 w-3.5" /> {guide === "none" ? "Guide" : guide === "figure" ? `${start.heads}-head guide` : guide === "ratios" ? "Measures" : "Head lines"}
+          <button type="button" className={ctl(guide !== "none")} aria-pressed={guide !== "none"} onClick={toggleGuide} title={`${w("proportionGuide")} (L)`}>
+            <ScanFace className="h-3.5 w-3.5" /> {guide === "none" ? w("guide") : guide === "figure" ? `${start.heads} · ${w("heads")}` : guide === "ratios" ? w("measures") : w("headLines")}
           </button>
           <button type="button" className={ctl(planes)} aria-pressed={planes} onClick={togglePlanes} title="Planar head (S)">
             <Boxes className="h-3.5 w-3.5" /> Planes
           </button>
-          <button type="button" className={ctl(flip)} aria-pressed={flip} onClick={() => setFlip((v) => !v)} title="Mirror (M)">
-            <FlipHorizontal2 className="h-3.5 w-3.5" /> Mirror
+          <button type="button" className={ctl(flip)} aria-pressed={flip} onClick={() => setFlip((v) => !v)} title={`${w("mirror")} (M)`}>
+            <FlipHorizontal2 className="h-3.5 w-3.5" /> {w("mirror")}
           </button>
-          <select aria-label="Practice grid" value={gridKind} onChange={(e) => setGridKind(e.target.value)} className={select} title="Grid (G)">
+          <select aria-label={w("practiceGrid")} value={gridKind} onChange={(e) => setGridKind(e.target.value)} className={select} title="Grid (G)">
             {GRID_KINDS.map((g) => (
               <option key={g.id} value={g.id}>
-                {g.label === "None" ? "Grid: off" : `Grid: ${g.label}`}
+                {g.label === "None" ? `${w("grid")}: ${w("off")}` : `${w("grid")}: ${optionText("grid", g.id, g.label, lang)}`}
               </option>
             ))}
           </select>
           <select
-            aria-label="Practice paper size"
+            aria-label={w("practicePaper")}
             value={paperId}
             onChange={(e) => {
               setPaperId(e.target.value);
@@ -386,17 +400,40 @@ export default function PracticePlayer({
               reset();
             }}
           >
-            {landscape ? "Landscape" : "Portrait"}
+            {landscape ? w("landscape") : w("portrait")}
           </button>
-          <button type="button" className={ctl(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title="See it as a charcoal drawing">
-            <Brush className="h-3.5 w-3.5" /> Charcoal
+          <button type="button" className={ctl(media === "charcoal")} aria-pressed={media === "charcoal"} onClick={() => setMedia((m) => (m === "charcoal" ? "none" : "charcoal"))} title={w("charcoal")}>
+            <Brush className="h-3.5 w-3.5" /> {w("charcoal")}
           </button>
-          <button type="button" className={ctl(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title="See it as a watercolor">
-            <Paintbrush className="h-3.5 w-3.5" /> Wash
+          <button type="button" className={ctl(media === "watercolor")} aria-pressed={media === "watercolor"} onClick={() => setMedia((m) => (m === "watercolor" ? "none" : "watercolor"))} title={w("watercolor")}>
+            <Paintbrush className="h-3.5 w-3.5" /> {w("watercolor")}
           </button>
-          <button type="button" className={ctl(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title="See it as an oil pastel">
-            <Highlighter className="h-3.5 w-3.5" /> Pastel
+          <button type="button" className={ctl(media === "oilpastel")} aria-pressed={media === "oilpastel"} onClick={() => setMedia((m) => (m === "oilpastel" ? "none" : "oilpastel"))} title={w("oilPastel")}>
+            <Highlighter className="h-3.5 w-3.5" /> {w("oilPastel")}
           </button>
+          {media !== "none" && (
+            <div role="group" aria-label={`${media === "charcoal" ? "Charcoal" : media === "watercolor" ? "Watercolor" : "Oil pastel"} style`} className="flex items-center gap-1.5">
+              {(media === "charcoal" ? CHARCOAL_STYLES : media === "watercolor" ? WASH_STYLES : OIL_PASTEL_STYLES).map((o) => {
+                const on = media === "charcoal" ? coal === o.value : media === "watercolor" ? wash === o.value : pastel === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    className={ctl(on)}
+                    aria-pressed={on}
+                    title={o.hint}
+                    onClick={() => {
+                      if (media === "charcoal") setCoal(o.value as CharcoalStyle);
+                      else if (media === "watercolor") setWash(o.value as WashStyle);
+                      else setPastel(o.value as OilPastelStyle);
+                    }}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <button
             type="button"
             className={ctl(false)}
@@ -404,12 +441,12 @@ export default function PracticePlayer({
               setPaused(true);
               setHelp(true);
             }}
-            aria-label="Keyboard shortcuts"
-            title="Keyboard shortcuts (?)"
+            aria-label={w("keyboardShortcuts")}
+            title={`${w("keyboardShortcuts")} (?)`}
           >
             <Keyboard className="h-3.5 w-3.5" />
           </button>
-          <button type="button" className={ctl(isFullscreen)} aria-pressed={isFullscreen} onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"} title="Fullscreen (F)">
+          <button type="button" className={ctl(isFullscreen)} aria-pressed={isFullscreen} onClick={toggleFullscreen} aria-label={isFullscreen ? w("exitFullscreen") : w("fullscreen")} title={`${w("fullscreen")} (F)`}>
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
           {endButton("max-sm:hidden max-lg:landscape:hidden")}
@@ -463,25 +500,25 @@ export default function PracticePlayer({
             </div>
           ) : (
             <div className="max-w-md text-center">
-              <p className="font-display text-5xl">Break</p>
+              <p className="font-display text-5xl">{w("break")}</p>
               <p className="mt-3 text-white/70">{item.tip ?? "Stretch, rest your eyes and look at your drawings from a distance."}</p>
             </div>
           )}
           {banner && <div className="pointer-events-none absolute top-4 left-1/2 z-20 w-max max-w-[min(90%,32rem)] -translate-x-1/2 animate-in rounded-2xl bg-canvas px-5 py-3 text-center text-sm font-medium text-fg shadow-2xl">{banner}</div>}
           {guideShown && place && !adjusting && !paused && (
             <button type="button" className={`${ctl(false)} absolute end-3 bottom-3 z-20 bg-black/75!`} onClick={() => setAdjusting(true)}>
-              <Rotate3d className="h-3.5 w-3.5" /> Adjust guide
+              <Rotate3d className="h-3.5 w-3.5" /> {w("adjustGuide")}
             </button>
           )}
           {paused && !help && (
             // With the guide open the picture stays free, so the guide can be set while the clock waits.
             <button type="button" onClick={() => setPaused(false)} className={guideOpen ? "absolute top-3 left-1/2 z-30 min-h-11 -translate-x-1/2 rounded-full bg-black/80 px-4 text-sm font-semibold whitespace-nowrap" : "absolute inset-0 z-30 flex items-center justify-center bg-black/55"}>
-              {guideOpen ? "Paused. Tap to go on" : <span className="font-display text-5xl">Paused</span>}
+              {guideOpen ? w("pausedTap") : <span className="font-display text-5xl">{w("paused")}</span>}
             </button>
           )}
         </div>
         {guideOpen && place && activeRef && (
-          <section aria-label="Adjust the guide" className="shrink-0 space-y-2 border-white/12 px-4 py-2 text-xs text-white/85 max-lg:landscape:w-72 max-lg:landscape:overflow-y-auto max-lg:landscape:border-s max-lg:portrait:border-t lg:border-t">
+          <section aria-label={w("adjustGuideSection")} className="shrink-0 space-y-2 border-white/12 px-4 py-2 text-xs text-white/85 max-lg:landscape:w-72 max-lg:landscape:overflow-y-auto max-lg:landscape:border-s max-lg:portrait:border-t lg:border-t">
             <div className="flex flex-wrap items-center gap-1.5">
               {onFigure ? (
                 <button type="button" className={ctl(false)} onClick={() => movePlace(startingPlace(activeRef, true))}>
@@ -514,22 +551,22 @@ export default function PracticePlayer({
 
       <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:items-end max-lg:landscape:items-center max-lg:landscape:py-1.5">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0} className="rounded-full bg-white/10 p-3 hover:bg-white/20 disabled:opacity-30" aria-label="Previous">
+          <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0} className="rounded-full bg-white/10 p-3 hover:bg-white/20 disabled:opacity-30" aria-label={w("previous")}>
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => setPaused((p) => !p)} className="rounded-full bg-white p-3 text-stage hover:bg-white/90" aria-label={paused ? "Resume" : "Pause"}>
+          <button type="button" onClick={() => setPaused((p) => !p)} className="rounded-full bg-white p-3 text-stage hover:bg-white/90" aria-label={paused ? w("resume") : w("pauseLabel")}>
             {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
           </button>
-          <button type="button" onClick={advance} className="rounded-full bg-white/10 p-3 hover:bg-white/20" aria-label="Next">
+          <button type="button" onClick={advance} className="rounded-full bg-white/10 p-3 hover:bg-white/20" aria-label={w("next")}>
             <ChevronRight className="h-5 w-5" />
           </button>
-          <span className="ms-2 hidden text-xs text-white/75 md:inline max-lg:landscape:hidden">Space pauses · ← → change pose · ? shows all shortcuts</span>
+          <span className="ms-2 hidden text-xs text-white/75 md:inline max-lg:landscape:hidden">{w("shortcutsHint")}</span>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-lg bg-white/10 p-2 hover:bg-white/20 max-sm:hidden pointer-coarse:p-3" onClick={() => zoomTo(view.zoom / 1.25)} aria-label="Zoom out">
             <Minus className="h-4 w-4" />
           </button>
-          <input aria-label="Timed practice zoom" type="range" min={1} max={6} step={0.05} value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} className="hidden w-24 sm:block" />
+          <input aria-label={w("timedZoom")} type="range" min={1} max={6} step={0.05} value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} className="hidden w-24 sm:block" />
           <button type="button" className="rounded-lg bg-white/10 p-2 hover:bg-white/20 max-sm:hidden pointer-coarse:p-3" onClick={() => zoomTo(view.zoom * 1.25)} aria-label="Zoom in">
             <Plus className="h-4 w-4" />
           </button>
