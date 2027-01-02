@@ -91,6 +91,13 @@ const ELDER_AND_ANGLE_ROWS: Row[] = [
   ["art-angle-10-deep-bow.jpg", "Deep Bow, Chin Tucked", "An adult with the head deeply bowed, chin tucked toward the chest and the face foreshortened.", "face", "man", "adult", "head-shoulders", "front", "soft-studio", "advanced", "With the chin tucked, the brow and the top of the head overlap the face: draw the skull first, then the features below it.", ["foreshortening", "bow", "cranium"]],
 ];
 
+const CHILD_ROWS: Row[] = [
+  ["art-child-01-toddler-3q.jpg", "Toddler, Three-Quarter", "A young toddler of about three to five in three-quarter view, with a large round head and soft cheek planes, in a knitted jumper.", "face", "none", "child", "head-shoulders", "three-quarter", "window", "beginner", "A young child's head is large for the body: draw the skull as a full round shape before the small features.", ["child", "proportions", "cranium"]],
+  ["art-child-02-laughing-sunlight.jpg", "Laughing Child in Sunlight", "A child of about eight to ten laughing outdoors in warm sunlight, with squinted eyes and raised cheeks.", "figure", "none", "child", "half-body", "three-quarter", "golden-hour", "intermediate", "A laugh changes the whole face: the cheeks lift and the eyes narrow, so draw the mouth and cheeks as one movement.", ["child", "expression", "laugh"]],
+  ["art-teen-03-neutral-3q.jpg", "Teenager, Neutral Three-Quarter", "A teenager of about fourteen to sixteen in a neutral three-quarter view, in a dark hooded sweatshirt.", "face", "none", "child", "head-shoulders", "three-quarter", "soft-studio", "intermediate", "Between child and adult the jaw and brow change: find the new angle of the jaw before the features.", ["teen", "jaw", "proportions"]],
+  ["art-child-04-reading-looking-down.jpg", "Child Reading at a Window", "A child of about seven to nine, seated at a table by a window and looking down at a picture book.", "figure", "none", "child", "half-body", "three-quarter", "window", "beginner", "Looking down, the top of the head and the brow are the main planes: draw the head tilt before the face.", ["child", "reading", "head-tilt"]],
+];
+
 export function makeArtStudentReferences(): SeedRef[] {
-  return [...rows(HAND_EAR_ROWS), ...rows(MALE_HEAD_ROWS), ...rows(ELDER_AND_ANGLE_ROWS)];
+  return [...rows(HAND_EAR_ROWS), ...rows(MALE_HEAD_ROWS), ...rows(ELDER_AND_ANGLE_ROWS), ...rows(CHILD_ROWS)];
 }
