@@ -57,6 +57,20 @@ const MODEL_ROWS: Row[] = [
   ["ai-model-20-winter-scarf-portrait.jpg", "Winter Scarf", "A knitted turtleneck and a long wool scarf, with snow falling in a pine wood.", "head-shoulders", "three-quarter", "window", "intermediate", false, "Snow adds small light flecks, so leave them as paper."],
 ];
 
+/** Fictional Indian adults, in the "Stars & models in India" collection. Fully clothed, opaque fabric. */
+const INDIA_ROWS: Row[] = [
+  ["ai-india-01-kerala-cream-sari.jpg", "Cream Cotton Sari", "A cream cotton sari with a thin gold border, hair in a low bun, soft window light.", "head-shoulders", "three-quarter", "window", "intermediate", false, "Cream on grey: the sari's folds are the lightest large shape."],
+  ["ai-india-02-rajasthan-bandhani.jpg", "Bandhani at Sunset", "A magenta bandhani odhni over the head, silver jhumka earrings, sandstone behind.", "half-body", "three-quarter", "golden-hour", "advanced", false, "The dot pattern reads as texture: draw the fold shapes, not each dot."],
+  ["ai-india-03-bengal-red-border.jpg", "White Sari, Red Border", "A white cotton sari with a red border, a small red bindi, looking off-camera.", "head-shoulders", "three-quarter", "soft-studio", "beginner", false, "The red bindi and border are the only saturated accents."],
+  ["ai-india-04-punjab-phulkari.jpg", "Saffron Kurta, Wooden Porch", "A saffron embroidered kurta under a cream waistcoat, grey beard, a carved wooden porch.", "half-body", "three-quarter", "golden-hour", "intermediate", false, "Orange and cream: find the value gap between them, not just the hue."],
+  ["ai-india-05-tamil-maroon-zari.jpg", "Maroon Silk and Jasmine", "A maroon silk sari with a gold zari border, a jasmine flower in the hair, green backdrop.", "head-shoulders", "front", "window", "beginner", false, "The gold zari border is the lightest edge, so keep it clean."],
+  ["ai-india-06-kashmir-wool-coat.jpg", "Navy Coat in the Snow", "A navy wool coat with embroidered cuffs over a grey high-necked shirt, snowy mountains behind.", "half-body", "three-quarter", "soft-studio", "intermediate", false, "Navy wool against snow: the coat is the darkest large shape."],
+  ["ai-india-07-odisha-ikat.jpg", "Teal Ikat by the Sea", "A teal ikat top with a geometric pattern, a small nose stud, a grey coastline behind.", "half-body", "three-quarter", "soft-studio", "intermediate", false, "Pattern on a curved surface: let the lines bend with the shoulder."],
+  ["ai-india-08-gujarat-mirror-lehenga.jpg", "Mirror-Work Lehenga", "A teal lehenga with mirror-work, a matching dupatta and gold jewellery, dark backdrop.", "half-body", "front", "dramatic", "advanced", false, "Mirror work is small bright points: leave them as bare paper."],
+  ["ai-india-09-assam-golden-muga.jpg", "Golden Muga Silk", "A golden-beige muga silk sari and shawl, a small gold earring, bamboo screen light.", "half-body", "three-quarter", "window", "intermediate", false, "Gold silk on beige: find where the shadow folds meet the light."],
+  ["ai-india-10-maharashtra-green-sari.jpg", "Green Kurta and Shawl", "A pale green kurta with a cream shawl, round spectacles, a whitewashed wall.", "head-shoulders", "three-quarter", "window", "beginner", false, "Thin spectacles are a fine edge: draw them after the head shape."],
+];
+
 /** One image's notes, drawn from its shot. The pencil and watercolour notes are the same plan for every study. */
 function landmarksFor(shot: string): string[] {
   if (shot === "full-body") return ["The head is about one-seventh to one-eighth of the figure's height", "The shoulders set the width of the upper body", "The weight shows in where the hips and knees sit"];
@@ -73,7 +87,9 @@ const watercolorTips = [
   "Add the shadow in one wet wash, then darken the deepest places once it is dry.",
 ];
 
-function rows(list: Row[], prefix: "star" | "model", tags: string[]): SeedRef[] {
+const INDIA_MEN = new Set(["ai-india-04-punjab-phulkari.jpg", "ai-india-06-kashmir-wool-coat.jpg", "ai-india-10-maharashtra-green-sari.jpg"]);
+
+function rows(list: Row[], prefix: "star" | "model" | "india", tags: string[]): SeedRef[] {
   return list.map(([file, title, description, shot, angle, lighting, difficulty, mono, focus]) => {
     const [width, height] = (dims as Record<string, number[]>)[file] ?? [800, 1200];
     const slug = file.replace(/\.jpg$/, "");
@@ -88,7 +104,7 @@ function rows(list: Row[], prefix: "star" | "model", tags: string[]): SeedRef[] 
       shot,
       angle,
       lighting,
-      gender: "woman",
+      gender: prefix === "india" && INDIA_MEN.has(file) ? "man" : "woman",
       ageGroup: "adult",
       difficulty,
       mediums: mono ? pencilOnly : both,
@@ -106,5 +122,9 @@ function rows(list: Row[], prefix: "star" | "model", tags: string[]): SeedRef[] 
 }
 
 export function makeAiPeopleReferences(): SeedRef[] {
-  return [...rows(STAR_ROWS, "star", ["star", "fictional"]), ...rows(MODEL_ROWS, "model", ["fictional"])];
+  return [
+    ...rows(STAR_ROWS, "star", ["star", "fictional"]),
+    ...rows(MODEL_ROWS, "model", ["fictional"]),
+    ...rows(INDIA_ROWS, "india", ["india-portrait", "india", "fictional"]),
+  ];
 }
