@@ -51,7 +51,8 @@ import { DEFAULT_TUNE, tuneText, type PaintTune } from "@/lib/paint-tune";
 import { startingHead, type HeadFit } from "@/lib/head-fit";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "@/lib/planar-head";
 import { rubricAverage } from "@/lib/rubric";
-import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
+import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, labelFor, type GuideKind, type MediaMode } from "@/lib/taxonomy";
+import { StudyCardButton } from "@/components/StudyCardButton";
 import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
 import { Segmented } from "./Segmented";
@@ -572,6 +573,24 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, startM
     } catch {
       setNotice("We couldn’t open that photo. Its format may not be supported. Save it as a JPEG or PNG and try again.");
     }
+  }
+
+  /** The shared props for the study card: the same values the journal entry would get. */
+  function studyCardProps() {
+    return {
+      title: refData.title,
+      referenceSrc: refData.src,
+      drawingSrc: drawing?.url,
+      medium: labelFor(STUDY_MEDIUMS, medium),
+      studyType: labelFor(STUDY_TYPES, studyType),
+      durationSec: minutes * 60,
+      rubric,
+      palette,
+      createdAt: new Date().toISOString(),
+      label: w("exportCard"),
+      busyLabel: w("exportingCard"),
+      failedText: w("exportCardFailed"),
+    };
   }
 
   async function saveStudy() {
@@ -1257,6 +1276,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, startM
                         <button type="button" className="inline-flex items-center gap-1 text-muted hover:text-error pointer-coarse:min-h-10" onClick={() => setDrawing(null)}>
                           <X className="h-3.5 w-3.5" /> Remove
                         </button>
+                        <StudyCardButton {...studyCardProps()} className="mt-2" />
                       </div>
                       {compareMode === "side" && (
                         <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -1404,6 +1424,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, startM
                   <button type="button" className="btn-primary min-h-12 w-full" disabled={saving} onClick={() => void saveStudy()}>
                     {saving ? "Saving…" : "Save to journal"}
                   </button>
+                  <StudyCardButton {...studyCardProps()} className="mt-2" />
                   {message &&
                     (message.ok ? (
                       <p role="status" className="flex items-center gap-1.5 text-sm text-success">

@@ -330,6 +330,9 @@ export const STUDIO_WORDS = {
   modeCritique: { en: "Compare & Critique", hi: "तुलना और समीक्षा" },
   modeCritiqueHint: { en: "Place your drawing over the reference and check it.", hi: "अपना चित्र संदर्भ पर रखकर जाँचें।" },
   modeAll: { en: "All tools", hi: "सभी उपकरण" },
+  exportCard: { en: "Export study card", hi: "स्टडी कार्ड बनाएँ" },
+  exportingCard: { en: "Making your card…", hi: "कार्ड बन रहा है…" },
+  exportCardFailed: { en: "We couldn’t make this card. The reference picture may come from another site, so it can’t be used. Try another study.", hi: "यह कार्ड नहीं बन सका। संदर्भ चित्र किसी दूसरी साइट से हो सकता है। कोई और अभ्यास आज़माएँ।" },
   compareSnapHint: { en: "Snap your sketchbook page with the camera. It opens over the reference with alignment pins on.", hi: "अपने स्केचबुक के पन्ने की फ़ोटो कैमरे से लें। वह संदर्भ पर पिन के साथ सीधे खुलेगी।" },
 } as const;
 

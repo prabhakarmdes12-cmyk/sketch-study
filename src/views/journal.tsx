@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { StudyCardButton } from "@/components/StudyCardButton";
 import { SafeThumb } from "@/components/SafeImage";
 import Link from "next/link";
 import { Clock, Flame, GraduationCap, Layers, NotebookPen, Star, Target, Timer, TrendingDown, TrendingUp } from "lucide-react";
@@ -296,6 +297,22 @@ export async function JournalView(store: Store, { query: sp, lang }: ViewInput) 
                     <p className="mt-1 text-xs text-muted">
                       {formatDuration(s.durationSec)} · {fmtDate(s.createdAt, L)}
                     </p>
+                    {s.refSrc && (
+                      <StudyCardButton
+                        className="mt-3"
+                        title={s.refTitle ?? w("yourStudy")}
+                        referenceSrc={s.refSrc}
+                        drawingSrc={s.imageId ? store.imageSrc(s.imageId) : undefined}
+                        medium={labelFor(STUDY_MEDIUMS, s.medium)}
+                        studyType={labelFor(STUDY_TYPES, s.studyType)}
+                        durationSec={s.durationSec}
+                        rubric={s.rubric ?? {}}
+                        createdAt={s.createdAt.toISOString()}
+                        label={w("exportCard")}
+                        busyLabel={w("exportingCard")}
+                        failedText={w("exportCardFailed")}
+                      />
+                    )}
                     {getDrill(s.drillId) && (
                       <Link href={`/learn/drills/${s.drillId}`} className="chip mt-2 hover:text-brand-ink">
                         <GraduationCap className="h-3.5 w-3.5" /> {getDrill(s.drillId)?.title}
