@@ -69,6 +69,16 @@ const INDIA_ROWS: Row[] = [
   ["ai-india-08-gujarat-mirror-lehenga.jpg", "Mirror-Work Lehenga", "A teal lehenga with mirror-work, a matching dupatta and gold jewellery, dark backdrop.", "half-body", "front", "dramatic", "advanced", false, "Mirror work is small bright points: leave them as bare paper."],
   ["ai-india-09-assam-golden-muga.jpg", "Golden Muga Silk", "A golden-beige muga silk sari and shawl, a small gold earring, bamboo screen light.", "half-body", "three-quarter", "window", "intermediate", false, "Gold silk on beige: find where the shadow folds meet the light."],
   ["ai-india-10-maharashtra-green-sari.jpg", "Green Kurta and Shawl", "A pale green kurta with a cream shawl, round spectacles, a whitewashed wall.", "head-shoulders", "three-quarter", "window", "beginner", false, "Thin spectacles are a fine edge: draw them after the head shape."],
+  ["ai-india-11-karnataka-silk-kurta.jpg", "Red Sari, Gold Border", "A deep red silk sari with a gold border, a gold necklace and a long braid, in window light.", "half-body", "three-quarter", "window", "intermediate", false, "The gold border is the lightest edge: keep it crisp against the red."],
+  ["ai-india-12-kerala-mundu-shawl.jpg", "White Mundu and Shawl", "A white mundu with a gold border and a cream shawl, a grey beard, standing in a sunlit courtyard.", "full-body", "three-quarter", "window", "intermediate", false, "The white cloth is mostly one value: find its folds through the shadows, not the outline."],
+  ["ai-india-13-bihar-madhubani-border.jpg", "Yellow Sari, Folk Wall", "A mustard sari with a printed border and a red bindi, seated beside a wall with painted peacock and flower motifs.", "half-body", "three-quarter", "window", "intermediate", false, "Hands folded in the lap: draw them as one shape before the fingers."],
+  ["ai-india-14-goa-cotton-dress.jpg", "Blue Dress, Painted Door", "A long blue cotton dress with a white embroidered yoke and a pale headscarf, before a wooden door and blue shutters.", "full-body", "front", "soft-studio", "intermediate", false, "The blue dress is one large shape; the shutters set the verticals and horizontals."],
+  ["ai-india-15-hyderabad-pearl-necklace.jpg", "Pearl Necklace, Green Silk", "A deep green silk kameez with a gold dupatta, layered pearls and chandelier earrings on a dark backdrop.", "half-body", "three-quarter", "dramatic", "advanced", false, "Dark green against dark grey: find the shoulder edge by value, not colour."],
+  ["ai-india-16-sikkim-woollen-tunic.jpg", "Woollen Tunic, Pine Hillside", "A maroon woollen tunic with a striped woven apron and silver jewellery, by a pine hillside in grey light.", "half-body", "three-quarter", "soft-studio", "intermediate", false, "The pines repeat the vertical: break them up so they do not compete with the figure."],
+  ["ai-india-17-punjab-phulkari-dupatta.jpg", "Orange Phulkari, Tiled Court", "A pink cotton suit with an orange phulkari dupatta over the head, seated beside blue tiles in a courtyard.", "half-body", "three-quarter", "golden-hour", "advanced", false, "The dupatta pattern is busy: block the big orange shape first, then add pattern only where it turns."],
+  ["ai-india-18-delhi-achkan.jpg", "Ivory Achkan, Blue Wall", "An ivory silk achkan buttoned to the neck, a cream turban and a thin moustache, against a pale blue wall.", "half-body", "three-quarter", "soft-studio", "intermediate", false, "Ivory on pale blue: the jacket folds are the only strong shadows."],
+  ["ai-india-19-tripura-handloom-shawl.jpg", "Striped Shawl, Bamboo Screen", "A handwoven red and white striped shawl over a dark blouse, a small nose ring, before a bamboo screen.", "half-body", "three-quarter", "window", "beginner", false, "The stripes bend with the shoulder: follow each one round the form."],
+  ["ai-india-20-uttarakhand-wool-coat.jpg", "Green Coat, Snow Village", "A dark green wool coat with a grey knitted scarf and cap, with snowy mountains and a village behind.", "half-body", "three-quarter", "soft-studio", "intermediate", false, "The dark coat against light snow: its edge is the main contour."],
 ];
 
 /** One image's notes, drawn from its shot. The pencil and watercolour notes are the same plan for every study. */
@@ -87,7 +97,7 @@ const watercolorTips = [
   "Add the shadow in one wet wash, then darken the deepest places once it is dry.",
 ];
 
-const INDIA_MEN = new Set(["ai-india-04-punjab-phulkari.jpg", "ai-india-06-kashmir-wool-coat.jpg", "ai-india-10-maharashtra-green-sari.jpg"]);
+const INDIA_MEN = new Set(["ai-india-04-punjab-phulkari.jpg", "ai-india-06-kashmir-wool-coat.jpg", "ai-india-10-maharashtra-green-sari.jpg", "ai-india-12-kerala-mundu-shawl.jpg", "ai-india-18-delhi-achkan.jpg", "ai-india-20-uttarakhand-wool-coat.jpg"]);
 
 function rows(list: Row[], prefix: "star" | "model" | "india", tags: string[]): SeedRef[] {
   return list.map(([file, title, description, shot, angle, lighting, difficulty, mono, focus]) => {

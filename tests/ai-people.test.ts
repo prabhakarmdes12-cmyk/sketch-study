@@ -13,9 +13,9 @@ test("every AI-made person is credited, tagged ai-generated, and has a file in p
   }
 });
 
-test("the India set has ten fictional adults in the India collection, and no real-person credit", () => {
+test("the India set has twenty fictional adults in the India collection, and no real-person credit", () => {
   const india = rows.filter((r) => r.tags.includes("india-portrait"));
-  assert.equal(india.length, 10);
+  assert.equal(india.length, 20);
   for (const r of india) {
     assert.ok(r.tags.includes("india"), r.slug);
     assert.ok(r.tags.includes("fictional"), r.slug);
