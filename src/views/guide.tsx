@@ -12,6 +12,7 @@ import { PriceCalculator } from "@/components/PriceCalculator";
 import { PageHeader } from "@/components/ui";
 import { SafeImage } from "@/components/SafeImage";
 import { bookById, bookSrc, coverSrc } from "@/lib/book-shelf";
+import { seedRows } from "@/lib/seed-data";
 import { LESSON_GUIDES } from "@/lib/artist-lessons";
 import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
 import { DRAWING_GUIDES } from "@/lib/guides";
@@ -35,6 +36,7 @@ export function GuideView({ slug, lang }: { slug: string; lang: Lang }) {
   const prev = i > 0 && guideIn(series[i - 1].slug, lang);
   const next = i < series.length - 1 && guideIn(series[i + 1].slug, lang);
   const path = localPath(`/learn/${slug}`, lang);
+  const rows = g.examples?.length ? seedRows() : [];
   const eyebrow = !business ? `${g.topic} · ${g.minutes} min read` : (lesson ? t.lessonOf : t.chapterOf)(i + 1, series.length, g.minutes);
 
   return (
@@ -157,6 +159,55 @@ export function GuideView({ slug, lang }: { slug: string; lang: Lang }) {
             </section>
           ))}
 
+          {(g.plates?.length || g.examples?.length) && (
+            <section data-silent className="mb-8">
+              {g.plates?.length ? (
+                <>
+                  <h2 className="label">{t.plates}</h2>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {g.plates.map((p) => (
+                      <figure key={p.src} className="card p-3">
+                        <SafeImage
+                          src={p.src}
+                          alt={p.caption}
+                          width={p.width}
+                          height={p.height}
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          className="h-auto w-full rounded-sm"
+                        />
+                        <figcaption className="mt-2 text-xs leading-relaxed text-muted">{p.caption}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+              {g.examples?.length ? (
+                <>
+                  <h2 className={`label${g.plates?.length ? " mt-6" : ""}`}>{t.seeIt}</h2>
+                  <ul className="mt-2 flex flex-wrap gap-3">
+                    {g.examples
+                      .map((slug) => rows.find((r) => r.slug === slug))
+                      .filter((r): r is NonNullable<typeof r> => r !== undefined)
+                      .map((r) => (
+                        <li key={r.slug}>
+                          <Link href={`/library/${r.slug}`} className="card group block w-40 p-2 transition hover:-translate-y-0.5">
+                            <SafeImage
+                              src={r.src}
+                              alt={r.title}
+                              width={160}
+                              height={200}
+                              sizes="160px"
+                              className="aspect-[4/5] w-full rounded-sm object-cover"
+                            />
+                            <span className="mt-1.5 line-clamp-2 block text-xs text-muted group-hover:text-brand-ink">{r.title}</span>
+                          </Link>
+                        </li>
+                      ))}
+                  </ul>
+                </>
+              ) : null}
+            </section>
+          )}
           {g.reading && g.reading.length > 0 && (
             <section data-silent className="mb-8">
               <h2 className="label">{t.read}</h2>
