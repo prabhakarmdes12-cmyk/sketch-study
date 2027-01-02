@@ -54,7 +54,7 @@ export function trackLink(day: TrackDay, refs: { slug: string; category: string;
   // Spread the days over the matches, so one drill does not always open the same picture.
   const ref = matches.length ? matches[(day.day - 1) % matches.length] : undefined;
   if (!ref) return { href: `/learn/drills/${drill.id}`, timed: false, drill };
-  return { href: `/library/${ref.slug}?drill=${drill.id}&mode=${day.mode}`, timed: false, drill, reference: ref.slug };
+  return { href: `/library/${ref.slug}?drill=${drill.id}&mode=${day.mode}&timer=${drill.minutes * 60}`, timed: false, drill, reference: ref.slug };
 }
 
 import { STUDIO_WORDS } from "./studio-words";

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { CircleCheck, Clock } from "lucide-react";
-import { currentDay, parseDone, readFoundationRaw, subscribeFoundation, writeDone } from "@/lib/foundation-progress";
+import { currentDay, parseDone, readFoundationRaw, subscribeFoundation, syncFoundation, writeDone } from "@/lib/foundation-progress";
 import type { TrackCard } from "@/lib/foundation-track";
 
 type Props = { days: TrackCard[]; variant: "today" | "checklist"; length?: number };
@@ -15,6 +15,11 @@ export function FoundationTrack({ days, variant, length = 30 }: Props) {
   const done = parseDone(raw, length);
   const today = currentDay(done, length);
   const toggle = (day: number) => writeDone(done.includes(day) ? done.filter((d) => d !== day) : [...done, day]);
+
+  // Pull progress from the database when one is set up; without it this does nothing.
+  useEffect(() => {
+    void syncFoundation();
+  }, []);
 
   if (variant === "today") {
     const card = days.find((d) => d.day === today);

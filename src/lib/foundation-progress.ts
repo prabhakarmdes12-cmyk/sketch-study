@@ -26,12 +26,48 @@ export function parseDone(raw: string | null, length = 30): number[] {
   }
 }
 
-export function writeDone(done: number[]): void {
+function writeLocal(done: number[]): void {
   try {
     localStorage.setItem(FOUNDATION_KEY, JSON.stringify({ done }));
     window.dispatchEvent(new Event(EVENT));
   } catch {
     // Storage is full or blocked: the checkmark just does not persist.
+  }
+}
+
+/** Turned on once the server has confirmed a database is in use. */
+let serverOn = false;
+
+async function saveToServer(done: number[]): Promise<void> {
+  try {
+    await fetch("/api/foundation", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ done }) });
+  } catch {
+    // Offline: the browser copy is kept and the next change will try again.
+  }
+}
+
+export function writeDone(done: number[]): void {
+  writeLocal(done);
+  if (serverOn) void saveToServer(done);
+}
+
+/**
+ * Loads progress from the database when one is set up, and merges it with this browser's copy
+ * so nothing ticked offline is lost. Without a database this does nothing.
+ */
+export async function syncFoundation(): Promise<void> {
+  try {
+    const res = await fetch("/api/foundation", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { done?: unknown; storage?: unknown };
+    if (data.storage === "browser" || !Array.isArray(data.done)) return;
+    serverOn = true;
+    const server = parseDone(JSON.stringify({ done: data.done }));
+    const merged = [...new Set([...server, ...parseDone(readFoundationRaw())])].sort((a, b) => a - b);
+    writeLocal(merged);
+    if (merged.length !== server.length || merged.some((d, i) => d !== server[i])) await saveToServer(merged);
+  } catch {
+    // The server did not answer: this browser keeps its own copy.
   }
 }
 

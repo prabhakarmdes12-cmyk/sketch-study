@@ -38,7 +38,7 @@ test("a timed drill links to practice; a reference drill links to a matching pic
   assert.equal(timed?.href, "/practice?drill=profile-turn");
   const ref = trackLink(FOUNDATION_TRACK[0], refs); // day 1, notan-2value
   assert.equal(ref?.timed, false);
-  assert.match(ref!.href, /^\/library\/ref-[ab]\?drill=notan-2value&mode=values$/);
+  assert.match(ref!.href, /^\/library\/ref-[ab]\?drill=notan-2value&mode=values&timer=\d+$/);
 });
 
 test("days spread over the matching pictures rather than repeating one", () => {

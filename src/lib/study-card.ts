@@ -4,6 +4,9 @@ import { readPixels } from "@/components/client-bits";
 import { kmeansPalette } from "./colors";
 import { RUBRIC, type RubricKey } from "./rubric";
 
+/** The public address printed on every card. Set by the site, never taken from the browser. */
+const CARD_HOST = "sketch-study-one.vercel.app";
+
 /**
  * A shareable study card, drawn on a canvas in the browser: the reference and the drawing side by side,
  * a colour palette, the self-critique scores, and a watermark. Nothing is uploaded.
@@ -163,7 +166,8 @@ export async function renderStudyCard(card: StudyCard): Promise<HTMLCanvasElemen
   });
 
   // Watermark
-  const host = typeof window !== "undefined" && window.location.host ? window.location.host : "";
+  // The canonical site, not the page the visitor is on, so local and preview addresses never reach the card.
+  const host = CARD_HOST;
   ctx.fillStyle = MUTED;
   ctx.font = "22px system-ui, sans-serif";
   ctx.textAlign = "right";

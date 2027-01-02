@@ -144,3 +144,10 @@ export type RefRow = typeof refs.$inferSelect;
 export type StudyRow = typeof studies.$inferSelect;
 export type SessionRow = typeof practiceSessions.$inferSelect;
 export type ClassPresetRow = typeof classPresets.$inferSelect;
+
+/** The 30-day Portrait Foundation track: which days one visitor has finished. Keyed by the hashed visitor key. */
+export const foundationProgress = pgTable("foundation_progress", {
+  owner: text("owner").primaryKey(),
+  done: integer("done").array().notNull().default(sql`'{}'::integer[]`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
