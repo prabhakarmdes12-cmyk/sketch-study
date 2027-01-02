@@ -13852,5 +13852,94 @@
   "#3f3b3a",
   "#292322",
   "#0c0d0d"
+ ],
+ "art-angle-05-worms-eye-jaw.jpg": [
+  "#a78470",
+  "#7c5d4a",
+  "#573e30",
+  "#2a2725",
+  "#201f1f",
+  "#191819",
+  "#090808"
+ ],
+ "art-angle-06-birds-eye-crown.jpg": [
+  "#dfdedf",
+  "#cccccc",
+  "#bebebe",
+  "#d7a68b",
+  "#a39d9b",
+  "#8a6656",
+  "#49372e"
+ ],
+ "art-angle-07-reclining-upside-down.jpg": [
+  "#bc9c87",
+  "#735848",
+  "#352a23",
+  "#151515",
+  "#0d0d0d",
+  "#080808",
+  "#030302"
+ ],
+ "art-angle-08-back-three-quarter.jpg": [
+  "#a9a9a9",
+  "#9a9998",
+  "#82807e",
+  "#726f6c",
+  "#503f35",
+  "#261d18",
+  "#070704"
+ ],
+ "art-angle-09-sharp-tilt-shoulder.jpg": [
+  "#c6a18b",
+  "#906d59",
+  "#3e3a3a",
+  "#2f2e2e",
+  "#222021",
+  "#171718",
+  "#0e0d0d"
+ ],
+ "art-angle-10-deep-bow.jpg": [
+  "#e7e7e7",
+  "#dad9d9",
+  "#936f5d",
+  "#423938",
+  "#212021",
+  "#0d0d0d"
+ ],
+ "art-elder-man-02-deep-wrinkles-side.jpg": [
+  "#9c806e",
+  "#715a4c",
+  "#42352d",
+  "#1b1b1d",
+  "#0d0e11",
+  "#080809",
+  "#030304"
+ ],
+ "art-elder-pair-03-two-heads.jpg": [
+  "#edece8",
+  "#c7baac",
+  "#afa193",
+  "#998373",
+  "#796659",
+  "#53453c",
+  "#16202e"
+ ],
+ "art-elder-profile-04-ear-jaw-neck.jpg": [
+  "#c9c7c9",
+  "#deb7a3",
+  "#bbbabc",
+  "#aeadad",
+  "#aa9990",
+  "#887062",
+  "#4e4744"
+ ],
+ "art-elder-woman-01-silver-window.jpg": [
+  "#d8cabe",
+  "#c0b0a1",
+  "#ac9f91",
+  "#bf9377",
+  "#9b8c7b",
+  "#8c7762",
+  "#79573e"
  ]
 }
