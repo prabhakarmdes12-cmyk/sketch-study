@@ -330,6 +330,7 @@ export const STUDIO_WORDS = {
   modeCritique: { en: "Compare & Critique", hi: "तुलना और समीक्षा" },
   modeCritiqueHint: { en: "Place your drawing over the reference and check it.", hi: "अपना चित्र संदर्भ पर रखकर जाँचें।" },
   modeAll: { en: "All tools", hi: "सभी उपकरण" },
+  compareSnapHint: { en: "Snap your sketchbook page with the camera. It opens over the reference with alignment pins on.", hi: "अपने स्केचबुक के पन्ने की फ़ोटो कैमरे से लें। वह संदर्भ पर पिन के साथ सीधे खुलेगी।" },
 } as const;
 
 /** The Hindi label for a key, or the English one when the language is not Hindi. */

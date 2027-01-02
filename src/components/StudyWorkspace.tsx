@@ -103,7 +103,7 @@ const DEFAULT_PINS: PinPair = [
   { x: 0.6, y: 0.4 },
 ];
 
-function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile: (file: File | undefined) => void }) {
+function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile: (file: File | undefined, fromCamera?: boolean) => void }) {
   const cls = compact
     ? "flex cursor-pointer items-center gap-1.5 text-muted hover:text-brand-ink pointer-coarse:min-h-10"
     : "flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-fg/25 bg-surface px-3 py-4 text-xs text-muted transition hover:border-brand hover:text-brand-ink";
@@ -115,7 +115,7 @@ function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile:
       </label>
       <label className={cls}>
         <Camera className="h-4 w-4" /> Camera
-        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0], true)} />
       </label>
     </div>
   );
@@ -558,12 +558,17 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, startM
     router.push(`/practice?${params.toString()}`);
   }
 
-  async function loadDrawing(file: File | undefined) {
+  /** A photo from the camera opens straight onto the reference, overlaid with alignment pins. */
+  async function loadDrawing(file: File | undefined, fromCamera = false) {
     if (!file) return;
     try {
       const preview = await fileToPreview(file);
       setDrawing({ ...preview, file });
       setDrawingPins(DEFAULT_PINS);
+      if (fromCamera) {
+        setCompareMode("overlay");
+        setPinsOn(true);
+      }
     } catch {
       setNotice("We couldn’t open that photo. Its format may not be supported. Save it as a JPEG or PNG and try again.");
     }
@@ -1183,8 +1188,9 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, startM
                   <p className="label">{w("compareHead2")}</p>
                   {!drawing ? (
                     <>
-                      <DrawingInputs onFile={(f) => void loadDrawing(f)} />
+                      <DrawingInputs onFile={(f, cam) => void loadDrawing(f, cam)} />
                       <p className="mt-1.5 text-xs text-muted">{w("compareLoad")}</p>
+                      <p className="mt-1 text-xs text-muted">{w("compareSnapHint")}</p>
                     </>
                   ) : (
                     <div className="space-y-2">
