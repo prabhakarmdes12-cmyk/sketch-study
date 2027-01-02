@@ -4,7 +4,7 @@ Status: 100 kept references, AI-generated (no photographs of real people). Image
 
 Notes:
 - Durga (god-82) shows about sixteen arms, not the eighteen of the texts. Kept at the owner's instruction.
-- Varuna (god-59): Rigveda citation in the caption is unverified.
+- Varuna (god-59): Rigveda 7.34.11 verified. It is a Varuṇa verse (sukta 7.34, verses 10–11), with the line *rājā rāṣṭrānāṃ peśo nadīnām anuttam asmai kṣatraṃ viśvāyu* ("king of the realms, adornment of the rivers"). Sources: wisdomlib.org (Rig Veda 7.34.11); vmlt.in/rigveda/07/034.
 - Rejected images are in `rejected/` and are not for use.
 
 Original (not in this set): Raja Ravi Varma, *Goddess Saraswati* (1896), oil on canvas, Maharaja Fateh Singh Museum, Vadodara. Public domain. Source: https://commons.wikimedia.org/wiki/File:Goddess_Saraswati_by_Raja_Ravi_Varma,_1896.jpg (Commons marks the reproduction PD; artist died 1906).
