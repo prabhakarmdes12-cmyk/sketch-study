@@ -65,6 +65,19 @@ function rows(list: Row[]): SeedRef[] {
   });
 }
 
+const MALE_HEAD_ROWS: Row[] = [
+  ["art-male-bald-01-rembrandt-3q.jpg", "Bald Man, Rembrandt Light", "A bald man in three-quarter view, with a triangle of light on the far cheek and a dark shirt.", "face", "man", "adult", "head-shoulders", "three-quarter", "dramatic", "intermediate", "On a bald head the skull is the drawing: find the light on the crown and the shadow edge that wraps round the temple.", ["bald", "cranium", "rembrandt-light"]],
+  ["art-male-bald-02-profile-rim.jpg", "Bald Man in Profile, Rim Light", "Strict profile of a bald man, with a crisp rim light along the skull, brow and nose against black.", "face", "man", "adult", "head-shoulders", "profile", "dramatic", "advanced", "On black the rim light is the whole outline: draw the skull curve from crown to nape in one line.", ["bald", "profile", "rim-light"]],
+  ["art-female-bald-03-overhead-studio.jpg", "Bald Woman, Overhead Light", "Front view of a bald woman under overhead studio light that models the skull, brow and cheekbones.", "face", "woman", "adult", "head-shoulders", "front", "soft-studio", "beginner", "Overhead light makes the planes flat and clear: block the skull as one oval before the features.", ["bald", "cranium", "overhead-light"]],
+  ["art-male-shaved-04-worms-eye.jpg", "Shaved Head, Looking Up", "An older man with a shaved head, photographed from low, looking up under soft overcast light.", "face", "man", "senior", "head-shoulders", "front", "soft-studio", "advanced", "From below the chin and the nostrils dominate: draw the underside of the jaw before the eyes.", ["bald", "low-angle", "foreshortening"]],
+  ["art-male-05-brow-square-jaw.jpg", "Brow Ridge and Square Jaw", "A young man in three-quarter view, with a strong brow ridge and a square jaw, in a white shirt.", "face", "man", "young-adult", "head-shoulders", "three-quarter", "soft-studio", "intermediate", "The brow ridge casts the eye socket's shadow: find its edge before the eyelid.", ["brow", "jaw", "structure"]],
+  ["art-male-06-full-beard-side.jpg", "Full Beard, Side Light", "A man with a full beard and moustache, lit from one side, with the form shown under the hair.", "face", "man", "adult", "head-shoulders", "three-quarter", "window", "intermediate", "Under a full beard the jaw is hidden: find the cheekbone and the chin edge through the hair mass.", ["beard", "hair", "side-light"]],
+  ["art-male-07-stubble-overcast.jpg", "Short Stubble, Flat Light", "Front view of a man with short stubble, in flat overcast light with few shadows.", "face", "man", "adult", "head-shoulders", "front", "soft-studio", "beginner", "Flat light hides the form: use the stubble texture and the small shadows under the nose and lip.", ["stubble", "flat-light"]],
+  ["art-male-08-silver-beard-elder.jpg", "Silver Beard, Deep Sockets", "An older man with a silver beard and deep-set eyes, in a tweed jacket, in soft window light.", "face", "man", "senior", "head-shoulders", "three-quarter", "window", "advanced", "Deep sockets and wrinkles are shadows: draw the eye-socket shadow in one value, then the lines within it.", ["age", "beard", "wrinkles"]],
+  ["art-male-09-over-shoulder.jpg", "Looking Over the Shoulder", "A man turns his head over his shoulder, so the neck muscle shows clearly, against dark grey.", "face", "man", "adult", "head-shoulders", "three-quarter", "dramatic", "intermediate", "The sternocleidomastoid runs from behind the ear to the collarbone: draw it as a diagonal band, then the jaw above it.", ["neck", "anatomy", "turn"]],
+  ["art-male-10-profile-nose-adams.jpg", "Profile, Nose Bridge and Throat", "A man in profile with a prominent nose bridge and a visible Adam's apple, in a high-necked top.", "face", "man", "adult", "head-shoulders", "profile", "soft-studio", "intermediate", "In profile the nose bridge and the throat make the longest edges: place the nose first, then the chin and the throat.", ["profile", "nose", "throat"]],
+];
+
 export function makeArtStudentReferences(): SeedRef[] {
-  return rows(HAND_EAR_ROWS);
+  return [...rows(HAND_EAR_ROWS), ...rows(MALE_HEAD_ROWS)];
 }
