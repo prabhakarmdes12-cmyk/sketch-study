@@ -10,6 +10,7 @@ import { RefCard } from "@/components/ui";
 import { SafeThumb } from "@/components/SafeImage";
 import { archiveSearch, archiveViews, pickFor } from "@/lib/archive";
 import { getDrill } from "@/lib/drills";
+import { isModeChoice } from "@/lib/study-modes";
 import { headFitFor } from "@/lib/head-fits";
 import {
   AGE_GROUPS,
@@ -117,9 +118,10 @@ export async function ReferenceView(store: Store, { slug = "", query: sp, lang }
 
       <div className="mt-6">
         <StudyWorkspace
-          key={`${ref.id}-${drill?.id ?? ""}`}
+          key={`${ref.id}-${drill?.id ?? ""}-${isModeChoice(sp.mode) ? sp.mode : ""}`}
           lang={lang === "hi" ? "hi" : "en"}
           drill={drill}
+          startMode={isModeChoice(sp.mode) ? sp.mode : undefined}
           refData={{ id: ref.id, slug: ref.slug, title: ref.title, alt: altFor(ref), src: ref.src, width: ref.width, height: ref.height, category: ref.category, palette: ref.palette, angle: ref.angle, fit: headFitFor(ref.src) }}
           initialTimerSec={initialTimerSec}
         />

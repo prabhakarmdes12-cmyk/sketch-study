@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { STUDY_MODES, defaultMode, sectionVisible, type ModeChoice } from "@/lib/study-modes";
 import { optionText, intervalText } from "@/lib/taxonomy-hi";
 import { useRouter } from "next/navigation";
 import {
@@ -50,7 +51,9 @@ import { DEFAULT_TUNE, tuneText, type PaintTune } from "@/lib/paint-tune";
 import { startingHead, type HeadFit } from "@/lib/head-fit";
 import { DEFAULT_HEAD_POSE, type HeadPose } from "@/lib/planar-head";
 import { rubricAverage } from "@/lib/rubric";
-import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, type GuideKind, type MediaMode } from "@/lib/taxonomy";
+import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, labelFor, type GuideKind, type MediaMode } from "@/lib/taxonomy";
+import { StudyCardButton } from "@/components/StudyCardButton";
+import { StudyTour } from "@/components/StudyTour";
 import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
 import { Segmented } from "./Segmented";
@@ -86,6 +89,8 @@ type Props = {
   refData: { id: number; slug: string; title: string; alt?: string; src: string; width: number; height: number; category: string; palette: string[]; angle?: string; fit?: HeadFit };
   initialTimerSec?: number;
   drill?: Drill;
+  /** Set by a link such as a foundation-track day; otherwise the drill decides. */
+  startMode?: ModeChoice;
 };
 
 type AngleLine = { a: Pt; b: Pt };
@@ -100,7 +105,7 @@ const DEFAULT_PINS: PinPair = [
   { x: 0.6, y: 0.4 },
 ];
 
-function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile: (file: File | undefined) => void }) {
+function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile: (file: File | undefined, fromCamera?: boolean) => void }) {
   const cls = compact
     ? "flex cursor-pointer items-center gap-1.5 text-muted hover:text-brand-ink pointer-coarse:min-h-10"
     : "flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-fg/25 bg-surface px-3 py-4 text-xs text-muted transition hover:border-brand hover:text-brand-ink";
@@ -112,13 +117,13 @@ function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile:
       </label>
       <label className={cls}>
         <Camera className="h-4 w-4" /> Camera
-        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onFile(e.target.files?.[0], true)} />
       </label>
     </div>
   );
 }
 
-export default function StudyWorkspace({ refData, initialTimerSec, drill, lang = "en" }: Props) {
+export default function StudyWorkspace({ refData, initialTimerSec, drill, startMode, lang = "en" }: Props) {
   const router = useRouter();
   const w = (key: StudioWordKey) => studioWord(key, lang);
   const W = refData.width;
@@ -150,6 +155,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
   const [picked, setPicked] = useState<string[]>([]);
   const [palette, setPalette] = useState<string[]>(() => sortByLightness(refData.palette));
   const [tab, setTab] = useState<"view" | "color" | "log">("view");
+  const [mode, setMode] = useState<ModeChoice>(() => startMode ?? defaultMode(setup, drill?.medium));
 
   // ----- guides & measuring (all in image coordinates) -----
   const [guide, setGuide] = useState<GuideKind>(setup?.guide ?? "none");
@@ -554,15 +560,38 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
     router.push(`/practice?${params.toString()}`);
   }
 
-  async function loadDrawing(file: File | undefined) {
+  /** A photo from the camera opens straight onto the reference, overlaid with alignment pins. */
+  async function loadDrawing(file: File | undefined, fromCamera = false) {
     if (!file) return;
     try {
       const preview = await fileToPreview(file);
       setDrawing({ ...preview, file });
       setDrawingPins(DEFAULT_PINS);
+      if (fromCamera) {
+        setCompareMode("overlay");
+        setPinsOn(true);
+      }
     } catch {
       setNotice("We couldn’t open that photo. Its format may not be supported. Save it as a JPEG or PNG and try again.");
     }
+  }
+
+  /** The shared props for the study card: the same values the journal entry would get. */
+  function studyCardProps() {
+    return {
+      title: refData.title,
+      referenceSrc: refData.src,
+      drawingSrc: drawing?.url,
+      medium: labelFor(STUDY_MEDIUMS, medium),
+      studyType: labelFor(STUDY_TYPES, studyType),
+      durationSec: minutes * 60,
+      rubric,
+      palette,
+      createdAt: new Date().toISOString(),
+      label: w("exportCard"),
+      busyLabel: w("exportingCard"),
+      failedText: w("exportCardFailed"),
+    };
   }
 
   async function saveStudy() {
@@ -881,8 +910,22 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
             </div>
 
             {tab === "view" && (
+              <div className="mb-5 space-y-2">
+                <StudyTour lang={lang} onMode={setMode} />
+                <p className="label">{w("modeLabel")}</p>
+                <div role="group" aria-label={w("modeLabel")} className="grid grid-cols-2 gap-1.5">
+                  {STUDY_MODES.map((m) => (
+                    <button key={m.value} type="button" className={`${toolBtn(mode === m.value)} ${m.value === "all" ? "col-span-2" : ""} w-full justify-center`} aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
+                      {w(m.label)}
+                    </button>
+                  ))}
+                </div>
+                {STUDY_MODES.find((m) => m.value === mode)?.hint && <p className="text-xs text-muted">{w(STUDY_MODES.find((m) => m.value === mode)!.hint!)}</p>}
+              </div>
+            )}
+            {tab === "view" && (
               <div className="space-y-5 text-sm">
-                <section>
+                <section hidden={!sectionVisible(mode, "values")}>
                   <p className="label">Value posterize (notan)</p>
                   <Segmented
                     value={levels}
@@ -901,7 +944,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </label>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "paint")}>
                   <p className="label">See it drawn or painted</p>
                   <Segmented
                     value={media}
@@ -988,13 +1031,13 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "values")}>
                   <label className="label" htmlFor="gw-blur">
                     Squint blur · {blur}px
                   </label>
                   <input id="gw-blur" type="range" min={0} max={16} step={1} value={blur} onChange={(e) => setBlur(Number(e.target.value))} className="w-full" />
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "values")}>
                   <p className="label">{w("terminatorAndCore")}</p>
                   <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)}>
                     <SunMoon className="h-3.5 w-3.5" /> {terminator ? "Hide shadow edges" : "Show shadow edges"}
@@ -1020,7 +1063,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "measure")}>
                   <p className="label">{w("measure")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb}>
@@ -1055,7 +1098,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "guide")}>
                   <p className="label">{w("guideLines")}</p>
                   <Segmented
                     value={guide}
@@ -1162,12 +1205,13 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "compare")}>
                   <p className="label">{w("compareHead2")}</p>
                   {!drawing ? (
                     <>
-                      <DrawingInputs onFile={(f) => void loadDrawing(f)} />
+                      <DrawingInputs onFile={(f, cam) => void loadDrawing(f, cam)} />
                       <p className="mt-1.5 text-xs text-muted">{w("compareLoad")}</p>
+                      <p className="mt-1 text-xs text-muted">{w("compareSnapHint")}</p>
                     </>
                   ) : (
                     <div className="space-y-2">
@@ -1234,6 +1278,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                         <button type="button" className="inline-flex items-center gap-1 text-muted hover:text-error pointer-coarse:min-h-10" onClick={() => setDrawing(null)}>
                           <X className="h-3.5 w-3.5" /> Remove
                         </button>
+                        <StudyCardButton {...studyCardProps()} className="mt-2" />
                       </div>
                       {compareMode === "side" && (
                         <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -1243,7 +1288,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "grid")}>
                   <p className="label">{w("grid")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {GRID_KINDS.map((g) => (
@@ -1256,7 +1301,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     <input type="checkbox" checked={gridDark} onChange={(e) => setGridDark(e.target.checked)} /> Dark grid lines
                   </label>
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "paper")}>
                   <p className="label">{w("paperCrop")}</p>
                   <div className="flex gap-1.5">
                     <select
@@ -1381,6 +1426,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                   <button type="button" className="btn-primary min-h-12 w-full" disabled={saving} onClick={() => void saveStudy()}>
                     {saving ? "Saving…" : "Save to journal"}
                   </button>
+                  <StudyCardButton {...studyCardProps()} className="mt-2" />
                   {message &&
                     (message.ok ? (
                       <p role="status" className="flex items-center gap-1.5 text-sm text-success">
