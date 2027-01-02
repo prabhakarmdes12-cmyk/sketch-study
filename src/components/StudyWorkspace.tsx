@@ -53,6 +53,7 @@ import { DEFAULT_HEAD_POSE, type HeadPose } from "@/lib/planar-head";
 import { rubricAverage } from "@/lib/rubric";
 import { GRID_KINDS, PAPERS, STUDY_MEDIUMS, STUDY_TYPES, formatClock, labelFor, type GuideKind, type MediaMode } from "@/lib/taxonomy";
 import { StudyCardButton } from "@/components/StudyCardButton";
+import { StudyTour } from "@/components/StudyTour";
 import { GridOverlay, PosterizeDefs, beep, fileToJpeg, fileToPreview } from "./client-bits";
 import { MediaFilterDefs } from "./filters";
 import { Segmented } from "./Segmented";
@@ -910,6 +911,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, startM
 
             {tab === "view" && (
               <div className="mb-5 space-y-2">
+                <StudyTour lang={lang} onMode={setMode} />
                 <p className="label">{w("modeLabel")}</p>
                 <div role="group" aria-label={w("modeLabel")} className="grid grid-cols-2 gap-1.5">
                   {STUDY_MODES.map((m) => (
