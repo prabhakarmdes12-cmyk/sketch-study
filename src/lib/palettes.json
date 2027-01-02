@@ -13672,5 +13672,95 @@
   "#eceae4",
   "#deddd8",
   "#cdcbc7"
+ ],
+ "art-ear-08-profile-side-light.jpg": [
+  "#cc9e85",
+  "#a5755d",
+  "#764b38",
+  "#512d20",
+  "#31140e",
+  "#0b0a0a",
+  "#070707"
+ ],
+ "art-ear-09-three-quarter-back.jpg": [
+  "#adadad",
+  "#b3927a",
+  "#8d6a56",
+  "#646160",
+  "#664b3c",
+  "#372d27",
+  "#191511"
+ ],
+ "art-ear-10-hair-tucked-earring.jpg": [
+  "#c8b5a0",
+  "#b68d6d",
+  "#a9704d",
+  "#965c3c",
+  "#804b30",
+  "#563323",
+  "#1f1814"
+ ],
+ "art-hand-01-chin-rest.jpg": [
+  "#cea48c",
+  "#8e8883",
+  "#9d6f57",
+  "#7c7671",
+  "#655f59",
+  "#644838",
+  "#4b2817"
+ ],
+ "art-hand-02-clasped-chiaroscuro.jpg": [
+  "#c4a48c",
+  "#80614e",
+  "#4a3427",
+  "#221610",
+  "#0d0805",
+  "#010101",
+  "#000000"
+ ],
+ "art-hand-03-holding-pencil.jpg": [
+  "#e9eaec",
+  "#e1e1e3",
+  "#d8d8d9",
+  "#d1cccb",
+  "#d0a48f",
+  "#926653",
+  "#4e332e"
+ ],
+ "art-hand-04-teacup-rim-light.jpg": [
+  "#e2bc99",
+  "#ab7d5d",
+  "#704d35",
+  "#4b2e19",
+  "#2a1a10",
+  "#1d140f",
+  "#140c09"
+ ],
+ "art-hand-05-elderly-veins.jpg": [
+  "#cdac96",
+  "#9d775f",
+  "#6d4d3b",
+  "#3b3736",
+  "#2e2c2c",
+  "#23201f",
+  "#0e0c0b"
+ ],
+ "art-hand-06-open-palm-foreshortened.jpg": [
+  "#c1c1c0",
+  "#dfb6a2",
+  "#bababa",
+  "#aeaeac",
+  "#a5a4a3",
+  "#bc8e78",
+  "#825442"
+ ],
+ "art-hand-07-pianist-motion.jpg": [
+  "#cead90",
+  "#aa7959",
+  "#73442f",
+  "#45271a",
+  "#1e1712",
+  "#0e0b08",
+  "#030302"
  ]
 }
