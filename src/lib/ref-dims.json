@@ -6022,5 +6022,45 @@
  "art-teen-03-neutral-3q.jpg": [
   832,
   1248
+ ],
+ "art-expr-01-belly-laugh.jpg": [
+  832,
+  1248
+ ],
+ "art-expr-02-furrowed-brow.jpg": [
+  1248,
+  832
+ ],
+ "art-expr-03-quiet-grief.jpg": [
+  832,
+  1248
+ ],
+ "art-expr-04-surprised.jpg": [
+  1248,
+  832
+ ],
+ "art-expr-05-singing-mid-word.jpg": [
+  1248,
+  832
+ ],
+ "art-expr-06-subtle-smirk.jpg": [
+  832,
+  1248
+ ],
+ "art-light-07-under-lit.jpg": [
+  832,
+  1248
+ ],
+ "art-light-08-dappled-sun.jpg": [
+  1248,
+  832
+ ],
+ "art-light-09-warm-key-cool-fill.jpg": [
+  832,
+  1248
+ ],
+ "art-light-10-wire-glasses.jpg": [
+  832,
+  1248
  ]
 }
