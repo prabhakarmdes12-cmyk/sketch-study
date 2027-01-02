@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { studioWord, type StudioWordKey } from "@/lib/studio-words";
+import { STUDY_MODES, defaultMode, sectionVisible, type ModeChoice } from "@/lib/study-modes";
 import { optionText, intervalText } from "@/lib/taxonomy-hi";
 import { useRouter } from "next/navigation";
 import {
@@ -150,6 +151,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
   const [picked, setPicked] = useState<string[]>([]);
   const [palette, setPalette] = useState<string[]>(() => sortByLightness(refData.palette));
   const [tab, setTab] = useState<"view" | "color" | "log">("view");
+  const [mode, setMode] = useState<ModeChoice>(() => defaultMode(setup, drill?.medium));
 
   // ----- guides & measuring (all in image coordinates) -----
   const [guide, setGuide] = useState<GuideKind>(setup?.guide ?? "none");
@@ -881,8 +883,21 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
             </div>
 
             {tab === "view" && (
+              <div className="mb-5 space-y-2">
+                <p className="label">{w("modeLabel")}</p>
+                <div role="group" aria-label={w("modeLabel")} className="grid grid-cols-2 gap-1.5">
+                  {STUDY_MODES.map((m) => (
+                    <button key={m.value} type="button" className={`${toolBtn(mode === m.value)} ${m.value === "all" ? "col-span-2" : ""} w-full justify-center`} aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
+                      {w(m.label)}
+                    </button>
+                  ))}
+                </div>
+                {STUDY_MODES.find((m) => m.value === mode)?.hint && <p className="text-xs text-muted">{w(STUDY_MODES.find((m) => m.value === mode)!.hint!)}</p>}
+              </div>
+            )}
+            {tab === "view" && (
               <div className="space-y-5 text-sm">
-                <section>
+                <section hidden={!sectionVisible(mode, "values")}>
                   <p className="label">Value posterize (notan)</p>
                   <Segmented
                     value={levels}
@@ -901,7 +916,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </label>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "paint")}>
                   <p className="label">See it drawn or painted</p>
                   <Segmented
                     value={media}
@@ -988,13 +1003,13 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "values")}>
                   <label className="label" htmlFor="gw-blur">
                     Squint blur · {blur}px
                   </label>
                   <input id="gw-blur" type="range" min={0} max={16} step={1} value={blur} onChange={(e) => setBlur(Number(e.target.value))} className="w-full" />
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "values")}>
                   <p className="label">{w("terminatorAndCore")}</p>
                   <button type="button" className={toolBtn(terminator)} aria-pressed={terminator} onClick={() => setTerminator((v) => !v)}>
                     <SunMoon className="h-3.5 w-3.5" /> {terminator ? "Hide shadow edges" : "Show shadow edges"}
@@ -1020,7 +1035,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "measure")}>
                   <p className="label">{w("measure")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     <button type="button" className={toolBtn(plumbOn)} aria-pressed={plumbOn} onClick={togglePlumb}>
@@ -1055,7 +1070,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "guide")}>
                   <p className="label">{w("guideLines")}</p>
                   <Segmented
                     value={guide}
@@ -1162,7 +1177,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "compare")}>
                   <p className="label">{w("compareHead2")}</p>
                   {!drawing ? (
                     <>
@@ -1243,7 +1258,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     </div>
                   )}
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "grid")}>
                   <p className="label">{w("grid")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {GRID_KINDS.map((g) => (
@@ -1256,7 +1271,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
                     <input type="checkbox" checked={gridDark} onChange={(e) => setGridDark(e.target.checked)} /> Dark grid lines
                   </label>
                 </section>
-                <section>
+                <section hidden={!sectionVisible(mode, "paper")}>
                   <p className="label">{w("paperCrop")}</p>
                   <div className="flex gap-1.5">
                     <select

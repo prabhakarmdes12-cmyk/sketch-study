@@ -320,6 +320,16 @@ export const STUDIO_WORDS = {
   framing: { en: "Framing", hi: "फ़्रेमिंग" },
   level: { en: "Level", hi: "स्तर" },
   age: { en: "Age", hi: "आयु" },
+  modeLabel: { en: "Study mode", hi: "अध्ययन मोड" },
+  modeConstruction: { en: "Construction", hi: "बनावट" },
+  modeConstructionHint: { en: "Head guide, plumb and angle, transfer grid.", hi: "सिर का मार्गदर्शक, प्लंब और कोण, ग्रिड।" },
+  modeValues: { en: "Values & Notan", hi: "मान और नोटन" },
+  modeValuesHint: { en: "Big light and shadow shapes, squint blur, shadow edges.", hi: "प्रकाश और छाया के बड़े आकार, आँखें सिकोड़कर धुंधलापन, छाया की सीमा।" },
+  modeColor: { en: "Color & Paint", hi: "रंग और पेंट" },
+  modeColorHint: { en: "Paint and pen previews, build-up steps, paint mixes.", hi: "पेंट और पेन के नमूने, परतों के चरण, रंग मिश्रण।" },
+  modeCritique: { en: "Compare & Critique", hi: "तुलना और समीक्षा" },
+  modeCritiqueHint: { en: "Place your drawing over the reference and check it.", hi: "अपना चित्र संदर्भ पर रखकर जाँचें।" },
+  modeAll: { en: "All tools", hi: "सभी उपकरण" },
 } as const;
 
 /** The Hindi label for a key, or the English one when the language is not Hindi. */
