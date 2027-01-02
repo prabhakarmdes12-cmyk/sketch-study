@@ -41,3 +41,8 @@ export function defaultMode(setup?: StudioSetup, medium?: string): StudyMode {
   if (medium && medium !== "pencil") return "color";
   return "construction";
 }
+
+/** Whether a string from a URL is a mode this selector knows. */
+export function isModeChoice(v: unknown): v is ModeChoice {
+  return typeof v === "string" && STUDY_MODES.some((m) => m.value === v);
+}

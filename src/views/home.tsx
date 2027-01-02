@@ -18,6 +18,8 @@ import {
 import { HeroSlides } from "@/components/HeroSlides";
 import { RefCard, RefImage } from "@/components/ui";
 import { BUSINESS_PATH } from "@/lib/business-guides";
+import { FoundationTrack } from "@/components/FoundationTrack";
+import { trackCards } from "@/lib/foundation-track";
 import { GUIDES } from "@/lib/guides";
 import { heroSlides } from "@/lib/hero";
 import { CATEGORIES, CLASS_PRESETS, SITTER_CATEGORIES, formatDuration, presetTotalSeconds } from "@/lib/taxonomy";
@@ -50,6 +52,7 @@ export async function HomeView(store: Store) {
   const slides = heroSlides(all);
   // Every turnaround sheet is AI-generated, so with those hidden the backgrounds take that place.
   const subjects = counts.turnaround ? SITTER_CATEGORIES : CATEGORIES.filter((c) => c.value !== "turnaround");
+  const track = trackCards(all);
   const tiles = subjects.map((c) => ({ ...c, cover: all.find((r) => r.category === c.value && r.featured) ?? all.find((r) => r.category === c.value), n: counts[c.value] ?? 0 }));
 
   return (
@@ -127,6 +130,13 @@ export async function HomeView(store: Store) {
               Start challenge <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </section>
+      )}
+
+      {/* 30-day track */}
+      {track.length > 0 && (
+        <section className="mx-auto mt-16 max-w-shell px-4 sm:px-6">
+          <FoundationTrack days={track} variant="today" />
         </section>
       )}
 

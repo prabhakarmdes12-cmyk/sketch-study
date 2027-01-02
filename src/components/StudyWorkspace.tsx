@@ -87,6 +87,8 @@ type Props = {
   refData: { id: number; slug: string; title: string; alt?: string; src: string; width: number; height: number; category: string; palette: string[]; angle?: string; fit?: HeadFit };
   initialTimerSec?: number;
   drill?: Drill;
+  /** Set by a link such as a foundation-track day; otherwise the drill decides. */
+  startMode?: ModeChoice;
 };
 
 type AngleLine = { a: Pt; b: Pt };
@@ -119,7 +121,7 @@ function DrawingInputs({ compact = false, onFile }: { compact?: boolean; onFile:
   );
 }
 
-export default function StudyWorkspace({ refData, initialTimerSec, drill, lang = "en" }: Props) {
+export default function StudyWorkspace({ refData, initialTimerSec, drill, startMode, lang = "en" }: Props) {
   const router = useRouter();
   const w = (key: StudioWordKey) => studioWord(key, lang);
   const W = refData.width;
@@ -151,7 +153,7 @@ export default function StudyWorkspace({ refData, initialTimerSec, drill, lang =
   const [picked, setPicked] = useState<string[]>([]);
   const [palette, setPalette] = useState<string[]>(() => sortByLightness(refData.palette));
   const [tab, setTab] = useState<"view" | "color" | "log">("view");
-  const [mode, setMode] = useState<ModeChoice>(() => defaultMode(setup, drill?.medium));
+  const [mode, setMode] = useState<ModeChoice>(() => startMode ?? defaultMode(setup, drill?.medium));
 
   // ----- guides & measuring (all in image coordinates) -----
   const [guide, setGuide] = useState<GuideKind>(setup?.guide ?? "none");

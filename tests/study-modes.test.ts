@@ -29,6 +29,6 @@ test("a drill opens in the mode it trains; no drill opens in construction", () =
   assert.equal(defaultMode(undefined, undefined), "construction");
   assert.equal(defaultMode({ levels: 2 }, "pencil"), "values");
   assert.equal(defaultMode({ blur: 8 }, "pencil"), "values");
-  assert.equal(defaultMode({ guide: "head" }, "pencil"), "construction");
-  assert.equal(defaultMode({ guide: "head" }, "watercolor"), "color");
+  assert.equal(defaultMode({ guide: "loomis" }, "pencil"), "construction");
+  assert.equal(defaultMode({ guide: "loomis" }, "watercolor"), "color");
 });

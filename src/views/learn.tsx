@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/ui";
 import { SafeImage } from "@/components/SafeImage";
 import { BOOK_SHELF, bookSrc, coverSrc } from "@/lib/book-shelf";
 import { DRILLS } from "@/lib/drills";
+import { FoundationTrack } from "@/components/FoundationTrack";
+import { trackCards } from "@/lib/foundation-track";
 import { LESSON_GUIDES } from "@/lib/artist-lessons";
 import { BUSINESS_GUIDES, BUSINESS_PATH } from "@/lib/business-guides";
 import { DRAWING_GUIDES } from "@/lib/guides";
@@ -45,6 +47,7 @@ export async function LearnView(store: Store) {
   const all = await store.listRefs();
   const done = DRILLS.filter((d) => progress[d.id]).length;
   const next = DRILLS.find((d) => !progress[d.id]);
+  const track = trackCards(all);
   const topics = Array.from(new Set(DRAWING_GUIDES.map((g) => g.topic)));
   return (
     <>
@@ -59,6 +62,14 @@ export async function LearnView(store: Store) {
         Drills that open with the right tools, timer and self-critique, plus short guides to proportion, light, graphite and watercolor.
       </PageHeader>
       <div className="mx-auto max-w-shell space-y-12 px-4 py-10 sm:px-6">
+        <section id="foundation">
+          <h2 className="font-display text-3xl">30-day Portrait Foundation</h2>
+          <p className="mt-1 text-sm text-muted">One drill a day, in order. Each day opens with its mode set, and you tick it off when it is done.</p>
+          <div className="mt-5">
+            <FoundationTrack days={track} variant="checklist" />
+          </div>
+        </section>
+
         <section id="drills">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
